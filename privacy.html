@@ -14,7 +14,7 @@
 <nav><div class="wrap"><a href="./">Home</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a><a href="data-deletion.html">Data Deletion</a><a href="docs/agents/">AI agents</a><a href="api/">API reference</a><a href="demo/">Portal demo</a></div></nav>
 <main class="wrap">
 <h1>Privacy Policy</h1>
-<p class="meta">Effective 2 December 2026 · Last updated 12 December 2026</p>
+<p class="meta">Effective 2 December 2026 · Last updated 17 December 2026</p>
 
 <p>This policy explains what personal data NudgeStack collects, why, how long we keep it, who we share it with, and the choices and rights you have. It applies to the NudgeStack portal, the NudgeStack API and this website (together, the "Service").</p>
 
@@ -49,6 +49,8 @@
 <li>an access token that Meta issues to NudgeStack for that Business (stored encrypted) and the phone number's two-step verification PIN that we generate when registering the number (stored encrypted);</li>
 <li>the status of the message templates we create or manage for the Business, and the health / sending status of the account and phone number;</li>
 <li>notifications ("webhooks") from Meta: delivery statuses of messages sent for the Business (sent, delivered, read or failed); messages that End customers send to the Business (text, files, locations, contact cards, answers to forms and buttons); and payment status for the Business's payment requests. These include the End customer's phone number or WhatsApp user ID and their WhatsApp profile name;</li>
+<li>if the Business turns on conversion reporting: the ID of the Meta dataset linked to its WhatsApp Business account;</li>
+<li>if the Business connects a product catalog: the catalog's ID and the product details (names, descriptions, prices, images, availability) that the Business manages through the Service;</li>
 <li>if the Business keeps using the WhatsApp Business app on the same number and agrees in Meta's signup: the app's address book and up to 180 days of earlier chats.</li>
 </ul>
 <p>We use Meta data only to provide the Service to the Business that connected the account, as described in section 4, and in line with Meta's Platform Terms and Developer Policies.</p>
@@ -82,6 +84,8 @@
 <li>To sign Business users in and keep their accounts secure.</li>
 <li>To connect a Business's WhatsApp Business account, register its number, create and manage its message templates and monitor whether it can send.</li>
 <li>On the Business's instructions: to send its messages to End customers (passcodes, notifications, campaigns, replies and payment requests), check passcodes entered, receive End customers' messages and files for the Business, and report statuses and payment results to the Business, including to its webhook endpoints.</li>
+<li>On the Business's instructions, to report conversion events (for example a lead or a purchase) from conversations that began with the Business's click-to-WhatsApp ads to Meta, so the Business can measure its ads. Each event carries the event name and time, the value and currency where given, the Business's WhatsApp Business account ID and Meta's ad click identifier for that conversation. We do not send phone numbers, names or message content with these events.</li>
+<li>On the Business's instructions, to read, create, update and delete products in the catalog the Business connected, and to read product names and prices to build order summaries and payment requests.</li>
 <li>To prevent abuse, investigate problems, and keep audit records of account activity.</li>
 <li>To meet legal obligations.</li>
 </ul>
@@ -94,7 +98,7 @@
 <h2 id="sharing">6. Who we share data with</h2>
 <table>
 <tr><th>Recipient</th><th>Purpose</th><th>Data</th><th>Location</th></tr>
-<tr><td>Meta Platforms (WhatsApp Business Platform)</td><td>Deliver the Business's messages and payment requests from its own WhatsApp account; manage the account on the Business's behalf</td><td>End-customer phone number or WhatsApp user ID, message content and files, payment request details, Business's WhatsApp identifiers</td><td>Meta's global infrastructure, under Meta's terms</td></tr>
+<tr><td>Meta Platforms (WhatsApp Business Platform)</td><td>Deliver the Business's messages and payment requests from its own WhatsApp account; manage the account on the Business's behalf; report the Business's conversion events; manage the Business's product catalog</td><td>End-customer phone number or WhatsApp user ID, message content and files, payment request details, Business's WhatsApp identifiers</td><td>Meta's global infrastructure, under Meta's terms</td></tr>
 <tr><td>Supabase (database hosting)</td><td>Store Service data</td><td>All data in section 3</td><td>Mumbai, India</td></tr>
 <tr><td>Amazon Web Services (application hosting)</td><td>Run the Service: our servers, encryption keys, storage of End customers' files, sending email (Amazon SES) and operational logs</td><td>All data in section 3 while it is processed; files End customers send; email addresses we send links to; encrypted WhatsApp access tokens; operational logs (no passcodes, phone numbers masked)</td><td>Mumbai, India</td></tr>
 <tr><td>Google</td><td>Sign-in for Business users</td><td>Sign-in request</td><td>Global</td></tr>
