@@ -18,6 +18,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 | `cursor` | query | string | no | Opaque cursor from a previous response's next_cursor; omit for the first page. (max length 64) |
 | `status` | query | string | no | Only templates with this status (deleted ones are listed only with status=deleted). Filters within each page, so a page may hold fewer items; keep following next_cursor. (One of `ready`, `pending`, `paused`, `rejected`, `deleting`, `deleted`) |
 | `category` | query | string | no | Only templates of this category. (One of `utility`, `marketing`) |
+| `kind` | query | string | no | Only templates of this kind. (One of `standard`, `catalog`, `single_product`, `multi_product`, `product_carousel`, `buy_now`, `buy_now_carousel`) |
 | `name` | query | string | no | Only the template with this exact name. (max length 512) |
 | `updated_after` | query | string (date-time) | no | Only templates changed after this time (RFC 3339), including review state changes: poll with the newest updated_at you saw. |
 
@@ -40,6 +41,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 | `languages[].content` | object | yes | Header, body, footer and buttons. |
 | `languages[].content.body` | object | yes | Main text. |
 | `languages[].content.buttons` | array of Button | no | Up to 10 buttons; quick_reply buttons must be next to each other. (max items 10) |
+| `languages[].content.carousel` | Carousel or null | no | Carousel templates only: the cards shown side by side under the body. A product carousel gives one card layout (each send names 2–10 products); a Buy-now carousel gives each of its 2–10 cards (every send fills that many). A carousel template has no header, footer or buttons of its own. |
 | `languages[].content.footer` | Footer or null | no | Optional footer. |
 | `languages[].content.header` | Header or null | no | Optional header. |
 | `languages[].examples` | object | no | A sample value for every variable, shown to Meta's reviewers (required when the content has variables). |
@@ -85,7 +87,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 Changes a template's languages and/or validity. Changed languages go back to Meta's review; until approved again, Meta keeps sending the previous approved version only if it allows (rejected or paused copies can be edited without limit).
 
-Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `template_not_active`, `template_not_found`, `validation_failed`.
+Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `template_form_button_fixed`, `template_not_active`, `template_not_found`, `validation_failed`.
 
 **Parameters**
 
@@ -101,6 +103,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 | `languages[].content` | object | yes | Header, body, footer and buttons. |
 | `languages[].content.body` | object | yes | Main text. |
 | `languages[].content.buttons` | array of Button | no | Up to 10 buttons; quick_reply buttons must be next to each other. (max items 10) |
+| `languages[].content.carousel` | Carousel or null | no | Carousel templates only: the cards shown side by side under the body. A product carousel gives one card layout (each send names 2–10 products); a Buy-now carousel gives each of its 2–10 cards (every send fills that many). A carousel template has no header, footer or buttons of its own. |
 | `languages[].content.footer` | Footer or null | no | Optional footer. |
 | `languages[].content.header` | Header or null | no | Optional header. |
 | `languages[].examples` | object | no | A sample value for every variable, shown to Meta's reviewers (required when the content has variables). |
@@ -154,17 +157,19 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 | `created_at` | string (date-time) | yes | Creation time (UTC). |
 | `deleted_at` | string (date-time) or null | yes | When it was deleted (UTC); null otherwise. |
 | `id` | string | yes | Template ID. |
+| `kind` | string | yes | What the template sends, worked out from its content and fixed at creation. standard: text, media, location and button templates. catalog: opens the Sender's catalog. single_product: one catalog product chosen per message. multi_product: up to 30 catalog products in sections chosen per message. product_carousel: 2–10 product cards chosen per message. buy_now: a Buy now button that opens a payment request (India). buy_now_carousel: 2–10 media cards, each with its own Buy now order. Every kind but standard is marketing only. (One of `standard`, `catalog`, `single_product`, `multi_product`, `product_carousel`, `buy_now`, `buy_now_carousel`) |
 | `languages` | array of TemplateLanguageView | yes | Languages, with content and review state. |
 | `languages[].content` | object | yes | Header, body, footer and buttons. |
 | `languages[].content.body` | object | yes | Main text. |
 | `languages[].content.buttons` | array of Button | no | Up to 10 buttons; quick_reply buttons must be next to each other. (max items 10) |
+| `languages[].content.carousel` | Carousel or null | no | Carousel templates only: the cards shown side by side under the body. A product carousel gives one card layout (each send names 2–10 products); a Buy-now carousel gives each of its 2–10 cards (every send fills that many). A carousel template has no header, footer or buttons of its own. |
 | `languages[].content.footer` | Footer or null | no | Optional footer. |
 | `languages[].content.header` | Header or null | no | Optional header. |
 | `languages[].examples` | object | yes | Sample value per variable, shown to Meta's reviewers. |
 | `languages[].language` | string | yes | WhatsApp template language code. |
 | `languages[].senders` | array of TemplateSenderView | yes | Review state per Sender; empty until the Business has a Sender. |
-| `languages[].senders[].category` | string or null | yes | Category Meta currently applies; differs from the template's when Meta recategorised it (marketing costs more). (One of `utility`, `marketing`, `authentication`) |
-| `languages[].senders[].quality` | string or null | yes | Meta's quality score from customer feedback; RED leads to pauses. (One of `GREEN`, `YELLOW`, `RED`, `UNKNOWN`) |
+| `languages[].senders[].category` | string or null | yes | Category Meta currently applies; differs from the template's when Meta recategorised it (marketing costs more). (One of `utility`, `marketing`, `authentication`, `<nil>`) |
+| `languages[].senders[].quality` | string or null | yes | Meta's quality score from customer feedback; RED leads to pauses. (One of `GREEN`, `YELLOW`, `RED`, `UNKNOWN`, `<nil>`) |
 | `languages[].senders[].reason` | string or null | yes | Meta's reason when rejected, paused or failed, verbatim (e.g. INVALID_FORMAT, PROMOTIONAL, INCORRECT_CATEGORY). |
 | `languages[].senders[].recommendation` | string or null | yes | Meta's suggestion to fix a rejection, when given. |
 | `languages[].senders[].sender_id` | string | yes | Sender whose WhatsApp account holds this copy. |

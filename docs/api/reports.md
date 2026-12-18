@@ -6,7 +6,7 @@ NudgeStack API reference, generated from the OpenAPI document (https://nudgestac
 
 `GET /v1/reports/sources` · operation `getSourceReport` · scope `full` · agent class R (read)
 
-Reports chats, new customers, leads, purchases and gross revenue by tracked source. The range applies to each activity's own time. A purchase or lead in the range can be attributed to an earlier retained arrival. Confirmed NudgeStack payments use the latest retained source in the Sender conversation at payment time, and count once even if also reported to Meta. Use payment_request_id when reporting a NudgeStack payment to keep that identity. Meta detections have separate counts and do not contribute revenue. Only retained, attributable activity is included.
+Reports chats, new customers, leads, purchases, gross revenue, and carts with their value by tracked source. The range applies to each activity's own time. A purchase or lead in the range can be attributed to an earlier retained arrival. Confirmed NudgeStack payments use the latest retained source in the Sender conversation at payment time, and count once even if also reported to Meta. Use payment_request_id when reporting a NudgeStack payment to keep that identity. Meta detections have separate counts and do not contribute revenue. Carts are the customer's WhatsApp carts (orders), attributed to the source stored on the order, and count whether or not AddToCart reporting to Meta is on. Only retained, attributable activity is included.
 
 Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
 
@@ -32,10 +32,14 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 |---|---|---|---|
 | `data` | array of SourceReportRowView | yes | One row per source with retained activity, ordered by source type then ID. |
 | `data[].ad_id` | string or null | yes | Ad or post ID reported by the channel, when available. |
+| `data[].cart_value` | array of SourceRevenueView | yes | Value of those carts by currency: catalog prices × quantities, before tax and shipping. Carts whose prices could not be read count in carts but add no value. Empty if none. |
+| `data[].cart_value[].amount_minor` | string | yes | Gross value before refunds, expressed exactly as a decimal integer string in the currency's minor units. |
+| `data[].cart_value[].currency` | string | yes | ISO 4217 currency code. |
+| `data[].carts` | integer (int64) | yes | Carts customers from this source sent in WhatsApp (orders), counted whether or not reporting to Meta is on; cancelled and expired orders still count. AddToCart events your systems report to Meta are not counted. (min 0) |
 | `data[].chats` | integer (int64) | yes | Retained entries from this source. Includes repeat visits, with one entry per message. (min 0) |
 | `data[].detected_leads` | integer (int64) | yes | Lead events detected by Meta, separate from Business-reported leads. (min 0) |
 | `data[].detected_purchases` | integer (int64) | yes | Purchase events detected by Meta, separate from purchases and revenue. (min 0) |
-| `data[].leads` | integer (int64) | yes | Distinct customers with a Business-reported LeadSubmitted or QualifiedLead event from this source in the period. (min 0) |
+| `data[].leads` | integer (int64) | yes | Distinct customers from this source in the period with a Business-reported LeadSubmitted or QualifiedLead event, or an answer to a form that counts as a lead (counted whether or not reporting to Meta is on). (min 0) |
 | `data[].link_id` | string or null | yes | Chat link ID (shared by the QR code and short link), when applicable. |
 | `data[].new_customers` | integer (int64) | yes | Customers whose first recorded message to the Business is still retained and came from this source. (min 0) |
 | `data[].purchases` | integer (int64) | yes | Confirmed NudgeStack payments and Business-reported purchases, counted independently of Meta delivery. (min 0) |

@@ -269,7 +269,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 | `attempts` | array of WebhookAttemptView or null | no | Every attempt, oldest first; only on GET /v1/webhook-deliveries/{id}. |
 | `attempts[].attempt` | integer (int32) | yes | 1 for the first attempt, +1 per retry. |
 | `attempts[].duration_ms` | integer (int32) | yes | Time to the response or failure, in milliseconds. |
-| `attempts[].error` | string or null | yes | Why it failed; null on success. timeout: no response within 10 s. connection: could not connect. tls: certificate or TLS error. dns: the host does not resolve. blocked_address: the host resolves to a private or reserved address. redirect: answered 3xx (redirects are not followed). http_status: answered non-2xx. internal: NudgeStack failed before sending (retried). (One of `timeout`, `connection`, `tls`, `dns`, `blocked_address`, `redirect`, `http_status`, `internal`) |
+| `attempts[].error` | string or null | yes | Why it failed; null on success. timeout: no response within 10 s. connection: could not connect. tls: certificate or TLS error. dns: the host does not resolve. blocked_address: the host resolves to a private or reserved address. redirect: answered 3xx (redirects are not followed). http_status: answered non-2xx. internal: NudgeStack failed before sending (retried). (One of `timeout`, `connection`, `tls`, `dns`, `blocked_address`, `redirect`, `http_status`, `internal`, `<nil>`) |
 | `attempts[].outcome` | string | yes | succeeded: your endpoint answered 2xx. (One of `succeeded`, `failed`) |
 | `attempts[].started_at` | string (date-time) | yes | Attempt start (UTC). |
 | `attempts[].status_code` | integer (int32) or null | yes | HTTP status your endpoint returned; null if no response arrived. |
@@ -279,7 +279,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 | `event_type` | string | yes | Type of that Event. |
 | `id` | string | yes | Webhook delivery ID. |
 | `last_attempt_at` | string (date-time) or null | yes | Last attempt (UTC); null before the first. |
-| `last_error` | string or null | yes | Why the last attempt failed; null after a success or before any attempt. (One of `timeout`, `connection`, `tls`, `dns`, `blocked_address`, `redirect`, `http_status`, `internal`) |
+| `last_error` | string or null | yes | Why the last attempt failed; null after a success or before any attempt. (One of `timeout`, `connection`, `tls`, `dns`, `blocked_address`, `redirect`, `http_status`, `internal`, `<nil>`) |
 | `last_status_code` | integer (int32) or null | yes | HTTP status of the last attempt; null if none arrived. |
 | `next_attempt_at` | string (date-time) or null | yes | When the next attempt is due (UTC); null unless pending. |
 | `status` | string | yes | pending: an attempt is queued (next_attempt_at). succeeded: your endpoint answered 2xx. failed: every attempt failed. canceled: the endpoint was disabled or deleted first. (One of `pending`, `succeeded`, `failed`, `canceled`) |
@@ -300,7 +300,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 | `secret_version` | integer (int32) | yes | Increments on every secret rotation (1 = never rotated). |
 | `status` | string | yes | enabled: receives Events. disabled: receives nothing (see status_reason); enable it again with PATCH. deleted: final (only in the delete response). (One of `enabled`, `disabled`, `deleted`) |
 | `status_changed_at` | string (date-time) | yes | Last status change (UTC). |
-| `status_reason` | string or null | yes | Why disabled: user (you disabled it) or failing (NudgeStack disabled it after every delivery failed for 3 days); null otherwise. (One of `user`, `failing`) |
+| `status_reason` | string or null | yes | Why disabled: user (you disabled it) or failing (NudgeStack disabled it after every delivery failed for 3 days); null otherwise. (One of `user`, `failing`, `<nil>`) |
 | `updated_at` | string (date-time) | yes | Last change (UTC). |
 | `url` | string | yes | HTTPS URL NudgeStack POSTs Events to. |
 
@@ -320,7 +320,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 | `secret_version` | integer (int32) | yes | Increments on every secret rotation (1 = never rotated). |
 | `status` | string | yes | enabled: receives Events. disabled: receives nothing (see status_reason); enable it again with PATCH. deleted: final (only in the delete response). (One of `enabled`, `disabled`, `deleted`) |
 | `status_changed_at` | string (date-time) | yes | Last status change (UTC). |
-| `status_reason` | string or null | yes | Why disabled: user (you disabled it) or failing (NudgeStack disabled it after every delivery failed for 3 days); null otherwise. (One of `user`, `failing`) |
+| `status_reason` | string or null | yes | Why disabled: user (you disabled it) or failing (NudgeStack disabled it after every delivery failed for 3 days); null otherwise. (One of `user`, `failing`, `<nil>`) |
 | `updated_at` | string (date-time) | yes | Last change (UTC). |
 | `url` | string | yes | HTTPS URL NudgeStack POSTs Events to. |
 

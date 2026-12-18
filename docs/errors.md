@@ -43,6 +43,19 @@ Every error response is RFC 9457 `application/problem+json` with a stable `code`
 | `campaign_not_found` | 404 | `not_found` | Campaign not found | No campaign with this ID exists in your Business, or it was deleted after the retention period. |
 | `campaign_not_modifiable` | 409 | `conflict` | Campaign cannot be changed | The campaign's status does not allow this action (for example, it is completed or cancelled). GET /v1/campaigns/{campaign_id} shows its status. |
 | `campaign_too_large` | 422 | `limit` | Campaign too large | The campaign would have more recipients than allowed. Split the list into several campaigns. |
+| `case_already_claimed` | 409 | `conflict` | Case already claimed | Another member holds this case; `detail` names them. Take it over (POST /v1/cases/{case_id}/take-over) if you need to answer. |
+| `case_claimed_by_other` | 409 | `conflict` | Case held by another member | Another member holds this conversation's case, so only they can reply, release or hand it over; `detail` names them. Take it over first if you need to act. |
+| `case_member_unavailable` | 422 | `validation` | Member unavailable | The member is not an active member of your Business, so the case cannot go to them. |
+| `case_not_claimed` | 409 | `conflict` | Case not claimed | Only a claimed case can be handed over. Claim it first. |
+| `case_not_found` | 404 | `not_found` | Case not found | No support case with this ID exists in your Business (cases go with their conversation's retention). |
+| `case_note_limit_reached` | 409 | `limit` | Too many notes | This case has the maximum number of internal notes. Delete some before adding more. |
+| `case_note_not_author` | 403 | `authorization` | Not your note | Only the member who wrote a note can change or delete it. |
+| `case_note_not_found` | 404 | `not_found` | Note not found | No internal note with this ID exists in your Business (notes go with their case). |
+| `case_resolved` | 409 | `conflict` | Case resolved | The case is resolved; a new customer message reopens it or opens a new one. |
+| `catalog_access_not_granted` | 409 | `conflict` | Catalog access not granted | Your WhatsApp connection does not give NudgeStack access to your business's catalogs. Connect the catalog in WhatsApp Manager and enter its ID (PATCH /v1/senders/{sender_id}/commerce, catalog_id), or reconnect the Sender and allow catalog access. |
+| `catalog_mismatch` | 409 | `conflict` | Another catalog is connected | WhatsApp connects a different catalog to this account than the one you entered; nothing changed. The detail names the connected catalog. Connect the right one in WhatsApp Manager, or leave catalog_id out: NudgeStack uses the connected one. |
+| `catalog_not_connected` | 409 | `conflict` | No catalog connected | Connect a catalog to this WhatsApp account: create it in Meta Commerce Manager (or use your existing one), then in WhatsApp Manager open Catalog and connect it. One catalog serves all numbers of the account. Then read GET /v1/senders/{sender_id}/commerce again. |
+| `catalog_sync_not_allowed` | 409 | `conflict` | NudgeStack cannot manage this catalog yet | WhatsApp does not let NudgeStack read or change the catalog connected to this account. If you own the catalog in another business portfolio, give NudgeStack access to it in Meta Commerce Manager (Settings, then Partners); otherwise NudgeStack's access to catalogs is still being approved by Meta. Then try again. |
 | `channel_error` | 502 | `upstream` | WhatsApp did not complete the action | WhatsApp failed or refused the action; nothing changed. Try again shortly. |
 | `chat_link_limit_reached` | 409 | `limit` | Too many chat links | This Sender has the most chat links allowed (WhatsApp allows 2,000 per number); delete links you no longer use. |
 | `chat_link_message_in_use` | 409 | `conflict` | Message used by another link | Another live link on this Sender has the same ready-typed message (case and spacing ignored). Each link needs its own message so NudgeStack can tell which one a customer used; add a distinguishing word, e.g. the place. |
@@ -52,6 +65,11 @@ Every error response is RFC 9457 `application/problem+json` with a stable `code`
 | `chat_links_channel_error` | 502 | `upstream` | WhatsApp did not complete the action | WhatsApp failed temporarily; nothing changed. Try again shortly. |
 | `chat_links_channel_rejected` | 409 | `conflict` | WhatsApp rejected the request | WhatsApp refused the request (e.g. the message, or the number's limit of 2,000 links); nothing changed. Check the values, then try again. |
 | `chat_links_sender_unavailable` | 409 | `conflict` | Sender unavailable | The Sender has no active WhatsApp number or its access was removed; reconnect it, then try again. |
+| `commerce_channel_access_denied` | 409 | `conflict` | WhatsApp did not allow this | WhatsApp does not let NudgeStack change the shopping settings of this number; reconnect the Sender, then try again. |
+| `commerce_channel_error` | 502 | `upstream` | WhatsApp did not complete the action | WhatsApp failed temporarily; read the commerce settings again, then retry if needed. |
+| `commerce_channel_rejected` | 409 | `conflict` | WhatsApp rejected the request | WhatsApp refused the change; the detail has its reason. Settings already changed stay changed: read them again. |
+| `commerce_sender_unavailable` | 409 | `conflict` | Sender unavailable | The Sender has no active WhatsApp number registered for the API, or its access was removed; reconnect it, then try again. |
+| `commerce_unavailable_on_phone_app` | 409 | `conflict` | Products are managed in the WhatsApp Business app | This number is also used with the WhatsApp Business app, which keeps its catalog to itself: WhatsApp does not let NudgeStack send products or change shopping settings for it. Use the app, or a number connected to the API only. |
 | `contact_not_found` | 404 | `not_found` | Contact not found | No contact with this ID exists in your Business, or it was deleted (retention period or erasure). |
 | `conversation_blocked` | 409 | `conflict` | Customer blocked | You blocked this customer, so you cannot message them. Unblock them first (POST /v1/conversations/{conversation_id}/unblock). |
 | `conversation_message_not_found` | 404 | `not_found` | Conversation message not found | No message with this ID exists in this conversation, or it was deleted after the retention period. |
@@ -65,11 +83,28 @@ Every error response is RFC 9457 `application/problem+json` with a stable `code`
 | `conversion_payment_not_paid` | 409 | `conflict` | Payment is not reportable | Use a confirmed, retained payment request. |
 | `conversion_sender_unavailable` | 409 | `conflict` | Sender unavailable for conversions | Connect or reconnect this Sender to its Messaging account. |
 | `conversion_setup_failed` | 502 | `upstream` | Conversions setup failed | The channel did not confirm the dataset. Try connecting again. |
-| `conversions_not_connected` | 409 | `conflict` | Conversions not connected | Connect Conversions API for the Sender before reporting events or enabling automatic purchase reporting. |
+| `conversions_not_connected` | 409 | `conflict` | Conversions not connected | Connect Conversions API for the Sender before reporting events or turning on automatic reporting. |
 | `email_delivery_failed` | 502 | `upstream` | Email not sent | The email could not be sent. Check the address and request the link again shortly. |
 | `email_link_invalid` | 400 | `validation` | Email link invalid | The email link expired, was already used, or was copied incompletely. Request a new link. |
 | `email_not_verified` | 403 | `authorization` | Email not verified | The Google account's email address is not verified. Verify it with Google, then log in again. |
 | `event_not_found` | 404 | `not_found` | Event not found | No Event with this ID exists in your Business, or it was deleted after the retention period. |
+| `flow_blocked_by_integrity` | 409 | `conflict` | Blocked by WhatsApp | WhatsApp's integrity checks blocked this form or account; see the account's notices in WhatsApp Manager. |
+| `flow_limit_reached` | 409 | `limit` | Too many forms | This Sender has the most live forms allowed; retire (deprecate) or delete ones you no longer use. |
+| `flow_live_data_locked` | 409 | `conflict` | Live data cannot be added or removed | WhatsApp fixes a form's data endpoint when it is published: live data can be added or removed only on drafts. Changing the URL of a form that has live data always works. To change it on a published form, copy the form (clone), change the copy, publish it. |
+| `flow_live_data_not_set` | 409 | `conflict` | Form has no live data | The form has no live data. Set live_data.url on the form first (update the form). |
+| `flow_live_data_unavailable` | 409 | `conflict` | Live data not available here | This NudgeStack installation has no public HTTPS address WhatsApp can call, so forms cannot use live data. Use the hosted service. |
+| `flow_missing_at_channel` | 409 | `conflict` | WhatsApp no longer has this form | WhatsApp no longer knows this form (deleted outside NudgeStack). Create a new one. |
+| `flow_name_in_use` | 409 | `conflict` | Name used by another form | Another form on this WhatsApp account has this name (case ignored); WhatsApp needs a different name for each. |
+| `flow_not_found` | 404 | `not_found` | Form not found | No form with this ID exists in your Business. |
+| `flow_not_sendable` | 409 | `conflict` | Form cannot be sent | The form cannot be sent in its current status (detail says why). Drafts go out only as a test (draft: true); blocked forms wait for WhatsApp to lift the block; retired, deleted or failed forms are final: send another form. |
+| `flow_publish_refused` | 409 | `conflict` | WhatsApp did not publish the form | WhatsApp refused to publish the form; detail gives WhatsApp's reason (for example validation errors still open, business not verified, or message quality too low). Fix it, then publish again; flows-readiness lists account checks. |
+| `flow_published_locked` | 409 | `conflict` | Published forms cannot be changed | WhatsApp does not allow changing a published form. Copy it (clone), change and publish the copy, then retire (deprecate) the old one. |
+| `flow_response_not_found` | 404 | `not_found` | Form answers not found | No answers with this ID exist in your Business, or they were deleted with their conversation (retention or erasure). |
+| `flow_state_conflict` | 409 | `conflict` | Not possible in the form's status | The form's status does not allow this. Drafts can be changed, published or deleted; published forms can be retired (deprecated); creating forms settle within minutes; failed, deleted and deprecated forms are final. |
+| `flows_channel_access_denied` | 409 | `conflict` | WhatsApp did not allow this | WhatsApp does not let NudgeStack manage forms for this account; reconnect the Sender, then try again. |
+| `flows_channel_error` | 502 | `upstream` | WhatsApp did not complete the action | WhatsApp failed temporarily. Read the form, then send the same request again if it did not take effect. |
+| `flows_channel_rejected` | 409 | `conflict` | WhatsApp rejected the request | WhatsApp refused the request (detail gives its reason); nothing changed. Fix the values, then try again. |
+| `flows_sender_unavailable` | 409 | `conflict` | Sender unavailable | The Sender has no active WhatsApp number or its access was removed; reconnect it, then try again. |
 | `idempotency_key_invalid` | 400 | `validation` | Invalid Idempotency-Key | The Idempotency-Key header must be 1-255 visible ASCII characters (a UUID is recommended). |
 | `idempotency_key_reused` | 422 | `validation` | Idempotency-Key reused | This Idempotency-Key was already used for a different request (other operation, parameters or body). Use a new key for a new request. |
 | `idempotency_replay_unavailable` | 409 | `conflict` | Replay unavailable | The original request with this Idempotency-Key succeeded, but its response cannot be replayed (it contained a one-time secret or was too large). Fetch the resource instead; for API keys, revoke and create a new one if the secret was lost. |
@@ -117,6 +152,13 @@ Every error response is RFC 9457 `application/problem+json` with a stable `code`
 | `onboarding_session_not_found` | 404 | `not_found` | Onboarding session not found | No WhatsApp onboarding session with this ID exists in your Business. |
 | `onboarding_session_not_open` | 409 | `conflict` | Onboarding session not open | The onboarding session was already completed, abandoned, failed or expired. Start a new session and run Embedded Signup again. |
 | `opt_in_not_found` | 404 | `not_found` | Opt-in not found | No opt-in with this ID exists in your Business, or it was erased with the customer's contact. |
+| `order_not_cancellable` | 409 | `conflict` | Cannot cancel this order | Only a new order, or one whose payment request is open, can be cancelled: this one is paid, already cancelled or expired, or the customer is paying right now. See the detail. |
+| `order_not_found` | 404 | `not_found` | Order not found | No order with this ID exists in your Business (or it was deleted after its retention period). |
+| `order_not_paid` | 409 | `conflict` | The order is not paid | The customer sees an order status only after paying; this order is not paid. |
+| `order_not_payable` | 409 | `conflict` | The order cannot be paid any more | Only a new order (no live payment request) of a customer that was not erased can get a payment request: this one is paid, cancelled or expired. See the detail and the order's status. |
+| `order_payment_request_exists` | 409 | `conflict` | The order already has a live payment request | The order's latest payment request is still being sent, open or being paid. Wait until it ends unpaid (or cancel it), then ask again. |
+| `order_price_not_supported` | 409 | `conflict` | The cart's prices cannot be charged | WhatsApp payments take INR only, with at most 2 decimals and more than 0 per item; this cart has a price that does not fit (see the detail). Ask for the amount with a plain payment request instead. |
+| `order_product_names_needed` | 409 | `conflict` | Product names needed | The customer's card shows a name for each product, and NudgeStack could not read the names from your catalog (see the detail). Give them in item_names (product ID → name). |
 | `origin_not_allowed` | 403 | `authorization` | Origin not allowed | State-changing requests authenticated by session cookie must come from the NudgeStack portal (Origin header). Server-side clients should use an API key instead. |
 | `password_policy_violation` | 422 | `validation` | Password not accepted | The password breaks a password rule: too short or too long, a commonly used password, or containing your email address or the service name. The `fields` entry names the rule and its limits. Any characters are allowed; no symbols or digits are required. |
 | `payment_amount_over_upi_limit` | 422 | `validation` | Above the UPI limit | UPI payments have a maximum amount; allow payment option web for this request (or turn off UPI only) or lower the total. |
@@ -144,6 +186,13 @@ Every error response is RFC 9457 `application/problem+json` with a stable `code`
 | `platform_admin_exists` | 409 | `conflict` | Platform admin exists | A platform admin with this email already exists. |
 | `platform_admin_not_found` | 404 | `not_found` | Platform admin not found | No platform admin with this email exists. |
 | `platform_admin_required` | 401 | `authentication` | Platform admin required | Admin commands that change data need --actor naming an active platform admin's email. |
+| `presence_limit_reached` | 429 | `limit` | Too many presence entries | Your Business has as many members viewing conversations as it allows at once. Retry once some leave (send state left when a conversation closes). |
+| `product_batch_not_found` | 404 | `not_found` | Product batch not found | No product batch with this ID in your Business (batches are deleted 30 days after they end). |
+| `product_batches_queued` | 429 | `limit` | Too many batches waiting for this catalog | This catalog already has the most batches NudgeStack keeps waiting; the detail names the oldest. Wait for some to finish (getProductBatch, or the product_batch Events), then send again, or put more changes in one batch. |
+| `product_not_found` | 404 | `not_found` | Product not found | The catalog connected to this Sender's WhatsApp account has no product with this ID. |
+| `quick_reply_limit_reached` | 409 | `limit` | Too many quick replies | Your Business has the maximum number of quick replies. Delete some before adding more. |
+| `quick_reply_not_found` | 404 | `not_found` | Quick reply not found | No quick reply with this ID exists in your Business. |
+| `quick_reply_shortcut_taken` | 409 | `conflict` | Shortcut already used | Another quick reply of your Business has this shortcut. Pick another one, or change that quick reply. |
 | `rate_limited` | 429 | `limit` | Too many requests | The API key exceeded its requests-per-minute cap. Nothing was done. Retry after the Retry-After header (seconds), and spread requests out. |
 | `recipient_opted_out` | 409 | `conflict` | Customer stopped offers | This customer chose "Stop offers" for your Business on WhatsApp, so marketing messages are not sent to them. Utility messages still are. GET /v1/marketing-preferences?phone_number=… shows the choice; it changes only when the customer resumes. |
 | `request_too_large` | 413 | `limit` | Request too large | The request body exceeds the maximum allowed size. |
@@ -167,6 +216,10 @@ Every error response is RFC 9457 `application/problem+json` with a stable `code`
 | `signup_links_sender_unavailable` | 409 | `conflict` | Sender unavailable | The Sender has no active WhatsApp number or its access was removed; reconnect it, then try again. |
 | `signup_links_unavailable` | 409 | `conflict` | Signup links not available | WhatsApp does not offer signup links for this number (for example in its country). Nothing was created. |
 | `signup_terms_not_accepted` | 409 | `conflict` | Meta's marketing messages terms not accepted | The first signup link of a WhatsApp account needs Meta's marketing messages terms (https://www.facebook.com/legal/ads-manager-marketing-messages-terms). Read them, then create the link again with accept_marketing_terms set to true. |
+| `stream_limit_reached` | 429 | `limit` | Too many open streams | Your Business, or this server, has as many live streams open as it allows. Close streams you no longer read (each browser tab holds one), then retry. |
+| `stream_unavailable` | 503 | `unavailable` | Live updates unavailable | This server lost its connection for live updates and is reconnecting. Retry in a few seconds; meanwhile read changes over the REST API. |
+| `template_form_button_fixed` | 409 | `conflict` | Form button cannot change | A template's form button is fixed when the template is created (the template lives on that form's WhatsApp account). Keep the same form in every language, or create a new template. |
+| `template_kind_fixed` | 409 | `conflict` | Template kind cannot change | A template's kind (standard, catalog, single_product, multi_product, product_carousel, buy_now, buy_now_carousel) is fixed when it is created. Keep the same kind of content, or create a new template. |
 | `template_limit_reached` | 409 | `limit` | Too many templates | The Business has the maximum number of templates. Delete unused ones first. |
 | `template_name_taken` | 409 | `conflict` | Template name taken | Your Business already has a template with this name. Choose another name, or edit the existing template. |
 | `template_not_active` | 409 | `conflict` | Template is being deleted | The template is being deleted or was deleted; it cannot be changed. Create a new template instead. |
@@ -176,6 +229,13 @@ Every error response is RFC 9457 `application/problem+json` with a stable `code`
 | `too_many_active_campaigns` | 409 | `limit` | Too many active campaigns | Your Business has the maximum number of scheduled, running and paused campaigns. Wait for some to finish, or cancel ones you no longer need. Contact support to raise the limit. |
 | `too_many_invalid_recipients` | 422 | `validation` | Too many invalid recipients | Too many recipients in this request are invalid (wrong phone numbers, duplicates or variables), which usually means a wrong file or format. Nothing was stored. The error lists the first problems; use dry_run to see all of them. |
 | `unsupported_media_type` | 415 | `validation` | Unsupported media type | The Content-Type is not supported. Send application/json. |
+| `upload_already_used` | 409 | `conflict` | Upload already used | This upload was already sent in a message; upload the file again to send it once more. |
+| `upload_busy` | 503 | `unavailable` | Uploads busy | The server is receiving the most files it takes at once. Retry in a few seconds. |
+| `upload_content_mismatch` | 422 | `validation` | File content does not match its type | The file's first bytes do not match its declared type or extension. Send it with its real type. |
+| `upload_limit_reached` | 409 | `limit` | Too many unused uploads | Your Business has the maximum number of unused uploads. Send or delete some, or wait until they expire. |
+| `upload_not_found` | 404 | `not_found` | Upload not found | No upload with this ID exists for you: uploads are visible only to the member or API key that made them, and unused ones are deleted at expires_at. |
+| `upload_too_large` | 413 | `limit` | File too large | The file is larger than WhatsApp accepts for its type (`detail` names the limit): images 5 MB, videos and audio 16 MB, documents 100 MB, stickers 100 KB (animated 500 KB). |
+| `upload_type_not_supported` | 415 | `validation` | File type not supported | WhatsApp does not accept this type of file. Accepted: JPEG and PNG images, MP4 and 3GPP videos, AAC, AMR, MP3, M4A and OGG audio, TXT, PDF, Word, Excel and PowerPoint documents, and WebP stickers. The part's Content-Type decides, else the file extension. |
 | `upstream_unavailable` | 502 | `upstream` | Upstream unavailable | A provider NudgeStack depends on (e.g. Meta) failed, timed out or is rate limiting. Nothing was changed by the failed step; retry with backoff. |
 | `user_already_member` | 409 | `conflict` | User already belongs to a Business | A user can belong to one Business at a time. Leave the current Business before creating or joining another. |
 | `user_not_found` | 404 | `not_found` | User not found | No user with this ID or email exists. |
