@@ -83,7 +83,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 `GET /v1/senders/{sender_id}/conversions` · operation `getConversionSettings` · scope `full` · agent class R (read)
 
-Read the dataset connection and this Sender's automatic purchase setting.
+Read the dataset connection and this Sender's automatic purchase, cart and checkout reporting.
 
 Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `sender_not_found`, `validation_failed`.
 
@@ -99,7 +99,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 `PATCH /v1/senders/{sender_id}/conversions` · operation `updateConversionSettings` · scope `full` · agent class W (write)
 
-Enable reporting of new verified, ad-attributed purchases. Existing payments are not backfilled.
+Turn automatic reporting on or off for this Sender: verified purchases (auto_purchase), customers' carts as AddToCart (auto_add_to_cart) and customers starting to pay as InitiateCheckout (auto_initiate_checkout). Each reports only events for customers who came from an ad, from the moment it is turned on: nothing earlier is backfilled. Turning one on needs the connected dataset; turning one off is always allowed. Fields left out keep their switch.
 
 Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `conversions_not_connected`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `sender_not_found`, `validation_failed`.
 
@@ -113,15 +113,9 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `auto_purchase` | boolean | yes | Report new ad-attributed confirmed payments automatically. |
-
-Minimal example (required fields only):
-
-```json
-{
-  "auto_purchase": true
-}
-```
+| `auto_add_to_cart` | boolean | no | Report AddToCart for carts sent from now on by customers who came from an ad. Do not also report these carts yourself: Meta does not remove duplicates. |
+| `auto_initiate_checkout` | boolean | no | Report InitiateCheckout when customers who came from an ad start paying a NudgeStack payment request from now on. Do not also report these checkouts yourself: Meta does not remove duplicates. |
+| `auto_purchase` | boolean | no | Report new ad-attributed confirmed payments automatically. |
 
 **Response 200**: [`ConversionSettingsView`](#conversionsettingsview).
 
@@ -168,7 +162,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 | `currency` | string or null | yes | ISO 4217 currency when an amount was given. |
 | `event_key` | string or null | yes | Business-provided stable identity, or null for NudgeStack verified payments. |
 | `event_name` | string | yes | Conversion type. (One of `Purchase`, `LeadSubmitted`, `QualifiedLead`, `InitiateCheckout`, `AddToCart`, `ViewContent`, `OrderCreated`, `OrderShipped`, `OrderDelivered`, `OrderCanceled`, `OrderReturned`, `CartAbandoned`, `RatingProvided`, `ReviewProvided`) |
-| `failure_reason` | string or null | yes | Stable failure code if the last attempt failed. (One of `rate_limited`, `provider_rejected`, `access_required`, `sender_unavailable`, `expired`, `click_unavailable`, `outcome_unknown`) |
+| `failure_reason` | string or null | yes | Stable failure code if the last attempt failed. (One of `rate_limited`, `provider_rejected`, `access_required`, `sender_unavailable`, `expired`, `click_unavailable`, `outcome_unknown`, `<nil>`) |
 | `finished_at` | string (date-time) or null | yes | When the report reached its final status. |
 | `id` | string | yes | Conversion ID. |
 | `next_attempt_at` | string (date-time) or null | yes | Earliest eligible worker time for a queued report. |
@@ -181,6 +175,10 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 | Field | Type | Required | Description |
 |---|---|---|---|
+| `auto_add_to_cart` | boolean | yes | Report an AddToCart event when a customer who came from an ad sends a cart on this Sender (value: the cart's subtotal before tax and shipping, when its prices can be read). |
+| `auto_add_to_cart_since` | string (date-time) or null | yes | Start of the current AddToCart period (only carts from then on are reported), or null when off. |
+| `auto_initiate_checkout` | boolean | yes | Report an InitiateCheckout event when a customer who came from an ad starts paying a NudgeStack payment request on this Sender (value: the request's total). |
+| `auto_initiate_checkout_since` | string (date-time) or null | yes | Start of the current InitiateCheckout period (only payments started from then on are reported), or null when off. |
 | `auto_purchase` | boolean | yes | Report future, verified ad-attributed payments on this Sender. |
 | `auto_purchase_since` | string (date-time) or null | yes | Start of the current auto-purchase period, or null when off. |
 | `connected_at` | string (date-time) or null | yes | When the dataset was connected. |

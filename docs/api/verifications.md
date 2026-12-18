@@ -145,7 +145,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 | `sender_id` | string | yes | Sender the code was sent from. |
 | `sends_remaining` | integer (int32) | yes | Resends still allowed; 0 when final. |
 | `status` | string | yes | pending: waiting for the code. approved: the correct code was checked (final). expired: the code expired unchecked (final). failed: too many wrong codes (final). canceled: superseded by a newer Verification for the same phone (final). (One of `pending`, `approved`, `expired`, `failed`, `canceled`) |
-| `status_reason` | string or null | yes | Why failed or canceled; null otherwise. (One of `max_attempts_reached`, `superseded`) |
+| `status_reason` | string or null | yes | Why failed or canceled; null otherwise. (One of `max_attempts_reached`, `superseded`, `<nil>`) |
 | `updated_at` | string (date-time) | yes | Last change (UTC). |
 
 ### CheckVerificationResult
@@ -176,6 +176,6 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 | `verification.sender_id` | string | yes | Sender the code was sent from. |
 | `verification.sends_remaining` | integer (int32) | yes | Resends still allowed; 0 when final. |
 | `verification.status` | string | yes | pending: waiting for the code. approved: the correct code was checked (final). expired: the code expired unchecked (final). failed: too many wrong codes (final). canceled: superseded by a newer Verification for the same phone (final). (One of `pending`, `approved`, `expired`, `failed`, `canceled`) |
-| `verification.status_reason` | string or null | yes | Why failed or canceled; null otherwise. (One of `max_attempts_reached`, `superseded`) |
+| `verification.status_reason` | string or null | yes | Why failed or canceled; null otherwise. (One of `max_attempts_reached`, `superseded`, `<nil>`) |
 | `verification.updated_at` | string (date-time) | yes | Last change (UTC). |
 

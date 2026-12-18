@@ -112,7 +112,7 @@ Minimal example (required fields only):
 | `status` | string | yes | ready: can send OTPs. provisioning: NudgeStack is setting it up. action_required: the Business must act (see next_action). failed: setup failed; refresh retries. disconnected: Meta access lost; reconnect. removed: terminal. (One of `provisioning`, `ready`, `action_required`, `failed`, `disconnected`, `removed`) |
 | `status_changed_at` | string (date-time) | yes | Last status or reason change (UTC). |
 | `status_detail` | string or null | yes | Upstream explanation (e.g. Meta's error description), when available. |
-| `status_reason` | string or null | yes | Why the Sender is not ready; null when ready or removed. (One of `template_pending`, `payment_method_missing`, `messaging_account_blocked`, `number_not_connected`, `permission_missing`, `registration_failed`, `provisioning_failed`, `template_rejected`, `token_invalid`, `access_revoked`) |
+| `status_reason` | string or null | yes | Why the Sender is not ready; null when ready or removed. (One of `template_pending`, `payment_method_missing`, `messaging_account_blocked`, `number_not_connected`, `permission_missing`, `registration_failed`, `provisioning_failed`, `template_rejected`, `token_invalid`, `access_revoked`, `<nil>`) |
 | `whatsapp` | WhatsAppView or null | yes | WhatsApp details; set when channel is whatsapp. |
 | `whatsapp.business_portfolio_id` | string | yes | Meta business portfolio ID owning the Messaging account. |
 | `whatsapp.coexistence` | WhatsAppCoexistenceView or null | no | Connection to the WhatsApp Business app, when this number was connected using both the app and Cloud API. |
@@ -121,7 +121,7 @@ Minimal example (required fields only):
 | `whatsapp.coexistence.history_sync` | object | yes | History request status and the latest reported history progress. |
 | `whatsapp.coexistence.last_app_message_at` | string (date-time) or null | yes | Time of the latest observed WhatsApp Business app reply, including replies from linked devices (UTC). |
 | `whatsapp.coexistence.max_messages_per_second` | integer (int64) | yes | Meta throughput limit while this number is shared with the app. |
-| `whatsapp.coexistence.reason` | string or null | yes | Meta's disconnection reason. device_change can recover automatically upon WhatsApp re-registration. Other reasons require Embedded Signup again. Extensible. (One of `account_disconnected`, `business_downgrade`, `change_number`, `companion_inactivity`, `primary_inactivity`, `user_re_registered`, `device_change`, `unknown`) |
+| `whatsapp.coexistence.reason` | string or null | yes | Meta's disconnection reason. device_change can recover automatically upon WhatsApp re-registration. Other reasons require Embedded Signup again. Extensible. (One of `account_disconnected`, `business_downgrade`, `change_number`, `companion_inactivity`, `primary_inactivity`, `user_re_registered`, `device_change`, `unknown`, `<nil>`) |
 | `whatsapp.coexistence.status` | string | yes | Whether Meta reports the WhatsApp Business app and Cloud API connection active. (One of `connected`, `disconnected`) |
 | `whatsapp.links` | WhatsAppLinksView or null | no | Links that open this number's Messaging account in Meta's tools (sign in to Meta first). Always present in current responses; absent from Events recorded before 2026-12-09. |
 | `whatsapp.links.billing` | string | yes | Meta Billing hub: payment method, prepaid funds and tax details (in India, prepaid UPI appears only after GST details are added there). |

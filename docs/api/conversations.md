@@ -95,9 +95,9 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 `POST /v1/conversations/{conversation_id}/messages` · operation `sendConversationMessage` · scope `conversations:write` · agent class W (write) · MCP tool `conversation_reply`
 
-Sends a message to the conversation's customer from its Sender: text, a file by link, a location, contact cards, an emoji reaction, or an interactive message (reply buttons, a list menu, a link button, a location or delivery address request); optionally quoting a message. Free-form replies are allowed only within 24 hours of the customer's newest message (`conversation_window_closed`). Returns 201 once WhatsApp accepted or refused it: check `status` and `delivery_error`; delivery updates follow (poll the message or subscribe to `conversation.message_updated`). Refused before sending (nothing sent, nothing stored): window closed, customer blocked (`conversation_blocked`), Sender unavailable. Replying does not mark the conversation read. Send an `Idempotency-Key` so a retried request never sends twice.
+Sends a message to the conversation's customer from its Sender: text, a file (uploaded with POST /v1/uploads, or by public link), a location, contact cards, an emoji reaction, or an interactive message (reply buttons, a list menu, a link button, a location or delivery address request); optionally quoting a message. Free-form replies are allowed only within 24 hours of the customer's newest message (`conversation_window_closed`). Returns 201 once WhatsApp accepted or refused it: check `status` and `delivery_error`; delivery updates follow (poll the message or subscribe to `conversation.message_updated`). Refused before sending (nothing sent, nothing stored): window closed, customer blocked (`conversation_blocked`), Sender unavailable. Replying does not mark the conversation read. Send an `Idempotency-Key` so a retried request never sends twice.
 
-Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `conversation_blocked`, `conversation_not_found`, `conversation_sender_unavailable`, `conversation_window_closed`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `send_cap_reached`, `validation_failed`.
+Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `conversation_blocked`, `conversation_not_found`, `conversation_sender_unavailable`, `conversation_window_closed`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `send_cap_reached`, `upload_already_used`, `upload_not_found`, `validation_failed`.
 
 **Parameters**
 
@@ -148,29 +148,41 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 | `interactive.buttons` | array of InteractiveButton or null | no | Kind buttons: 1–3 buttons. (max items 3) |
 | `interactive.buttons[].id` | string | yes | Your ID for the button; a tap comes back as a reply with this id. (min length 1; max length 256) |
 | `interactive.buttons[].title` | string | yes | Button text, up to 20 characters, unique within the message. (min length 1; max length 20) |
-| `interactive.footer` | string | no | Small text under the body, up to 60 characters (buttons, list, link). (min length 1; max length 60) |
-| `interactive.header` | InteractiveHeader or null | no | Optional header (buttons, list, link). |
+| `interactive.carousel` | InteractiveCarouselAction or null | no | Kind product_carousel: the cards. |
+| `interactive.carousel.product_ids` | array of string or null | yes | 2–10 product IDs, one card each, in the order shown. (min items 2; max items 10) |
+| `interactive.catalog` | InteractiveCatalogAction or null | no | Kind catalog: optional thumbnail. |
+| `interactive.catalog.thumbnail_product_id` | string | no | Product whose picture is shown on the message; WhatsApp picks the first product if omitted. (min length 1; max length 100) |
+| `interactive.footer` | string | no | Small text under the body, up to 60 characters (all kinds except location_request, address_request and product_carousel). (min length 1; max length 60) |
+| `interactive.form` | InteractiveFormAction or null | no | Kind form: the form to open. |
+| `interactive.form.button` | string | yes | Text of the button that opens the form, up to 30 characters. (min length 1; max length 30) |
+| `interactive.form.data` | object | no | Values the opening screen receives (its data fields), e.g. a name to prefill; a non-empty JSON object, at most 4 KB. |
+| `interactive.form.draft` | boolean | no | Send the form's draft to test it (the form must be a draft). Default false. |
+| `interactive.form.flow_id` | string | yes | Form to open (published; or a draft with draft: true). It must live on this conversation's WhatsApp account. (min length 1; max length 64) |
+| `interactive.form.open_with_live_data` | boolean | no | Open the form through its live data: your URL gives the first screen and its values (the form needs live_data; screen and data are then not allowed). Default false. |
+| `interactive.form.reference` | string | no | Your ID for this send (e.g. a booking or lead ID); the answers carry it back. (min length 1; max length 128) |
+| `interactive.form.screen` | string | no | Screen the form opens on (WhatsApp: it must be an entry screen); default the first screen. (min length 1; max length 100) |
+| `interactive.header` | InteractiveHeader or null | no | Header: optional for buttons, list, link (text or file) and form (text only); a text header is required for product_list; not allowed for product, catalog and product_carousel. |
 | `interactive.header.filename` | string | no | Type document: file name the customer sees. (min length 1; max length 240) |
 | `interactive.header.link` | string | no | Types image, video, document: public HTTPS link WhatsApp downloads the file from. (min length 1; max length 2000) |
 | `interactive.header.text` | string | no | Type text: the header, up to 60 characters. (min length 1; max length 60) |
 | `interactive.header.type` | string | yes | text, or a file shown above the body (buttons and link only; lists take text). (One of `text`, `image`, `video`, `document`) |
-| `interactive.kind` | string | yes | buttons: up to 3 reply buttons. list: a menu of up to 10 options. link: one button opening a web link. location_request: asks the customer to share a location. address_request: asks for a delivery address (India only). (One of `buttons`, `list`, `link`, `location_request`, `address_request`) |
+| `interactive.kind` | string | yes | buttons: up to 3 reply buttons. list: a menu of up to 10 options. link: one button opening a web link. location_request: asks the customer to share a location. address_request: asks for a delivery address (India only). form: a button opening a form (WhatsApp Flow); the answers arrive as a reply (form) and as form answers (flow_response.received). product, product_list, catalog, product_carousel: products of the Sender's connected catalog (GET /v1/senders/{sender_id}/commerce); a cart arrives as an order, a question about a product as a message with product. (One of `buttons`, `list`, `link`, `location_request`, `address_request`, `form`, `product`, `product_list`, `catalog`, `product_carousel`) |
 | `interactive.link` | InteractiveLinkAction or null | no | Kind link: the button. |
 | `interactive.link.label` | string | yes | Button text, up to 20 characters. (min length 1; max length 20) |
 | `interactive.link.url` | string | yes | HTTPS link the button opens. (min length 1; max length 2000) |
 | `interactive.list` | InteractiveListAction or null | no | Kind list: the menu. |
 | `interactive.list.button` | string | yes | Label of the button that opens the menu, up to 20 characters. (min length 1; max length 20) |
 | `interactive.list.sections` | array of InteractiveListSection or null | yes | 1–10 sections; at most 10 options in all. (min items 1; max items 10) |
+| `interactive.product` | InteractiveProductAction or null | no | Kind product: the product. |
+| `interactive.product.product_id` | string | yes | The product's ID in your catalog (content ID / retailer ID in Commerce Manager). (min length 1; max length 100) |
+| `interactive.products` | InteractiveProductsAction or null | no | Kind product_list: the products. |
+| `interactive.products.sections` | array of InteractiveProductSection or null | yes | 1–10 sections; at most 30 products in all, each once. (min items 1; max items 10) |
 | `location` | ReplyLocationInput or null | no | Type location. |
 | `location.address` | string | no | Place address. (min length 1; max length 1024) |
 | `location.latitude` | number (double) | yes | Latitude in degrees. (min -90; max 90) |
 | `location.longitude` | number (double) | yes | Longitude in degrees. (min -180; max 180) |
 | `location.name` | string | no | Place name. (min length 1; max length 1024) |
-| `media` | ReplyMediaInput or null | no | Types image, video, audio, document, sticker. |
-| `media.caption` | string | no | Text under the file (image, video, document only). (min length 1; max length 1024) |
-| `media.filename` | string | no | File name the customer sees (document only). (min length 1; max length 240) |
-| `media.link` | string | yes | Public HTTPS link WhatsApp downloads the file from (no copy is kept). image: JPEG/PNG/WebP ≤ 5 MB; video: MP4 ≤ 16 MB; audio: AAC/AMR/MP3/M4A/OGG ≤ 16 MB; document: PDF, Office or text ≤ 100 MB; sticker: WebP ≤ 100 KB (animated ≤ 500 KB). (min length 1; max length 2000) |
-| `media.voice` | boolean | no | Audio only: send as a voice note (OGG/OPUS mono file). |
+| `media` | ReplyMediaInput or ReplyUploadMediaInput or null | no | Types image, video, audio, document, sticker: a public link or an upload. |
 | `reaction` | ReplyReactionInput or null | no | Type reaction: needs reply_to_message_id (a customer message under 30 days old). |
 | `reaction.emoji` | string | yes | One emoji. (min length 1; max length 16) |
 | `reply_to_message_id` | string | no | Message of this conversation to quote; for reactions, the customer message you react to. (max length 64) |
@@ -315,6 +327,13 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `block_not_allo
 | `latest_arrival.sender_id` | string | yes | Sender (your number) the customer reached. |
 | `latest_arrival.signup_link_id` | string or null | yes | Signup link (opt-in link) the customer joined through, for source_type signup_link; null otherwise, and for a link made outside NudgeStack. |
 | `latest_arrival.source_type` | string | yes | What brought the customer: ad (Click-to-WhatsApp ad), post (Facebook or Instagram post), link (your QR code or short link), signup_link (your opt-in link), other (a referral WhatsApp named differently). New values may be added: treat unknown ones as other. (One of `ad`, `post`, `link`, `signup_link`, `other`) |
+| `open_case` | OpenCaseView or null | yes | The support case in progress and who holds it; null when none. Its changes do not move updated_at: follow case.* Events. |
+| `open_case.id` | string | yes | Case ID. |
+| `open_case.owner` | CaseOwnerView or null | yes | Who holds it; null when open. |
+| `open_case.owner.display_name` | string | yes | The owner's name. |
+| `open_case.owner.member_id` | string | yes | The owner's membership ID. |
+| `open_case.owner.type` | string | yes | Kind of owner. member: a person on your team. AI agents may join later: handle unknown types as "someone else". |
+| `open_case.status` | string | yes | open: nobody holds it. claimed: owner holds it. (One of `open`, `claimed`) |
 | `reply_window` | object | yes | Whether free-form replies are allowed now. |
 | `reply_window.closes_at` | string (date-time) or null | yes | When free-form replies stop (UTC), past when closed; null if the customer never wrote. |
 | `reply_window.open` | boolean | yes | True while free-form replies are allowed: within 24 hours of the customer's newest message. Closed: only approved templates (POST /v1/messages). |
@@ -329,9 +348,9 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `block_not_allo
 | `accepted_at` | string (date-time) or null | yes | Your replies: when WhatsApp accepted it (UTC). |
 | `auto_reply` | AutoReplyOutcomeView or null | yes | Customer messages: what automatic replies did with it; null for outgoing messages, reactions and channel notices. |
 | `auto_reply.message_id` | string or null | yes | The auto-reply sent (replied); null otherwise or once it was deleted by retention. |
-| `auto_reply.reason` | string or null | yes | Why a skipped auto-reply was not sent; null otherwise. late: NudgeStack reached the message more than 5 minutes after it arrived (set even when no rule would have applied). staff_replied: you replied within the last 30 minutes. limit_reached: 3 auto-replies to this customer in the last hour. window_closed: the reply window closed. blocked: you blocked the customer. sender_unavailable: the Sender cannot send. customer_deleted: the customer deleted the message. ad_greeting: your welcome rule stayed silent because the customer came from a Click-to-WhatsApp ad, which greeted them already (keyword and away rules still answer). signup_confirmation: no rule answered the customer's join through your signup link: WhatsApp sent the link's confirmation already. Extensible: handle unknown values. |
+| `auto_reply.reason` | string or null | yes | Why a skipped auto-reply was not sent; null otherwise. late: NudgeStack reached the message more than 5 minutes after it arrived (set even when no rule would have applied). staff_replied: you replied within the last 30 minutes, or a member holds the conversation's support case. limit_reached: 3 auto-replies to this customer in the last hour. window_closed: the reply window closed. blocked: you blocked the customer. sender_unavailable: the Sender cannot send. customer_deleted: the customer deleted the message. ad_greeting: your welcome rule stayed silent because the customer came from a Click-to-WhatsApp ad, which greeted them already (keyword and away rules still answer). signup_confirmation: no rule answered the customer's join through your signup link: WhatsApp sent the link's confirmation already. form_unavailable: the rule's form can no longer be sent (retired, blocked, or its live data removed); fix or disable the rule. catalog_unavailable: the rule sends products and its Sender has no catalog to send them from (GET /v1/senders/{sender_id}/commerce); connect it or disable the rule. Extensible: handle unknown values. |
 | `auto_reply.status` | string | yes | pending: being decided (seconds). replied: an auto-reply was sent (message_id). skipped: a rule applied but was not sent (reason). no_match: no rule applied. (One of `pending`, `replied`, `skipped`, `no_match`) |
-| `auto_reply_kind` | string or null | yes | Auto-replies: what answered. keyword, welcome, away: your rule (auto_reply_rule_id). stop_confirmation / start_confirmation: the customer sent a stop / start word and their marketing choice changed. Null otherwise. (One of `keyword`, `welcome`, `away`, `stop_confirmation`, `start_confirmation`) |
+| `auto_reply_kind` | string or null | yes | Auto-replies: what answered. keyword, welcome, away: your rule (auto_reply_rule_id). stop_confirmation / start_confirmation: the customer sent a stop / start word and their marketing choice changed. Null otherwise. (One of `keyword`, `welcome`, `away`, `stop_confirmation`, `start_confirmation`, `<nil>`) |
 | `auto_reply_rule_id` | string or null | yes | Auto-replies: the rule that answered; null for confirmations or once the rule was deleted. |
 | `channel` | string | yes | Channel. (One of `whatsapp`) |
 | `contacts` | array of SharedContact or null | yes | Type contacts; null otherwise. |
@@ -381,9 +400,9 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `block_not_allo
 | `error.provider_type` | string or null | yes | Provider's name for the message type, for support. |
 | `error.title` | string | yes | Plain reason the message cannot be shown. |
 | `failed_at` | string (date-time) or null | yes | Your replies: failure time (UTC). |
-| `forwarded` | string or null | yes | Set when the customer forwarded it (frequently: forwarded many times before). (One of `forwarded`, `frequently_forwarded`) |
+| `forwarded` | string or null | yes | Set when the customer forwarded it (frequently: forwarded many times before). (One of `forwarded`, `frequently_forwarded`, `<nil>`) |
 | `id` | string | yes | Conversation message ID. |
-| `interactive` | InteractiveContent or null | yes | Type interactive (your replies): buttons, list, link button or request; null otherwise. |
+| `interactive` | InteractiveContent or null | yes | Type interactive (your replies): buttons, list, link button, form, products or request; null otherwise. |
 | `interactive.address` | InteractiveAddressAction or null | no | Kind address_request: the form. |
 | `interactive.address.country` | string | yes | Country of the address form; WhatsApp supports India only. (One of `IN`) |
 | `interactive.address.values` | object | no | Prefill the form: name, phone_number, in_pin_code, house_number, floor_number, tower_number, building_name, address, landmark_area, city, state. |
@@ -391,19 +410,35 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `block_not_allo
 | `interactive.buttons` | array of InteractiveButton or null | no | Kind buttons: 1–3 buttons. (max items 3) |
 | `interactive.buttons[].id` | string | yes | Your ID for the button; a tap comes back as a reply with this id. (min length 1; max length 256) |
 | `interactive.buttons[].title` | string | yes | Button text, up to 20 characters, unique within the message. (min length 1; max length 20) |
-| `interactive.footer` | string | no | Small text under the body, up to 60 characters (buttons, list, link). (min length 1; max length 60) |
-| `interactive.header` | InteractiveHeader or null | no | Optional header (buttons, list, link). |
+| `interactive.carousel` | InteractiveCarouselAction or null | no | Kind product_carousel: the cards. |
+| `interactive.carousel.product_ids` | array of string or null | yes | 2–10 product IDs, one card each, in the order shown. (min items 2; max items 10) |
+| `interactive.catalog` | InteractiveCatalogAction or null | no | Kind catalog: optional thumbnail. |
+| `interactive.catalog.thumbnail_product_id` | string | no | Product whose picture is shown on the message; WhatsApp picks the first product if omitted. (min length 1; max length 100) |
+| `interactive.footer` | string | no | Small text under the body, up to 60 characters (all kinds except location_request, address_request and product_carousel). (min length 1; max length 60) |
+| `interactive.form` | InteractiveFormAction or null | no | Kind form: the form to open. |
+| `interactive.form.button` | string | yes | Text of the button that opens the form, up to 30 characters. (min length 1; max length 30) |
+| `interactive.form.data` | object | no | Values the opening screen receives (its data fields), e.g. a name to prefill; a non-empty JSON object, at most 4 KB. |
+| `interactive.form.draft` | boolean | no | Send the form's draft to test it (the form must be a draft). Default false. |
+| `interactive.form.flow_id` | string | yes | Form to open (published; or a draft with draft: true). It must live on this conversation's WhatsApp account. (min length 1; max length 64) |
+| `interactive.form.open_with_live_data` | boolean | no | Open the form through its live data: your URL gives the first screen and its values (the form needs live_data; screen and data are then not allowed). Default false. |
+| `interactive.form.reference` | string | no | Your ID for this send (e.g. a booking or lead ID); the answers carry it back. (min length 1; max length 128) |
+| `interactive.form.screen` | string | no | Screen the form opens on (WhatsApp: it must be an entry screen); default the first screen. (min length 1; max length 100) |
+| `interactive.header` | InteractiveHeader or null | no | Header: optional for buttons, list, link (text or file) and form (text only); a text header is required for product_list; not allowed for product, catalog and product_carousel. |
 | `interactive.header.filename` | string | no | Type document: file name the customer sees. (min length 1; max length 240) |
 | `interactive.header.link` | string | no | Types image, video, document: public HTTPS link WhatsApp downloads the file from. (min length 1; max length 2000) |
 | `interactive.header.text` | string | no | Type text: the header, up to 60 characters. (min length 1; max length 60) |
 | `interactive.header.type` | string | yes | text, or a file shown above the body (buttons and link only; lists take text). (One of `text`, `image`, `video`, `document`) |
-| `interactive.kind` | string | yes | buttons: up to 3 reply buttons. list: a menu of up to 10 options. link: one button opening a web link. location_request: asks the customer to share a location. address_request: asks for a delivery address (India only). (One of `buttons`, `list`, `link`, `location_request`, `address_request`) |
+| `interactive.kind` | string | yes | buttons: up to 3 reply buttons. list: a menu of up to 10 options. link: one button opening a web link. location_request: asks the customer to share a location. address_request: asks for a delivery address (India only). form: a button opening a form (WhatsApp Flow); the answers arrive as a reply (form) and as form answers (flow_response.received). product, product_list, catalog, product_carousel: products of the Sender's connected catalog (GET /v1/senders/{sender_id}/commerce); a cart arrives as an order, a question about a product as a message with product. (One of `buttons`, `list`, `link`, `location_request`, `address_request`, `form`, `product`, `product_list`, `catalog`, `product_carousel`) |
 | `interactive.link` | InteractiveLinkAction or null | no | Kind link: the button. |
 | `interactive.link.label` | string | yes | Button text, up to 20 characters. (min length 1; max length 20) |
 | `interactive.link.url` | string | yes | HTTPS link the button opens. (min length 1; max length 2000) |
 | `interactive.list` | InteractiveListAction or null | no | Kind list: the menu. |
 | `interactive.list.button` | string | yes | Label of the button that opens the menu, up to 20 characters. (min length 1; max length 20) |
 | `interactive.list.sections` | array of InteractiveListSection or null | yes | 1–10 sections; at most 10 options in all. (min items 1; max items 10) |
+| `interactive.product` | InteractiveProductAction or null | no | Kind product: the product. |
+| `interactive.product.product_id` | string | yes | The product's ID in your catalog (content ID / retailer ID in Commerce Manager). (min length 1; max length 100) |
+| `interactive.products` | InteractiveProductsAction or null | no | Kind product_list: the products. |
+| `interactive.products.sections` | array of InteractiveProductSection or null | yes | 1–10 sections; at most 30 products in all, each once. (min items 1; max items 10) |
 | `location` | LocationContent or null | yes | Type location; null otherwise. |
 | `location.address` | string | no | Place address. (max length 1024) |
 | `location.latitude` | number (double) | yes | Latitude in degrees. (min -90; max 90) |
@@ -412,14 +447,14 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `block_not_allo
 | `location.url` | string | no | Place link. (max length 1024) |
 | `media` | ConversationMediaView or null | yes | Types image, audio, video, document, sticker; null otherwise or when deleted. |
 | `media.animated` | boolean | yes | Stickers only: true for an animated sticker. |
-| `media.caption` | string or null | yes | Caption the customer wrote. |
+| `media.caption` | string or null | yes | Caption under the file. |
 | `media.download_url` | string or null | yes | Signed link downloading the file, valid until download_url_expires_at (15 minutes from an API read, 1 hour from an Event); after that, read the message again for a fresh link. Set when status is stored. |
 | `media.download_url_expires_at` | string (date-time) or null | yes | When download_url stops working (RFC 3339, UTC). |
 | `media.filename` | string or null | yes | File name (documents). |
 | `media.link` | string or null | yes | Your replies: the public link WhatsApp fetched the file from; null for customer files. |
-| `media.mime_type` | string or null | yes | File type of a customer's file; null for your replies (sent by link). |
+| `media.mime_type` | string or null | yes | File type; null for your replies sent by link. |
 | `media.size_bytes` | integer (int64) or null | yes | File size; null until stored. |
-| `media.status` | string | yes | pending: NudgeStack is copying the customer's file from WhatsApp. stored: copied; download it with download_url. failed: WhatsApp refused it, it is over 100 MB, or repeated copies failed. expired: not copied before WhatsApp deleted it (7 days). linked: your reply's file, sent from link; NudgeStack keeps no copy. (One of `pending`, `stored`, `failed`, `expired`, `linked`) |
+| `media.status` | string | yes | pending: NudgeStack is copying the customer's file from WhatsApp. stored: kept by NudgeStack (a customer's file once copied, or your reply's uploaded file); download it with download_url. failed: WhatsApp refused it, it is over 100 MB, or repeated copies failed. expired: not copied before WhatsApp deleted it (7 days). linked: your reply's file, sent from link; NudgeStack keeps no copy. (One of `pending`, `stored`, `failed`, `expired`, `linked`) |
 | `media.voice` | boolean | yes | Audio only: true for a voice note recorded in the app. |
 | `occurred_at` | string (date-time) | yes | When the customer sent it, or when you sent your reply (UTC). Kept until this time plus your retention period. |
 | `order` | OrderContent or null | yes | Type order; null otherwise. |
@@ -433,11 +468,14 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `block_not_allo
 | `origin` | string | yes | How the message entered this timeline. customer: the End customer. business: your reply through NudgeStack. auto_reply: an automatic reply (your auto-reply rules, or the STOP / START confirmation; see auto_reply_kind). phone_app: a reply copied from the WhatsApp Business app. history: a message imported from app history. Handle unknown origins as other sources. |
 | `payment_request` | ConversationPaymentRequestView or null | yes | Type payment_request: the payment request sent to the customer; null otherwise. |
 | `payment_request.currency` | string | yes | Currency. |
-| `payment_request.delivery_status` | string or null | yes | Delivery of the payment message now; null once the request was deleted. (One of `sending`, `accepted`, `sent`, `delivered`, `read`, `failed`, `unknown`) |
+| `payment_request.delivery_status` | string or null | yes | Delivery of the payment message now; null once the request was deleted. (One of `sending`, `accepted`, `sent`, `delivered`, `read`, `failed`, `unknown`, `<nil>`) |
 | `payment_request.payment_request_id` | string or null | yes | The payment request (GET /v1/payment-requests/{payment_request_id}); null once it passed its retention. |
 | `payment_request.reference` | string | yes | Your reference. |
-| `payment_request.status` | string or null | yes | The request's status now (same values as GET /v1/payment-requests); null once it was deleted. Changes do not move this message's updated_at: follow payment_request.* Events. (One of `sending`, `open`, `pending`, `paid`, `expired`, `cancelled`, `failed`) |
+| `payment_request.status` | string or null | yes | The request's status now (same values as GET /v1/payment-requests); null once it was deleted. Changes do not move this message's updated_at: follow payment_request.* Events. (One of `sending`, `open`, `pending`, `paid`, `expired`, `cancelled`, `failed`, `<nil>`) |
 | `payment_request.total` | string | yes | Amount asked, in major units. |
+| `product` | ReferredProduct or null | yes | Customer messages: the catalog product the customer asked about (Message business on a product); null otherwise. |
+| `product.catalog_id` | string | yes | Catalog of the product. (min length 1; max length 20) |
+| `product.product_id` | string | yes | The product's ID in the catalog (content ID / retailer ID). (min length 1; max length 100) |
 | `reaction` | ReactionContent or null | yes | Type reaction; null otherwise. reply_to_message_id names the message reacted to. |
 | `reaction.emoji` | string | no | The emoji; absent when the customer removed their reaction. (max length 32) |
 | `read_at` | string (date-time) or null | yes | Your replies: read time reported by WhatsApp (UTC). |
@@ -456,27 +494,37 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `block_not_allo
 | `reply` | ReplyContent or null | yes | Type reply; null otherwise. reply_to_message_id names the message tapped when NudgeStack holds it. |
 | `reply.description` | string | no | Description of the list option. (max length 1024) |
 | `reply.form_name` | string | no | Form the customer submitted. (max length 1024) |
-| `reply.form_response` | any | no | The customer's answers, as a JSON object (≤ 16 KB). |
+| `reply.form_response` | any | no | The customer's answers, as a JSON object (≤ 64 KB). |
 | `reply.id` | string | no | ID (or template button payload) you gave the button or option. (max length 1024) |
 | `reply.kind` | string | yes | button: a reply button of your interactive message. list: an option of your list message. template_button: a quick-reply button of your template message. form: a form the customer submitted (e.g. delivery address). (One of `button`, `list`, `template_button`, `form`) |
 | `reply.title` | string | no | Text of the button or option the customer tapped. (max length 1024) |
 | `reply_to_message_id` | string or null | yes | Message this one quotes, answers or reacts to; null if none or not held by NudgeStack. |
 | `sent_at` | string (date-time) or null | yes | Your replies: sent time reported by WhatsApp (UTC). |
-| `status` | string or null | yes | Your replies: delivery status; null for customer messages. sending: being handed to WhatsApp. accepted: WhatsApp accepted it. sent: on its way. delivered: on the customer's phone. read: opened. failed: not delivered (see delivery_error). undelivered: not reported delivered within 30 days. unknown: the send was interrupted; it may have arrived — check before sending again. Reactions only ever reach sent (WhatsApp reports nothing more). (One of `sending`, `accepted`, `sent`, `delivered`, `read`, `failed`, `undelivered`, `unknown`) |
+| `sent_by` | SentByView or null | no | Your replies sent through NudgeStack: the member or API key that sent it. Absent for customer messages, auto-replies, messages from the WhatsApp Business app, templates and payment requests, and in Events recorded before 2026-12-11. |
+| `sent_by.api_key_id` | string or null | yes | The API key (api_key); null otherwise. |
+| `sent_by.display_name` | string | yes | The member's name or the API key's name. |
+| `sent_by.member_id` | string or null | yes | The member (business_user); null otherwise. |
+| `sent_by.type` | string | yes | business_user: a member, in the portal or with their session. api_key: your backend, with an API key. |
+| `status` | string or null | yes | Your replies: delivery status; null for customer messages. sending: being handed to WhatsApp. accepted: WhatsApp accepted it. sent: on its way. delivered: on the customer's phone. read: opened. failed: not delivered (see delivery_error). undelivered: not reported delivered within 30 days. unknown: the send was interrupted; it may have arrived — check before sending again. Reactions only ever reach sent (WhatsApp reports nothing more). (One of `sending`, `accepted`, `sent`, `delivered`, `read`, `failed`, `undelivered`, `unknown`, `<nil>`) |
 | `system` | SystemContent or null | yes | Type system; null otherwise. |
 | `system.body` | string | yes | Notice text as the channel wrote it. (max length 4096) |
 | `system.kind` | string | yes | number_changed: the customer moved to a new phone number (the contact now has it). user_id_changed: WhatsApp gave the customer a new user ID (the contact now has it). (One of `number_changed`, `user_id_changed`) |
 | `template` | ConversationTemplateView or null | yes | Type template: the template message sent to the customer; null otherwise. |
 | `template.category` | string | yes | Template category at send time. (One of `utility`, `marketing`) |
+| `template.content` | TemplateCard or null | no | Original populated card, when retained. Absent for older sends without a snapshot, after content retention or message deletion, and in durable Events. Never reconstructed from the current template. |
+| `template.content.body` | string | yes | Original body with variables filled. (min length 1; max length 66560) |
+| `template.content.buttons` | array of TemplateCardButton or null | no | Original button labels and sent values, in order. (max items 10) |
+| `template.content.footer` | string | no | Original footer. (min length 1; max length 60) |
+| `template.content.header` | TemplateCardHeader or null | no | Header used for the send. |
 | `template.error_code` | string or null | yes | The template message's error code when it did not arrive (same values as GET /v1/messages). |
 | `template.language` | string | yes | Template language sent. |
 | `template.message_id` | string or null | yes | The template message (GET /v1/messages/{message_id}); null once it passed its own retention. |
 | `template.name` | string | yes | Template name at send time. |
-| `template.status` | string or null | yes | The template message's status now (same values as GET /v1/messages); null once it was deleted. Changes do not move this message's updated_at: follow message.status_updated. (One of `queued`, `sending`, `accepted`, `held`, `sent`, `delivered`, `read`, `failed`, `undelivered`, `unknown`, `skipped`, `cancelled`) |
+| `template.status` | string or null | yes | The template message's status now (same values as GET /v1/messages); null once it was deleted. Changes do not move this message's updated_at: follow message.status_updated. (One of `queued`, `sending`, `accepted`, `held`, `sent`, `delivered`, `read`, `failed`, `undelivered`, `unknown`, `skipped`, `cancelled`, `<nil>`) |
 | `text` | ConversationTextView or null | yes | Type text; null otherwise or when deleted. |
 | `text.body` | string | yes | The text. (max length 65536) |
 | `text.preview_url` | boolean | yes | Your replies: true when you asked WhatsApp to preview the first link. |
-| `type` | string | yes | What the message carries; the field of the same name holds it (image, audio, video, document and sticker: media). reply: a tap on your button, list option or template quick reply, or a submitted form. system: a notice from the channel (customer changed number). unsupported: see error. interactive: your buttons, list, link button or location / address request. template: an approved template you sent (also from POST /v1/messages and campaigns). payment_request: a payment request you sent (POST /v1/payment-requests). Extensible: handle unknown types. |
+| `type` | string | yes | What the message carries; the field of the same name holds it (image, audio, video, document and sticker: media). reply: a tap on your button, list option or template quick reply, or a submitted form. system: a notice from the channel (customer changed number). unsupported: see error. interactive: your buttons, list, link button, form, products or location / address request. template: an approved template you sent (also from POST /v1/messages and campaigns). payment_request: a payment request you sent (POST /v1/payment-requests). Extensible: handle unknown types. |
 | `updated_at` | string (date-time) | yes | Last change (UTC): poll with the newest updated_at you saw. |
 
 ### ConversationReadView
@@ -508,6 +556,10 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `block_not_allo
 | `conversation.latest_arrival.sender_id` | string | yes | Sender (your number) the customer reached. |
 | `conversation.latest_arrival.signup_link_id` | string or null | yes | Signup link (opt-in link) the customer joined through, for source_type signup_link; null otherwise, and for a link made outside NudgeStack. |
 | `conversation.latest_arrival.source_type` | string | yes | What brought the customer: ad (Click-to-WhatsApp ad), post (Facebook or Instagram post), link (your QR code or short link), signup_link (your opt-in link), other (a referral WhatsApp named differently). New values may be added: treat unknown ones as other. (One of `ad`, `post`, `link`, `signup_link`, `other`) |
+| `conversation.open_case` | OpenCaseView or null | yes | The support case in progress and who holds it; null when none. Its changes do not move updated_at: follow case.* Events. |
+| `conversation.open_case.id` | string | yes | Case ID. |
+| `conversation.open_case.owner` | CaseOwnerView or null | yes | Who holds it; null when open. |
+| `conversation.open_case.status` | string | yes | open: nobody holds it. claimed: owner holds it. (One of `open`, `claimed`) |
 | `conversation.reply_window` | object | yes | Whether free-form replies are allowed now. |
 | `conversation.reply_window.closes_at` | string (date-time) or null | yes | When free-form replies stop (UTC), past when closed; null if the customer never wrote. |
 | `conversation.reply_window.open` | boolean | yes | True while free-form replies are allowed: within 24 hours of the customer's newest message. Closed: only approved templates (POST /v1/messages). |

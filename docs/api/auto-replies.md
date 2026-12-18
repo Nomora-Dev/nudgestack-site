@@ -40,19 +40,24 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `auto_reply_rul
 | `name` | string | yes | Your label for the rule. (min length 1; max length 100) |
 | `priority` | integer (int32) | no | Keyword rules only: lower answers first. Omitted: 100. (min 1; max 1000) |
 | `reply` | object | yes | What the rule sends. |
-| `reply.interactive` | InteractiveContent or null | no | Type interactive: kind buttons, list or link. |
+| `reply.interactive` | InteractiveContent or null | no | Type interactive: kind buttons, list, link, form, or products (product, product_list, catalog, product_carousel). A form must be published or throttled and on the rule Sender's WhatsApp account (checked on every save; draft not allowed); each auto-reply records its own send, and a form that became unavailable makes the auto-reply skip with reason form_unavailable. Products need a catalog on the rule Sender's WhatsApp account (checked when the reply changes or the rule is switched on); without one the auto-reply skips with reason catalog_unavailable. |
 | `reply.interactive.address` | InteractiveAddressAction or null | no | Kind address_request: the form. |
 | `reply.interactive.body` | string | yes | Message text: up to 1,024 characters (4,096 for lists). (min length 1; max length 4096) |
 | `reply.interactive.buttons` | array of InteractiveButton or null | no | Kind buttons: 1–3 buttons. (max items 3) |
-| `reply.interactive.footer` | string | no | Small text under the body, up to 60 characters (buttons, list, link). (min length 1; max length 60) |
-| `reply.interactive.header` | InteractiveHeader or null | no | Optional header (buttons, list, link). |
-| `reply.interactive.kind` | string | yes | buttons: up to 3 reply buttons. list: a menu of up to 10 options. link: one button opening a web link. location_request: asks the customer to share a location. address_request: asks for a delivery address (India only). (One of `buttons`, `list`, `link`, `location_request`, `address_request`) |
+| `reply.interactive.carousel` | InteractiveCarouselAction or null | no | Kind product_carousel: the cards. |
+| `reply.interactive.catalog` | InteractiveCatalogAction or null | no | Kind catalog: optional thumbnail. |
+| `reply.interactive.footer` | string | no | Small text under the body, up to 60 characters (all kinds except location_request, address_request and product_carousel). (min length 1; max length 60) |
+| `reply.interactive.form` | InteractiveFormAction or null | no | Kind form: the form to open. |
+| `reply.interactive.header` | InteractiveHeader or null | no | Header: optional for buttons, list, link (text or file) and form (text only); a text header is required for product_list; not allowed for product, catalog and product_carousel. |
+| `reply.interactive.kind` | string | yes | buttons: up to 3 reply buttons. list: a menu of up to 10 options. link: one button opening a web link. location_request: asks the customer to share a location. address_request: asks for a delivery address (India only). form: a button opening a form (WhatsApp Flow); the answers arrive as a reply (form) and as form answers (flow_response.received). product, product_list, catalog, product_carousel: products of the Sender's connected catalog (GET /v1/senders/{sender_id}/commerce); a cart arrives as an order, a question about a product as a message with product. (One of `buttons`, `list`, `link`, `location_request`, `address_request`, `form`, `product`, `product_list`, `catalog`, `product_carousel`) |
 | `reply.interactive.link` | InteractiveLinkAction or null | no | Kind link: the button. |
 | `reply.interactive.list` | InteractiveListAction or null | no | Kind list: the menu. |
+| `reply.interactive.product` | InteractiveProductAction or null | no | Kind product: the product. |
+| `reply.interactive.products` | InteractiveProductsAction or null | no | Kind product_list: the products. |
 | `reply.media` | ReplyMediaInput or null | no | Types image, video, document (public HTTPS link; voice not used). |
 | `reply.media.caption` | string | no | Text under the file (image, video, document only). (min length 1; max length 1024) |
 | `reply.media.filename` | string | no | File name the customer sees (document only). (min length 1; max length 240) |
-| `reply.media.link` | string | yes | Public HTTPS link WhatsApp downloads the file from (no copy is kept). image: JPEG/PNG/WebP ≤ 5 MB; video: MP4 ≤ 16 MB; audio: AAC/AMR/MP3/M4A/OGG ≤ 16 MB; document: PDF, Office or text ≤ 100 MB; sticker: WebP ≤ 100 KB (animated ≤ 500 KB). (min length 1; max length 2000) |
+| `reply.media.link` | string | yes | Public HTTPS link WhatsApp downloads the file from (no copy is kept). image: JPEG/PNG ≤ 5 MB; video: MP4/3GPP ≤ 16 MB; audio: AAC/AMR/MP3/M4A/OGG ≤ 16 MB; document: PDF, Office or text ≤ 100 MB; sticker: WebP ≤ 100 KB (animated ≤ 500 KB). (min length 1; max length 2000) |
 | `reply.media.voice` | boolean | no | Audio only: send as a voice note (OGG/OPUS mono file). |
 | `reply.text` | ReplyTextInput or null | no | Type text. |
 | `reply.text.body` | string | yes | The text, up to 4,096 characters. (min length 1; max length 4096) |
@@ -115,19 +120,24 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `auto_reply_rul
 | `name` | string | no | Your label for the rule. (min length 1; max length 100) |
 | `priority` | integer (int32) | no | Keyword rules only. (min 1; max 1000) |
 | `reply` | AutoReplyMessage or null | no | Replaces what the rule sends. |
-| `reply.interactive` | InteractiveContent or null | no | Type interactive: kind buttons, list or link. |
+| `reply.interactive` | InteractiveContent or null | no | Type interactive: kind buttons, list, link, form, or products (product, product_list, catalog, product_carousel). A form must be published or throttled and on the rule Sender's WhatsApp account (checked on every save; draft not allowed); each auto-reply records its own send, and a form that became unavailable makes the auto-reply skip with reason form_unavailable. Products need a catalog on the rule Sender's WhatsApp account (checked when the reply changes or the rule is switched on); without one the auto-reply skips with reason catalog_unavailable. |
 | `reply.interactive.address` | InteractiveAddressAction or null | no | Kind address_request: the form. |
 | `reply.interactive.body` | string | yes | Message text: up to 1,024 characters (4,096 for lists). (min length 1; max length 4096) |
 | `reply.interactive.buttons` | array of InteractiveButton or null | no | Kind buttons: 1–3 buttons. (max items 3) |
-| `reply.interactive.footer` | string | no | Small text under the body, up to 60 characters (buttons, list, link). (min length 1; max length 60) |
-| `reply.interactive.header` | InteractiveHeader or null | no | Optional header (buttons, list, link). |
-| `reply.interactive.kind` | string | yes | buttons: up to 3 reply buttons. list: a menu of up to 10 options. link: one button opening a web link. location_request: asks the customer to share a location. address_request: asks for a delivery address (India only). (One of `buttons`, `list`, `link`, `location_request`, `address_request`) |
+| `reply.interactive.carousel` | InteractiveCarouselAction or null | no | Kind product_carousel: the cards. |
+| `reply.interactive.catalog` | InteractiveCatalogAction or null | no | Kind catalog: optional thumbnail. |
+| `reply.interactive.footer` | string | no | Small text under the body, up to 60 characters (all kinds except location_request, address_request and product_carousel). (min length 1; max length 60) |
+| `reply.interactive.form` | InteractiveFormAction or null | no | Kind form: the form to open. |
+| `reply.interactive.header` | InteractiveHeader or null | no | Header: optional for buttons, list, link (text or file) and form (text only); a text header is required for product_list; not allowed for product, catalog and product_carousel. |
+| `reply.interactive.kind` | string | yes | buttons: up to 3 reply buttons. list: a menu of up to 10 options. link: one button opening a web link. location_request: asks the customer to share a location. address_request: asks for a delivery address (India only). form: a button opening a form (WhatsApp Flow); the answers arrive as a reply (form) and as form answers (flow_response.received). product, product_list, catalog, product_carousel: products of the Sender's connected catalog (GET /v1/senders/{sender_id}/commerce); a cart arrives as an order, a question about a product as a message with product. (One of `buttons`, `list`, `link`, `location_request`, `address_request`, `form`, `product`, `product_list`, `catalog`, `product_carousel`) |
 | `reply.interactive.link` | InteractiveLinkAction or null | no | Kind link: the button. |
 | `reply.interactive.list` | InteractiveListAction or null | no | Kind list: the menu. |
+| `reply.interactive.product` | InteractiveProductAction or null | no | Kind product: the product. |
+| `reply.interactive.products` | InteractiveProductsAction or null | no | Kind product_list: the products. |
 | `reply.media` | ReplyMediaInput or null | no | Types image, video, document (public HTTPS link; voice not used). |
 | `reply.media.caption` | string | no | Text under the file (image, video, document only). (min length 1; max length 1024) |
 | `reply.media.filename` | string | no | File name the customer sees (document only). (min length 1; max length 240) |
-| `reply.media.link` | string | yes | Public HTTPS link WhatsApp downloads the file from (no copy is kept). image: JPEG/PNG/WebP ≤ 5 MB; video: MP4 ≤ 16 MB; audio: AAC/AMR/MP3/M4A/OGG ≤ 16 MB; document: PDF, Office or text ≤ 100 MB; sticker: WebP ≤ 100 KB (animated ≤ 500 KB). (min length 1; max length 2000) |
+| `reply.media.link` | string | yes | Public HTTPS link WhatsApp downloads the file from (no copy is kept). image: JPEG/PNG ≤ 5 MB; video: MP4/3GPP ≤ 16 MB; audio: AAC/AMR/MP3/M4A/OGG ≤ 16 MB; document: PDF, Office or text ≤ 100 MB; sticker: WebP ≤ 100 KB (animated ≤ 500 KB). (min length 1; max length 2000) |
 | `reply.media.voice` | boolean | no | Audio only: send as a voice note (OGG/OPUS mono file). |
 | `reply.text` | ReplyTextInput or null | no | Type text. |
 | `reply.text.body` | string | yes | The text, up to 4,096 characters. (min length 1; max length 4096) |
@@ -260,23 +270,28 @@ Minimal example (required fields only):
 | `id` | string | yes | Rule ID. |
 | `keywords` | array of string or null | yes | Keyword rules: 1-20 keywords or phrases; null for welcome and away. Checked against text messages and button / list taps (conversation starters and / commands arrive as text). |
 | `kind` | string | yes | keyword: answers messages matching keywords. welcome: answers a customer's first message to this Sender. away: answers once per closed period (outside business hours or while away is on; see the Sender's auto-reply settings). One welcome and one away rule per Sender. Order when several apply: STOP / START confirmation, keyword, away, welcome; at most one auto-reply per customer message. (One of `keyword`, `welcome`, `away`) |
-| `match` | string or null | yes | Keyword rules: exact: the whole message is a keyword. contains: the message contains a keyword as whole words. Case, accents of Latin letters, punctuation and emoji are ignored; any language. Null for welcome and away. (One of `exact`, `contains`) |
+| `match` | string or null | yes | Keyword rules: exact: the whole message is a keyword. contains: the message contains a keyword as whole words. Case, accents of Latin letters, punctuation and emoji are ignored; any language. Null for welcome and away. (One of `exact`, `contains`, `<nil>`) |
 | `name` | string | yes | Your label for the rule. |
 | `priority` | integer (int32) or null | yes | Keyword rules: lower answers first when several match (ties: older first); null for welcome and away. |
 | `reply` | object | yes | What the rule sends. |
-| `reply.interactive` | InteractiveContent or null | no | Type interactive: kind buttons, list or link. |
+| `reply.interactive` | InteractiveContent or null | no | Type interactive: kind buttons, list, link, form, or products (product, product_list, catalog, product_carousel). A form must be published or throttled and on the rule Sender's WhatsApp account (checked on every save; draft not allowed); each auto-reply records its own send, and a form that became unavailable makes the auto-reply skip with reason form_unavailable. Products need a catalog on the rule Sender's WhatsApp account (checked when the reply changes or the rule is switched on); without one the auto-reply skips with reason catalog_unavailable. |
 | `reply.interactive.address` | InteractiveAddressAction or null | no | Kind address_request: the form. |
 | `reply.interactive.body` | string | yes | Message text: up to 1,024 characters (4,096 for lists). (min length 1; max length 4096) |
 | `reply.interactive.buttons` | array of InteractiveButton or null | no | Kind buttons: 1–3 buttons. (max items 3) |
-| `reply.interactive.footer` | string | no | Small text under the body, up to 60 characters (buttons, list, link). (min length 1; max length 60) |
-| `reply.interactive.header` | InteractiveHeader or null | no | Optional header (buttons, list, link). |
-| `reply.interactive.kind` | string | yes | buttons: up to 3 reply buttons. list: a menu of up to 10 options. link: one button opening a web link. location_request: asks the customer to share a location. address_request: asks for a delivery address (India only). (One of `buttons`, `list`, `link`, `location_request`, `address_request`) |
+| `reply.interactive.carousel` | InteractiveCarouselAction or null | no | Kind product_carousel: the cards. |
+| `reply.interactive.catalog` | InteractiveCatalogAction or null | no | Kind catalog: optional thumbnail. |
+| `reply.interactive.footer` | string | no | Small text under the body, up to 60 characters (all kinds except location_request, address_request and product_carousel). (min length 1; max length 60) |
+| `reply.interactive.form` | InteractiveFormAction or null | no | Kind form: the form to open. |
+| `reply.interactive.header` | InteractiveHeader or null | no | Header: optional for buttons, list, link (text or file) and form (text only); a text header is required for product_list; not allowed for product, catalog and product_carousel. |
+| `reply.interactive.kind` | string | yes | buttons: up to 3 reply buttons. list: a menu of up to 10 options. link: one button opening a web link. location_request: asks the customer to share a location. address_request: asks for a delivery address (India only). form: a button opening a form (WhatsApp Flow); the answers arrive as a reply (form) and as form answers (flow_response.received). product, product_list, catalog, product_carousel: products of the Sender's connected catalog (GET /v1/senders/{sender_id}/commerce); a cart arrives as an order, a question about a product as a message with product. (One of `buttons`, `list`, `link`, `location_request`, `address_request`, `form`, `product`, `product_list`, `catalog`, `product_carousel`) |
 | `reply.interactive.link` | InteractiveLinkAction or null | no | Kind link: the button. |
 | `reply.interactive.list` | InteractiveListAction or null | no | Kind list: the menu. |
+| `reply.interactive.product` | InteractiveProductAction or null | no | Kind product: the product. |
+| `reply.interactive.products` | InteractiveProductsAction or null | no | Kind product_list: the products. |
 | `reply.media` | ReplyMediaInput or null | no | Types image, video, document (public HTTPS link; voice not used). |
 | `reply.media.caption` | string | no | Text under the file (image, video, document only). (min length 1; max length 1024) |
 | `reply.media.filename` | string | no | File name the customer sees (document only). (min length 1; max length 240) |
-| `reply.media.link` | string | yes | Public HTTPS link WhatsApp downloads the file from (no copy is kept). image: JPEG/PNG/WebP ≤ 5 MB; video: MP4 ≤ 16 MB; audio: AAC/AMR/MP3/M4A/OGG ≤ 16 MB; document: PDF, Office or text ≤ 100 MB; sticker: WebP ≤ 100 KB (animated ≤ 500 KB). (min length 1; max length 2000) |
+| `reply.media.link` | string | yes | Public HTTPS link WhatsApp downloads the file from (no copy is kept). image: JPEG/PNG ≤ 5 MB; video: MP4/3GPP ≤ 16 MB; audio: AAC/AMR/MP3/M4A/OGG ≤ 16 MB; document: PDF, Office or text ≤ 100 MB; sticker: WebP ≤ 100 KB (animated ≤ 500 KB). (min length 1; max length 2000) |
 | `reply.media.voice` | boolean | no | Audio only: send as a voice note (OGG/OPUS mono file). |
 | `reply.text` | ReplyTextInput or null | no | Type text. |
 | `reply.text.body` | string | yes | The text, up to 4,096 characters. (min length 1; max length 4096) |

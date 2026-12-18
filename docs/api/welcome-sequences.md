@@ -25,7 +25,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 `POST /v1/welcome-sequences` · operation `createWelcomeSequence` · scope `full` · agent class W (write)
 
-Creates a welcome sequence: the greeting WhatsApp shows when a customer taps your Click-to-WhatsApp ad, with an optional reply ready-typed for the customer and up to four quick-reply buttons. WhatsApp shows it, not NudgeStack. To use it in an ad: in Ads Manager, create or edit a Click-to-WhatsApp ad; in the ad's Message template section choose Partner app, pick NudgeStack in the Partner app list, pick the sequence by name under Message sequence, preview and save. Advertisers using the Marketing API set the sequence_id as asset_feed_spec.additional_data.partner_app_welcome_message_flow_id on the ad creative. When a customer arrives from an ad, your welcome auto-reply rule stays silent (the ad greeted them already; auto_reply_reason ad_greeting); keyword rules still answer quick-reply taps. If WhatsApp does not answer in time the sequence is returned with status creating and settles within minutes (get it again).
+Creates a welcome sequence: the greeting WhatsApp shows when a customer taps your Click-to-WhatsApp ad, with exactly one reply option: a ready-typed reply or up to four quick-reply buttons. WhatsApp shows it, not NudgeStack. To use it in an ad: in Ads Manager, create or edit a Click-to-WhatsApp ad; in the ad's Message template section choose Partner app, pick NudgeStack in the Partner app list, pick the sequence by name under Message sequence, preview and save. Advertisers using the Marketing API set the sequence_id as asset_feed_spec.additional_data.partner_app_welcome_message_flow_id on the ad creative. When a customer arrives from an ad, your welcome auto-reply rule stays silent (the ad greeted them already; auto_reply_reason ad_greeting); keyword rules still answer quick-reply taps. If WhatsApp does not answer in time the sequence is returned with status creating and settles within minutes (get it again).
 
 Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `sender_not_found`, `validation_failed`, `welcome_sequence_limit_reached`, `welcome_sequence_name_in_use`, `welcome_sequences_channel_access_denied`, `welcome_sequences_channel_error`, `welcome_sequences_channel_rejected`, `welcome_sequences_sender_unavailable`.
 
@@ -34,8 +34,8 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `greeting` | object | yes | What the customer sees after tapping the ad. |
-| `greeting.prefilled_message` | string or null | no | Reply ready-typed in the customer's message box (one line). Omit or null for none. (min length 1; max length 80) |
-| `greeting.quick_replies` | array of QuickReplyView or null | no | Up to four quick-reply buttons with different titles, in display order. Omit or null for none. (max items 4) |
+| `greeting.prefilled_message` | string or null | no | Reply ready-typed in the customer's message box (one line). Provide this or quick_replies, exactly one. (min length 1; max length 80) |
+| `greeting.quick_replies` | array of QuickReplyView or null | no | Up to four quick-reply buttons with different titles, in display order. Provide these or prefilled_message, exactly one. (max items 4) |
 | `greeting.quick_replies[].title` | string | yes | Button text; tapping it sends this text to you as the customer's message, so a keyword auto-reply rule can answer it. (min length 1; max length 80) |
 | `greeting.text` | string | yes | Greeting shown in the chat after the ad tap; line breaks allowed. (min length 1; max length 500) |
 | `name` | string | yes | Name Ads Manager lists under Message sequence; different from your other live sequences on this Sender (case ignored). (min length 1; max length 100) |
@@ -90,8 +90,8 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `greeting` | GreetingRequest or null | no | New greeting; replaces the whole greeting (fields left out are removed). |
-| `greeting.prefilled_message` | string or null | no | Reply ready-typed in the customer's message box (one line). Omit or null for none. (min length 1; max length 80) |
-| `greeting.quick_replies` | array of QuickReplyView or null | no | Up to four quick-reply buttons with different titles, in display order. Omit or null for none. (max items 4) |
+| `greeting.prefilled_message` | string or null | no | Reply ready-typed in the customer's message box (one line). Provide this or quick_replies, exactly one. (min length 1; max length 80) |
+| `greeting.quick_replies` | array of QuickReplyView or null | no | Up to four quick-reply buttons with different titles, in display order. Provide these or prefilled_message, exactly one. (max items 4) |
 | `greeting.quick_replies[].title` | string | yes | Button text; tapping it sends this text to you as the customer's message, so a keyword auto-reply rule can answer it. (min length 1; max length 80) |
 | `greeting.text` | string | yes | Greeting shown in the chat after the ad tap; line breaks allowed. (min length 1; max length 500) |
 | `name` | string | no | New name. (min length 1; max length 100) |

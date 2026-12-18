@@ -25,21 +25,29 @@ Key facts: API keys and AI connections belong to one Business; phone numbers are
 - [Auto-replies](https://nudgestack.co.in/docs/api/auto-replies.md): list auto-reply rules; create an auto-reply rule; get an auto-reply rule; update an auto-reply rule; delete an auto-reply rule; get auto-reply settings; set auto-reply settings
 - [Business](https://nudgestack.co.in/docs/api/business.md): get your Business
 - [Campaigns](https://nudgestack.co.in/docs/api/campaigns.md): list campaigns; create a campaign; get a campaign; cancel a campaign; pause a campaign; list a campaign's recipients; add recipients to a campaign; resume a campaign
+- [Catalog sync](https://nudgestack.co.in/docs/api/catalog-sync.md): list product batches; change catalog products; get a product batch; list catalog products; get a catalog product
 - [Chat links](https://nudgestack.co.in/docs/api/chat-links.md): list QR codes and short links; create a QR code and short link; get a QR code and short link; rename a link or change its message; delete a QR code and short link; download a link's QR code
+- [Commerce](https://nudgestack.co.in/docs/api/commerce.md): list your business's catalogs; connect a catalog to WhatsApp; get the Sender's catalog and shopping settings; update the Sender's catalog and shopping settings
 - [Contacts](https://nudgestack.co.in/docs/api/contacts.md): list contacts; get a contact; erase a contact; list WhatsApp Business app contacts
 - [Conversation settings](https://nudgestack.co.in/docs/api/conversation-settings.md): get conversation settings; update conversation settings
 - [Conversations](https://nudgestack.co.in/docs/api/conversations.md): list conversations; get a conversation; archive a conversation; block the customer; list conversation messages; reply in a conversation; get a conversation message; mark a conversation read; unarchive a conversation; unblock the customer
 - [Conversions](https://nudgestack.co.in/docs/api/conversions.md): list reporting-only detections; list conversion reports; report an ad-attributed conversion; read a conversion; read Sender conversion settings; update Sender conversion settings; connect Conversions API
 - [Credential](https://nudgestack.co.in/docs/api/credential.md): get the calling credential
+- [Forms](https://nudgestack.co.in/docs/api/forms.md): list form answers; get form answers; list forms; create a form; create a ready-made form; get a form; change a form; delete a draft form; copy a form; list a form's live-data calls; retire a form; remove a form's live data; rotate a form's signing secret; get a form's preview link; publish a form; check a Sender for forms
+- [Live updates](https://nudgestack.co.in/docs/api/live-updates.md): list who is in a conversation; open the live stream
 - [Marketing preferences](https://nudgestack.co.in/docs/api/marketing-preferences.md): list marketing preferences
 - [Messages](https://nudgestack.co.in/docs/api/messages.md): list messages; send a template message; get a message
 - [OTP autofill](https://nudgestack.co.in/docs/api/otp-autofill.md): get OTP autofill settings; set OTP autofill settings
 - [Opt-ins](https://nudgestack.co.in/docs/api/opt-ins.md): list opt-ins; get an opt-in
+- [Orders](https://nudgestack.co.in/docs/api/orders.md): list orders; get an order; cancel an order; ask the customer to pay for an order; tell the customer a paid order's status
 - [Payments](https://nudgestack.co.in/docs/api/payments.md): list refunds; refund a payment; get a refund; list payment requests; ask a customer to pay; get a payment request; cancel a payment request; update a paid order's status; list payment setups; add a payment setup; get a payment setup; confirm a manual payment setup; remove a payment setup; get a new gateway sign-in link; get payment settings; set payment settings; check payments readiness; get the support contact; set the support contact
+- [Quick replies](https://nudgestack.co.in/docs/api/quick-replies.md): list quick replies; add a quick reply; get a quick reply; change a quick reply; delete a quick reply; fill a quick reply for a conversation
 - [Reports](https://nudgestack.co.in/docs/api/reports.md): get a source report
 - [Senders](https://nudgestack.co.in/docs/api/senders.md): list supported languages; list Senders; get a Sender; update a Sender
 - [Signup links](https://nudgestack.co.in/docs/api/signup-links.md): check Meta's marketing terms for opt-in links; list opt-in links; create an opt-in link; get an opt-in link; change an opt-in link; pause an opt-in link; resume an opt-in link
+- [Support cases](https://nudgestack.co.in/docs/api/support-cases.md): get an internal note; list support cases; count support cases; get a support case; list a support case's activity; list a conversation's internal notes
 - [Templates](https://nudgestack.co.in/docs/api/templates.md): list templates; create a template; get a template; update a template; delete a template; un-pause a template
+- [Uploads](https://nudgestack.co.in/docs/api/uploads.md): upload a file to send; get an upload; delete an upload
 - [Usernames](https://nudgestack.co.in/docs/api/usernames.md): get the Sender's username; set the Sender's username; delete the Sender's username; list usernames reserved for you
 - [Verifications](https://nudgestack.co.in/docs/api/verifications.md): list Verifications; create a Verification (send an OTP); get a Verification; check a code; resend a code
 - [Webhooks](https://nudgestack.co.in/docs/api/webhooks.md): list event types; list Events; get an Event; list Webhook deliveries; get a Webhook delivery; retry a Webhook delivery; list Webhook endpoints; create a Webhook endpoint; get a Webhook endpoint; update a Webhook endpoint; delete a Webhook endpoint; rotate a Webhook endpoint's secret; send a test Event
