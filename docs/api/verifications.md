@@ -30,7 +30,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 Generates a one-time code and sends it to `phone_number` on WhatsApp from a ready Sender. NudgeStack keeps only a hash of the code; your backend never sees it. Returns 201 once the code was handed to Meta (or refused): check `delivery.status` and `delivery.error` — a refused or undelivered send is reported there, never as an HTTP error. A pending Verification for the same phone is canceled (one live code per phone). Send an `Idempotency-Key` so a retried request never sends a second code.
 
-Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `language_not_enabled`, `language_not_ready`, `malformed_request`, `no_ready_sender`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `send_cap_reached`, `sender_not_found`, `sender_not_ready`, `validation_failed`.
+Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `language_not_enabled`, `language_not_ready`, `malformed_request`, `message_quota_exhausted`, `no_ready_sender`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `send_cap_reached`, `sender_not_found`, `sender_not_ready`, `validation_failed`, `verification_business_limit_reached`, `verification_phone_limit_reached`.
 
 **Request body** (JSON)
 
@@ -104,7 +104,7 @@ Minimal example (required fields only):
 
 Sends a fresh code from the same Sender; the previous code stops working and the expiry restarts. Wrong-code attempts are not reset. Allowed from `next_resend_at` while `sends_remaining` > 0. The delivery outcome is reported in `delivery`, as for create.
 
-Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `send_cap_reached`, `sender_not_found`, `sender_not_ready`, `validation_failed`, `verification_expired`, `verification_not_found`, `verification_not_pending`, `verification_resend_too_soon`, `verification_send_limit_reached`.
+Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `message_quota_exhausted`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `send_cap_reached`, `sender_not_found`, `sender_not_ready`, `validation_failed`, `verification_business_limit_reached`, `verification_expired`, `verification_not_found`, `verification_not_pending`, `verification_phone_limit_reached`, `verification_resend_too_soon`, `verification_send_limit_reached`.
 
 **Parameters**
 

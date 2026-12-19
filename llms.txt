@@ -23,6 +23,7 @@ Key facts: API keys and AI connections belong to one Business; phone numbers are
 - [Approval requests](https://nudgestack.co.in/docs/api/approval-requests.md): list approval requests; get an approval request
 - [Arrivals](https://nudgestack.co.in/docs/api/arrivals.md): list arrivals; get an arrival
 - [Auto-replies](https://nudgestack.co.in/docs/api/auto-replies.md): list auto-reply rules; create an auto-reply rule; get an auto-reply rule; update an auto-reply rule; delete an auto-reply rule; get auto-reply settings; set auto-reply settings
+- [Billing](https://nudgestack.co.in/docs/api/billing.md): list your payments; pay for a plan; get a payment; confirm a payment; list your invoices; get an invoice; list your mandates; approve automatic renewals; get a mandate; confirm a mandate approval; get your plan; get your billing details; set your billing details; get your renewal; change your renewal; get your usage
 - [Business](https://nudgestack.co.in/docs/api/business.md): get your Business
 - [Campaigns](https://nudgestack.co.in/docs/api/campaigns.md): list campaigns; create a campaign; get a campaign; cancel a campaign; pause a campaign; list a campaign's recipients; add recipients to a campaign; resume a campaign
 - [Catalog sync](https://nudgestack.co.in/docs/api/catalog-sync.md): list product batches; change catalog products; get a product batch; list catalog products; get a catalog product

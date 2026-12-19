@@ -11,10 +11,10 @@
 </head>
 <body>
 <header><div class="wrap"><img src="icon.svg" alt=""><a href="./">NudgeStack</a></div></header>
-<nav><div class="wrap"><a href="./">Home</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a><a href="data-deletion.html">Data Deletion</a><a href="docs/agents/">AI agents</a><a href="api/">API reference</a><a href="demo/">Portal demo</a></div></nav>
+<nav><div class="wrap"><a href="./">Home</a><a href="pricing.html">Pricing</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a><a href="data-deletion.html">Data Deletion</a><a href="docs/agents/">AI agents</a><a href="api/">API reference</a><a href="demo/">Portal demo</a></div></nav>
 <main class="wrap">
 <h1>Privacy Policy</h1>
-<p class="meta">Effective 2 December 2026 · Last updated 17 December 2026</p>
+<p class="meta">Effective 2 December 2026 · Last updated 19 December 2026</p>
 
 <p>This policy explains what personal data NudgeStack collects, why, how long we keep it, who we share it with, and the choices and rights you have. It applies to the NudgeStack portal, the NudgeStack API and this website (together, the "Service").</p>
 
@@ -41,6 +41,7 @@
 <ul>
 <li>Business name and country.</li>
 <li>API keys: we store only a one-way hash of each key plus a short prefix so you can recognise it. We cannot show a key again after it is created.</li>
+<li id="billing">Billing, if the Business buys a paid plan: its legal name, invoice email address, billing address, state and, if given, GSTIN; its plan, usage counts (messages, WhatsApp numbers, team members, storage), tax invoices and credit notes; and records of its payments and automatic-payment authorisations from Razorpay: amounts, status, dates, the payment method type and a masked identifier (for example the last four card digits or the UPI handle), and the phone number the payer gave Razorpay. We never receive or store full card numbers, bank account numbers, card security codes or UPI PINs.</li>
 </ul>
 <h3 id="meta-data">3.3 Data from Meta (WhatsApp Business Platform)</h3>
 <p>When a Business connects its WhatsApp Business account through Meta's Embedded Signup, Meta shares with us, and we store:</p>
@@ -112,6 +113,7 @@
 <tr><td>Supabase (database hosting)</td><td>Store Service data</td><td>All data in section 3</td><td>Mumbai, India</td></tr>
 <tr><td>Amazon Web Services (application hosting)</td><td>Run the Service: our servers, encryption keys, storage of End customers' files, sending email (Amazon SES) and operational logs</td><td>All data in section 3 while it is processed; files End customers send; email addresses we send links to; encrypted WhatsApp access tokens; operational logs (no passcodes, phone numbers masked)</td><td>Mumbai, India</td></tr>
 <tr><td>Google</td><td>Sign-in for Business users</td><td>Sign-in request</td><td>Global</td></tr>
+<tr><td>Razorpay Software Private Limited (payment processor)</td><td>Collect paid-plan fees and automatic renewal payments for NudgeStack</td><td>The Business's legal name and invoice email address, payment amounts and invoice references; the payer enters payment details directly with Razorpay, never with us</td><td>India</td></tr>
 </table>
 <p><strong>AI apps the Business connects</strong> are not our service providers. When a Business user connects an AI app, or the Business uses an agent key, NudgeStack sends that AI the data its requests return (for example conversations, contacts, message statuses and templates), on the Business's instruction and only within the permissions the Business granted. The AI provider processes that data under its own terms with the Business. The Business chooses the provider and is responsible for that disclosure; for End-customer data it remains the Data Fiduciary. We never send passcodes, API keys or access tokens to an AI app. A Business user can disconnect an AI app or revoke an agent key at any time, which stops its access at once.</p>
 <p><strong>The Business's own systems</strong>: we send the Business's data to the webhook endpoints and form servers the Business configures.</p>
@@ -145,6 +147,9 @@
 <tr><td>Opt-in records</td><td>While the Business's account is active, as the Business's proof of consent; deleted when the Business erases the End customer or closes its account</td></tr>
 <tr><td>Support cases and internal notes</td><td>With their conversation</td></tr>
 <tr><td>Files the Business uploads</td><td>Unused uploads 24 hours; used files with the message that carried them</td></tr>
+<tr><td>Tax invoices, credit notes, payment and automatic-payment authorisation records</td><td>8 years from when they were issued or created, then deleted automatically. Indian tax law requires tax records to be kept for about 6 years (Central Goods and Services Tax Act, 2017, section 36); the extra time covers tax assessments that can reach further back</td></tr>
+<tr><td>Billing details (legal name, invoice email, address, GSTIN)</td><td>While the account is active; after closure, only for the tax records above</td></tr>
+<tr><td>Raw payment notifications from Razorpay</td><td>30 days, then deleted automatically</td></tr>
 <tr><td>Operational and security logs</td><td>1 year, kept in India, then deleted. Indian law requires at least 180 days (CERT-In Directions, 2022) and, from 2027, 1 year (DPDP Rules, 2025, rule 6)</td></tr>
 </table>
 
