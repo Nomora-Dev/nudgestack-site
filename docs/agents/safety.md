@@ -27,6 +27,7 @@ An agent key starts with every read scope; a person adds write scopes when the a
 | `events:read` | See the history of what happened | yes | yes |
 | `webhooks:read` | See webhook endpoints and deliveries (REST and SDK only) | yes | no |
 | `webhooks:write` | Manage webhook endpoints, secrets and retries (REST and SDK only) | no | no |
+| `billing:read` | See your NudgeStack plan and usage (REST and SDK only) | yes | no |
 
 A call without the needed scope fails with `insufficient_scope`, naming the scopes that would allow it.
 

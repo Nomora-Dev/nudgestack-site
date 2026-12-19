@@ -759,7 +759,7 @@ components:
             - string
             - "null"
         reason:
-          description: "Why a skipped auto-reply was not sent; null otherwise. late: NudgeStack reached the message more than 5 minutes after it arrived (set even when no rule would have applied). staff_replied: you replied within the last 30 minutes, or a member holds the conversation's support case. limit_reached: 3 auto-replies to this customer in the last hour. window_closed: the reply window closed. blocked: you blocked the customer. sender_unavailable: the Sender cannot send. customer_deleted: the customer deleted the message. ad_greeting: your welcome rule stayed silent because the customer came from a Click-to-WhatsApp ad, which greeted them already (keyword and away rules still answer). signup_confirmation: no rule answered the customer's join through your signup link: WhatsApp sent the link's confirmation already. form_unavailable: the rule's form can no longer be sent (retired, blocked, or its live data removed); fix or disable the rule. catalog_unavailable: the rule sends products and its Sender has no catalog to send them from (GET /v1/senders/{sender_id}/commerce); connect it or disable the rule. Extensible: handle unknown values."
+          description: "Why a skipped auto-reply was not sent; null otherwise. late: NudgeStack reached the message more than 5 minutes after it arrived (set even when no rule would have applied). staff_replied: you replied within the last 30 minutes, or a member holds the conversation's support case. limit_reached: 3 auto-replies to this customer in the last hour. window_closed: the reply window closed. blocked: you blocked the customer. sender_unavailable: the Sender cannot send. customer_deleted: the customer deleted the message. ad_greeting: your welcome rule stayed silent because the customer came from a Click-to-WhatsApp ad, which greeted them already (keyword and away rules still answer). signup_confirmation: no rule answered the customer's join through your signup link: WhatsApp sent the link's confirmation already. form_unavailable: the rule's form can no longer be sent (retired, blocked, or its live data removed); fix or disable the rule. catalog_unavailable: the rule sends products and its Sender has no catalog to send them from (GET /v1/senders/{sender_id}/commerce); connect it or disable the rule. plan_limit_reached: your plan stopped sending (message quota used up; GET /v1/billing/usage). Extensible: handle unknown values."
           examples:
             - staff_replied
           type:
@@ -777,6 +777,7 @@ components:
             - signup_confirmation
             - form_unavailable
             - catalog_unavailable
+            - plan_limit_reached
         status:
           description: "pending: being decided (seconds). replied: an auto-reply was sent (message_id). skipped: a rule applied but was not sent (reason). no_match: no rule applied."
           enum:
@@ -1567,8 +1568,13 @@ components:
             - string
             - "null"
         paused_reason:
-          description: "Why the campaign is paused; null otherwise. business: you paused it. template_unavailable: Meta paused, disabled or no longer has the template for this Sender. template_changed: the template's variables or header changed; cancel and create a new campaign. sender_unavailable: the Sender cannot send (see its status, e.g. payment method). marketing_not_enabled: the Sender's account must accept Meta's Marketing Messages terms. media_unavailable: WhatsApp could not download the shared media link. payment_setup_unavailable: a Buy-now campaign's Sender has no active payment setup (see its payment setups). catalog_unavailable: a product campaign's Sender has no catalog connected, or is a WhatsApp Business app number (see GET /v1/senders/{sender_id}/commerce). Fix the cause, then resume."
-          enum:
+          description: "Why the campaign is paused; null otherwise. business: you paused it. template_unavailable: Meta paused, disabled or no longer has the template for this Sender. template_changed: the template's variables or header changed; cancel and create a new campaign. sender_unavailable: the Sender cannot send (see its status, e.g. payment method). marketing_not_enabled: the Sender's account must accept Meta's Marketing Messages terms. media_unavailable: WhatsApp could not download the shared media link. payment_setup_unavailable: a Buy-now campaign's Sender has no active payment setup (see its payment setups). catalog_unavailable: a product campaign's Sender has no catalog connected, or is a WhatsApp Business app number (see GET /v1/senders/{sender_id}/commerce). plan_limit_reached: your plan stopped sending (message quota used up; see GET /v1/billing/usage); resume after the period resets or a move to a larger plan. Fix the cause, then resume. Extensible: new reasons may be added; treat an unknown one as a reason to check the campaign before resuming."
+          examples:
+            - business
+          type:
+            - string
+            - "null"
+          x-extensible-enum:
             - business
             - template_unavailable
             - template_changed
@@ -1577,12 +1583,7 @@ components:
             - media_unavailable
             - payment_setup_unavailable
             - catalog_unavailable
-            - null
-          examples:
-            - business
-          type:
-            - string
-            - "null"
+            - plan_limit_reached
         products:
           anyOf:
             - $ref: "#/components/schemas/MessageProducts"
@@ -2656,6 +2657,203 @@ components:
         - confirmed_at
         - changed_at
       type: object
+    ChargeCheckoutBody:
+      additionalProperties: false
+      properties:
+        charge:
+          $ref: "#/components/schemas/ChargeView"
+          description: The charge, open until paid or expired.
+        checkout:
+          $ref: "#/components/schemas/CheckoutView"
+          description: Open this payment page to pay.
+      required:
+        - charge
+        - checkout
+      type: object
+    ChargeListOutputBody:
+      additionalProperties: false
+      properties:
+        data:
+          description: Charges, newest first.
+          items:
+            $ref: "#/components/schemas/ChargeView"
+          type: array
+        next_cursor:
+          description: Pass as cursor for the next page; empty on the last page.
+          examples:
+            - AZOt0Gq1cAeX2lT2s3vGNA
+          type: string
+      required:
+        - data
+        - next_cursor
+      type: object
+    ChargeView:
+      additionalProperties: false
+      properties:
+        billing_period:
+          description: Billing period paid for.
+          enum:
+            - monthly
+            - annual
+          examples:
+            - monthly
+          type: string
+        captured_at:
+          description: When the payment was captured (UTC); null until then.
+          examples:
+            - "2026-12-18T09:31:00Z"
+          format: date-time
+          type:
+            - string
+            - "null"
+        created_at:
+          description: When the charge started (UTC).
+          examples:
+            - "2026-12-18T09:30:00Z"
+          format: date-time
+          type: string
+        currency:
+          description: ISO 4217 currency.
+          examples:
+            - INR
+          pattern: ^[A-Z]{3}$
+          type: string
+        failed_attempts:
+          description: Payment attempts that failed.
+          examples:
+            - 0
+          format: int32
+          minimum: 0
+          type: integer
+        from_plan:
+          description: "Upgrades: the plan paid up from; null otherwise."
+          enum:
+            - growth
+            - scale
+            - null
+          examples:
+            - growth
+          type:
+            - string
+            - "null"
+        id:
+          description: Charge ID.
+          examples:
+            - chg_01jdz3k5f8e9t7q2w4r6y8u0p1
+          type: string
+        invoice_id:
+          description: The GST tax invoice for the payment (GET /v1/billing/documents/{id}); null until captured.
+          examples:
+            - ivc_01jdz3k5f8e9t7q2w4r6y8u0p1
+          type:
+            - string
+            - "null"
+        kind:
+          description: "purchase: a plan bought from Free. upgrade: the pro-rata difference to a larger plan for the rest of the period. renewal: the next period, debited automatically on the renewal date. Extensible: ignore unknown kinds."
+          examples:
+            - purchase
+          type: string
+          x-extensible-enum:
+            - purchase
+            - upgrade
+            - renewal
+        last_failure_code:
+          description: The bank's or gateway's code for the last failure; null if none.
+          examples:
+            - BAD_REQUEST_ERROR
+          type:
+            - string
+            - "null"
+        mandate_id:
+          description: "Renewals: the mandate debited; null otherwise."
+          examples:
+            - mdt_01jdz3k5f8e9t7q2w4r6y8u0p1
+          type:
+            - string
+            - "null"
+        open_until:
+          description: "While open: when it expires (checkout) or fails (debit) without a payment (UTC)."
+          examples:
+            - "2026-12-18T10:00:00Z"
+          format: date-time
+          type: string
+        period_end:
+          description: End of the service period paid for (UTC).
+          examples:
+            - "2027-01-18T09:30:00Z"
+          format: date-time
+          type:
+            - string
+            - "null"
+        period_start:
+          description: Start of the service period paid for (UTC); a purchase's is set when paid.
+          examples:
+            - "2026-12-18T09:30:00Z"
+          format: date-time
+          type:
+            - string
+            - "null"
+        plan:
+          description: Plan paid for.
+          enum:
+            - growth
+            - scale
+          examples:
+            - growth
+          type: string
+        status:
+          description: "open: waiting for payment (checkout open, or the bank is processing the debit). captured: paid; the plan changed and an invoice was issued. unapplied: paid, but your plan had changed meanwhile, so nothing was bought; NudgeStack refunds it. failed: the debit failed. expired: the checkout closed unpaid. Extensible: treat unknown states as not paid."
+          examples:
+            - captured
+          type: string
+          x-extensible-enum:
+            - open
+            - captured
+            - unapplied
+            - failed
+            - expired
+        tax_minor:
+          description: GST, minor units.
+          examples:
+            - 35982
+          format: int64
+          minimum: 0
+          type: integer
+        taxable_minor:
+          description: Fee before tax, minor units (whole rupees).
+          examples:
+            - 199900
+          format: int64
+          minimum: 100
+          type: integer
+        total_minor:
+          description: Amount paid, minor units.
+          examples:
+            - 235882
+          format: int64
+          minimum: 100
+          type: integer
+      required:
+        - id
+        - kind
+        - status
+        - plan
+        - billing_period
+        - from_plan
+        - period_start
+        - period_end
+        - taxable_minor
+        - tax_minor
+        - total_minor
+        - currency
+        - mandate_id
+        - invoice_id
+        - failed_attempts
+        - last_failure_code
+        - created_at
+        - captured_at
+        - open_until
+      type: object
     ChatLinkView:
       additionalProperties: false
       properties:
@@ -2790,6 +2988,87 @@ components:
       required:
         - result
         - verification
+      type: object
+    CheckoutView:
+      additionalProperties: false
+      properties:
+        amount_minor:
+          description: "Amount the page asks for, minor units: the fee, or the mandate approval (₹1 refunded for UPI and card, 0 for eMandate)."
+          examples:
+            - 100
+          format: int64
+          minimum: 0
+          type: integer
+        currency:
+          description: ISO 4217 currency.
+          examples:
+            - INR
+          pattern: ^[A-Z]{3}$
+          type: string
+        customer_id:
+          description: "Mandates: the gateway customer (customer_id); null for one-time payments."
+          examples:
+            - cust_P1Abc2Def3Ghi4
+          type:
+            - string
+            - "null"
+        expires_at:
+          description: The checkout closes then (UTC); start again after it.
+          examples:
+            - "2026-12-18T10:00:00Z"
+          format: date-time
+          type: string
+        key_id:
+          description: Public key to open the gateway's checkout with (key).
+          examples:
+            - rzp_live_AbCdEf123456
+          type: string
+        method:
+          description: "Mandates: the method to show; null for one-time payments (any method)."
+          enum:
+            - upi
+            - card
+            - emandate
+            - null
+          examples:
+            - upi
+          type:
+            - string
+            - "null"
+        order_id:
+          description: Gateway order to pay (order_id).
+          examples:
+            - order_P1Abc2Def3Ghi4
+          type: string
+        provider:
+          description: Payment gateway whose page to open.
+          examples:
+            - razorpay
+          type: string
+          x-extensible-enum:
+            - razorpay
+        recurring:
+          description: "true: open the checkout with recurring set (a mandate approval)."
+          examples:
+            - true
+          type: boolean
+        script_url:
+          description: The gateway's browser checkout script to load.
+          examples:
+            - https://checkout.razorpay.com/v1/checkout.js
+          format: uri
+          type: string
+      required:
+        - provider
+        - key_id
+        - script_url
+        - order_id
+        - customer_id
+        - recurring
+        - method
+        - amount_minor
+        - currency
+        - expires_at
       type: object
     ChecksView:
       additionalProperties: false
@@ -2973,6 +3252,27 @@ components:
         - status
         - reason
         - progress
+      type: object
+    ConfirmBody:
+      additionalProperties: false
+      properties:
+        payment_id:
+          description: razorpay_payment_id from the checkout's success handler.
+          examples:
+            - pay_P1Abc2Def3Ghi4
+          maxLength: 64
+          minLength: 1
+          type: string
+        signature:
+          description: razorpay_signature from the checkout's success handler.
+          examples:
+            - 9ef4dffbfd84f1318f6739a3ce19f9d85851857ae648f114332d8401e0949a3d
+          maxLength: 128
+          minLength: 1
+          type: string
+      required:
+        - payment_id
+        - signature
       type: object
     ConfirmationInput:
       additionalProperties: false
@@ -4981,6 +5281,29 @@ components:
       required:
         - recipients
       type: object
+    CreateChargeInputBody:
+      additionalProperties: false
+      properties:
+        billing_period:
+          description: Billing period. An upgrade keeps your current one.
+          enum:
+            - monthly
+            - annual
+          examples:
+            - monthly
+          type: string
+        plan:
+          description: Plan to buy, or to upgrade to.
+          enum:
+            - growth
+            - scale
+          examples:
+            - growth
+          type: string
+      required:
+        - plan
+        - billing_period
+      type: object
     CreateChatLinkRequest:
       additionalProperties: false
       properties:
@@ -5082,6 +5405,21 @@ components:
         - name
         - categories
         - flow_json
+      type: object
+    CreateMandateInputBody:
+      additionalProperties: false
+      properties:
+        method:
+          description: How renewals are paid. Annual plans need emandate.
+          enum:
+            - upi
+            - card
+            - emandate
+          examples:
+            - upi
+          type: string
+      required:
+        - method
       type: object
     CreateOrderPaymentRequestRequest:
       additionalProperties: false
@@ -6376,6 +6714,215 @@ components:
         - data
         - next_cursor
       type: object
+    DocumentLineView:
+      additionalProperties: false
+      properties:
+        description:
+          description: What was billed.
+          examples:
+            - NudgeStack Growth plan, monthly
+          type: string
+        period_end:
+          description: End of the service period (UTC); null when none.
+          examples:
+            - "2027-01-18T09:30:00Z"
+          format: date-time
+          type:
+            - string
+            - "null"
+        period_start:
+          description: Start of the service period (UTC); null when none.
+          examples:
+            - "2026-12-18T09:30:00Z"
+          format: date-time
+          type:
+            - string
+            - "null"
+        taxable_minor:
+          description: Taxable value in minor units (paise).
+          examples:
+            - 199900
+          format: int64
+          minimum: 1
+          type: integer
+      required:
+        - description
+        - period_start
+        - period_end
+        - taxable_minor
+      type: object
+    DocumentList:
+      additionalProperties: false
+      properties:
+        data:
+          description: Invoices and credit notes, newest first.
+          items:
+            $ref: "#/components/schemas/DocumentView"
+          type: array
+        next_cursor:
+          description: Pass as cursor for the next page; empty on the last page.
+          examples:
+            - AZOt0Gq1cAeX2lT2s3vGNA
+          type: string
+      required:
+        - data
+        - next_cursor
+      type: object
+    DocumentView:
+      additionalProperties: false
+      properties:
+        buyer_gstin:
+          description: Your GSTIN when issued; null if unregistered.
+          examples:
+            - 27AAACA1234A1Z5
+          type:
+            - string
+            - "null"
+        buyer_legal_name:
+          description: Billed to (your billing details when issued).
+          examples:
+            - Acme Stores Private Limited
+          type: string
+        cgst_minor:
+          description: Central GST, minor units (same-state supply; else 0).
+          examples:
+            - 0
+          format: int64
+          minimum: 0
+          type: integer
+        currency:
+          description: ISO 4217 currency of every amount.
+          examples:
+            - INR
+          pattern: ^[A-Z]{3}$
+          type: string
+        document_date:
+          description: Date printed on the document (India time).
+          examples:
+            - "2026-12-18"
+          format: date
+          type: string
+        download_url:
+          description: Link to the PDF, valid for minutes (fetch the document again for a fresh one); null while the PDF is being made.
+          examples:
+            - https://media.example/billing-documents/x.pdf?X-Amz-Signature=abc
+          type:
+            - string
+            - "null"
+        emailed_at:
+          description: When the email to your billing address went out (UTC); null until then.
+          examples:
+            - "2026-12-18T09:31:00Z"
+          format: date-time
+          type:
+            - string
+            - "null"
+        id:
+          description: Document ID.
+          examples:
+            - ivc_01jdz3k5f8e9t7q2w4r6y8u0p1
+          type: string
+        igst_minor:
+          description: Integrated GST, minor units (other-state supply; else 0).
+          examples:
+            - 35982
+          format: int64
+          minimum: 0
+          type: integer
+        issued_at:
+          description: When it was issued (UTC).
+          examples:
+            - "2026-12-18T09:30:00Z"
+          format: date-time
+          type: string
+        kind:
+          description: "invoice: a GST tax invoice for a payment. credit_note: reduces an earlier invoice (original_id). Extensible: ignore unknown kinds."
+          examples:
+            - invoice
+          type: string
+          x-extensible-enum:
+            - invoice
+            - credit_note
+        lines:
+          description: Billed items.
+          items:
+            $ref: "#/components/schemas/DocumentLineView"
+          type: array
+        number:
+          description: "Serial number, unique per financial year: NS/YY-YY/NNNNNN for invoices, NC/YY-YY/NNNNNN for credit notes."
+          examples:
+            - NS/26-27/000001
+          type: string
+        original_id:
+          description: "Credit notes: the invoice it reduces; null on invoices."
+          examples:
+            - ivc_01jdz3k5f8e9t7q2w4r6y8u0p1
+          type:
+            - string
+            - "null"
+        payment_reference:
+          description: "Invoices: the payment it records; null on credit notes."
+          examples:
+            - pay_P1Abc2Def3Ghi4
+          type:
+            - string
+            - "null"
+        place_of_supply:
+          description: GST state code of the place of supply.
+          examples:
+            - "27"
+          pattern: ^[0-9]{2}$
+          type: string
+        reason:
+          description: "Credit notes: why; null on invoices."
+          examples:
+            - "Billing mistake: wrong plan period"
+          type:
+            - string
+            - "null"
+        sgst_minor:
+          description: State GST, minor units (same-state supply; else 0).
+          examples:
+            - 0
+          format: int64
+          minimum: 0
+          type: integer
+        taxable_minor:
+          description: Taxable value, minor units.
+          examples:
+            - 199900
+          format: int64
+          minimum: 1
+          type: integer
+        total_minor:
+          description: Taxable value plus tax, minor units.
+          examples:
+            - 235882
+          format: int64
+          minimum: 1
+          type: integer
+      required:
+        - id
+        - kind
+        - number
+        - issued_at
+        - document_date
+        - original_id
+        - reason
+        - payment_reference
+        - buyer_legal_name
+        - buyer_gstin
+        - place_of_supply
+        - currency
+        - lines
+        - taxable_minor
+        - cgst_minor
+        - sgst_minor
+        - igst_minor
+        - total_minor
+        - download_url
+        - emailed_at
+      type: object
     ErrorPointerView:
       additionalProperties: false
       properties:
@@ -7051,8 +7598,13 @@ components:
             - string
             - "null"
         reason:
-          description: "Why skipped or failed; null otherwise. Skipped: turned_off (setting off when due), customer_erased, blocked, template_not_ready (customer outside the 24 h window and WhatsApp has not approved NudgeStack's template), not_delivered (the payment card never arrived), request_closed, paying (customer paying when the reminder was due), too_short (request lives shorter than the reminder lead). Failed: a delivery_error code. Extensible."
-          enum:
+          description: "Why skipped or failed; null otherwise. Skipped: turned_off (setting off when due), customer_erased, blocked, template_not_ready (customer outside the 24 h window and WhatsApp has not approved NudgeStack's template), not_delivered (the payment card never arrived), request_closed, paying (customer paying when the reminder was due), too_short (request lives shorter than the reminder lead), plan_limit_reached (your plan stopped sending: message quota used up; see GET /v1/billing/usage). Failed: a delivery_error code. Extensible."
+          examples:
+            - template_not_ready
+          type:
+            - string
+            - "null"
+          x-extensible-enum:
             - turned_off
             - customer_erased
             - blocked
@@ -7061,6 +7613,7 @@ components:
             - request_closed
             - paying
             - too_short
+            - plan_limit_reached
             - recipient_unreachable
             - recipient_rate_limited
             - window_closed
@@ -7072,12 +7625,6 @@ components:
             - provider_error
             - internal_error
             - unknown
-            - null
-          examples:
-            - template_not_ready
-          type:
-            - string
-            - "null"
         sent_as:
           description: "message: chat message (customer wrote in the last 24 hours, no template charge). template: NudgeStack's standard template (WhatsApp charges it). Null until sent."
           enum:
@@ -8279,6 +8826,136 @@ components:
       required:
         - latitude
         - longitude
+      type: object
+    MandateCheckoutBody:
+      additionalProperties: false
+      properties:
+        checkout:
+          $ref: "#/components/schemas/CheckoutView"
+          description: Open this payment page so the customer approves automatic debits.
+        mandate:
+          $ref: "#/components/schemas/MandateView"
+          description: The mandate, created.
+      required:
+        - mandate
+        - checkout
+      type: object
+    MandateListOutputBody:
+      additionalProperties: false
+      properties:
+        data:
+          description: Mandates, newest first.
+          items:
+            $ref: "#/components/schemas/MandateView"
+          type: array
+        next_cursor:
+          description: Pass as cursor for the next page; empty on the last page.
+          examples:
+            - AZOt0Gq1cAeX2lT2s3vGNA
+          type: string
+      required:
+        - data
+        - next_cursor
+      type: object
+    MandateView:
+      additionalProperties: false
+      properties:
+        card_expires_at:
+          description: "Cards: when the card stops working (UTC); null otherwise."
+          examples:
+            - "2028-01-01T00:00:00Z"
+          format: date-time
+          type:
+            - string
+            - "null"
+        confirmed_at:
+          description: When the bank confirmed it (UTC); null until then.
+          examples:
+            - "2026-12-18T09:31:00Z"
+          format: date-time
+          type:
+            - string
+            - "null"
+        created_at:
+          description: When the approval started (UTC).
+          examples:
+            - "2026-12-18T09:30:00Z"
+          format: date-time
+          type: string
+        currency:
+          description: ISO 4217 currency.
+          examples:
+            - INR
+          pattern: ^[A-Z]{3}$
+          type: string
+        display:
+          description: The payment instrument without secrets; null until known.
+          examples:
+            - UPI ••••@okhdfc
+          type:
+            - string
+            - "null"
+        ended_at:
+          description: When it became rejected, revoked or abandoned (UTC); null while usable.
+          examples:
+            - "2027-03-01T10:00:00Z"
+          format: date-time
+          type:
+            - string
+            - "null"
+        id:
+          description: Mandate ID.
+          examples:
+            - mdt_01jdz3k5f8e9t7q2w4r6y8u0p1
+          type: string
+        max_amount_minor:
+          description: "Largest single debit approved, in minor units: ₹15,000 for UPI and card (debits within it need no approval each time), ₹50,000 for eMandate."
+          examples:
+            - 1500000
+          format: int64
+          minimum: 100
+          type: integer
+        method:
+          description: "upi: UPI Autopay. card: a debit or credit card. emandate: eMandate (e-NACH) by netbanking, debit card or Aadhaar; the only method for annual plans. Extensible: show unknown methods by display."
+          examples:
+            - upi
+          type: string
+          x-extensible-enum:
+            - upi
+            - card
+            - emandate
+        status:
+          description: "created: approval page not finished. pending: approved, the bank confirms (eMandate: up to a working day). active: renewals debit it. paused: paused by you in your UPI app or bank; renewals fail until resumed. rejected: the bank refused it. revoked: cancelled by you at your bank or UPI app. abandoned: the approval page closed unfinished. Extensible: treat unknown states as not usable."
+          examples:
+            - active
+          type: string
+          x-extensible-enum:
+            - created
+            - pending
+            - active
+            - paused
+            - rejected
+            - revoked
+            - abandoned
+        status_reason:
+          description: Why the approval failed or ended, as the bank or gateway said; null otherwise.
+          examples:
+            - insufficient_funds
+          type:
+            - string
+            - "null"
+      required:
+        - id
+        - method
+        - status
+        - display
+        - max_amount_minor
+        - currency
+        - card_expires_at
+        - status_reason
+        - created_at
+        - confirmed_at
+        - ended_at
       type: object
     MarkConversationReadRequest:
       additionalProperties: false
@@ -10965,6 +11642,135 @@ components:
         - data
         - next_cursor
       type: object
+    PlanLimitsView:
+      additionalProperties: false
+      properties:
+        included_messages:
+          description: Messages Meta charges for that the plan includes each month, on monthly and annual plans alike. Sending stops when they are used up, on every plan (no overage). Meta's free messages (e.g. service replies within its free allowance) and messages customers send are not counted.
+          examples:
+            - 25000
+          format: int64
+          minimum: 1
+          type: integer
+        max_members:
+          description: Active members the Business may have.
+          examples:
+            - 10
+          format: int64
+          minimum: 1
+          type: integer
+        max_senders:
+          description: WhatsApp numbers (Senders) the Business may have active.
+          examples:
+            - 3
+          format: int64
+          minimum: 1
+          type: integer
+        retention_days:
+          description: Longest time chats, media and related records are kept.
+          enum:
+            - 30
+            - 90
+            - 180
+            - 365
+          examples:
+            - 365
+          format: int64
+          type: integer
+        storage_bytes:
+          description: Files the Business stores (uploads, media), in bytes.
+          examples:
+            - 26843545600
+          format: int64
+          minimum: 1
+          type: integer
+      required:
+        - included_messages
+        - max_senders
+        - max_members
+        - retention_days
+        - storage_bytes
+      type: object
+    PlanView:
+      additionalProperties: false
+      properties:
+        billing_period:
+          description: How often the plan renews. Free runs monthly periods.
+          enum:
+            - monthly
+            - annual
+          examples:
+            - monthly
+          type: string
+        currency:
+          description: ISO 4217 currency of every amount.
+          examples:
+            - INR
+          pattern: ^[A-Z]{3}$
+          type: string
+        limits:
+          $ref: "#/components/schemas/PlanLimitsView"
+          description: Quotas in force this period.
+        name:
+          description: Display name.
+          examples:
+            - Growth
+          type: string
+        period_end:
+          description: "End of the current period (UTC): usage resets then. A paid plan continues only once its next fee is captured; otherwise the Business moves to Free at this time."
+          examples:
+            - "2027-01-01T09:30:00Z"
+          format: date-time
+          type: string
+        period_start:
+          description: Start of the current period (UTC).
+          examples:
+            - "2026-12-01T09:30:00Z"
+          format: date-time
+          type: string
+        plan:
+          description: Plan ID.
+          enum:
+            - free
+            - growth
+            - scale
+            - custom
+          examples:
+            - growth
+          type: string
+        retention_floor_days:
+          description: After a move to a plan with shorter retention, records are kept this many days until retention_floor_until; null otherwise.
+          enum:
+            - 30
+            - 90
+            - 180
+            - 365
+            - null
+          examples:
+            - 365
+          format: int64
+          type:
+            - integer
+            - "null"
+        retention_floor_until:
+          description: When the longer retention after a plan change ends (UTC); null when none.
+          examples:
+            - "2027-01-17T09:30:00Z"
+          format: date-time
+          type:
+            - string
+            - "null"
+      required:
+        - plan
+        - name
+        - billing_period
+        - currency
+        - period_start
+        - period_end
+        - limits
+        - retention_floor_days
+        - retention_floor_until
+      type: object
     PortfolioCatalogView:
       additionalProperties: false
       properties:
@@ -11907,6 +12713,223 @@ components:
         - status
         - review_status
       type: object
+    ProfileBody:
+      additionalProperties: false
+      properties:
+        address_line1:
+          description: Address, first line.
+          examples:
+            - 12 MG Road
+          maxLength: 100
+          minLength: 1
+          type: string
+        address_line2:
+          description: Address, second line.
+          examples:
+            - Fort
+          maxLength: 100
+          type: string
+        city:
+          description: City.
+          examples:
+            - Mumbai
+          maxLength: 100
+          minLength: 1
+          type: string
+        email:
+          description: Where invoices and credit notes are emailed.
+          examples:
+            - accounts@acme.example
+          format: email
+          maxLength: 254
+          minLength: 3
+          type: string
+        gstin:
+          description: "Your GSTIN, if registered: printed on invoices so you can claim input tax credit. Its first two digits must equal state_code. Omit if unregistered."
+          examples:
+            - 27AAACA1234A1Z5
+          pattern: ^[0-9]{2}[A-Za-z]{5}[0-9]{4}[A-Za-z][1-9A-Za-z][Zz][0-9A-Za-z]$
+          type: string
+        legal_name:
+          description: Legal name, as registered for GST if you have a GSTIN.
+          examples:
+            - Acme Stores Private Limited
+          maxLength: 200
+          minLength: 1
+          type: string
+        postal_code:
+          description: PIN code.
+          examples:
+            - "400001"
+          pattern: ^[1-9][0-9]{5}$
+          type: string
+        state_code:
+          description: "GST state code of your address (e.g. 27 Maharashtra, 29 Karnataka): the place of supply, which decides CGST + SGST or IGST."
+          enum:
+            - "01"
+            - "02"
+            - "03"
+            - "04"
+            - "05"
+            - "06"
+            - "07"
+            - "08"
+            - "09"
+            - "10"
+            - "11"
+            - "12"
+            - "13"
+            - "14"
+            - "15"
+            - "16"
+            - "17"
+            - "18"
+            - "19"
+            - "20"
+            - "21"
+            - "22"
+            - "23"
+            - "24"
+            - "26"
+            - "27"
+            - "29"
+            - "30"
+            - "31"
+            - "32"
+            - "33"
+            - "34"
+            - "35"
+            - "36"
+            - "37"
+            - "38"
+            - "97"
+          examples:
+            - "27"
+          type: string
+      required:
+        - legal_name
+        - email
+        - address_line1
+        - city
+        - state_code
+        - postal_code
+      type: object
+    ProfileView:
+      additionalProperties: false
+      properties:
+        address_line1:
+          description: Address, first line.
+          examples:
+            - 12 MG Road
+          maxLength: 100
+          minLength: 1
+          type: string
+        address_line2:
+          description: Address, second line.
+          examples:
+            - Fort
+          maxLength: 100
+          type: string
+        city:
+          description: City.
+          examples:
+            - Mumbai
+          maxLength: 100
+          minLength: 1
+          type: string
+        country:
+          description: ISO 3166-1 country. India only for now.
+          enum:
+            - IN
+          examples:
+            - IN
+          type: string
+        email:
+          description: Where invoices and credit notes are emailed.
+          examples:
+            - accounts@acme.example
+          format: email
+          maxLength: 254
+          minLength: 3
+          type: string
+        gstin:
+          description: "Your GSTIN, if registered: printed on invoices so you can claim input tax credit. Its first two digits must equal state_code. Omit if unregistered."
+          examples:
+            - 27AAACA1234A1Z5
+          pattern: ^[0-9]{2}[A-Za-z]{5}[0-9]{4}[A-Za-z][1-9A-Za-z][Zz][0-9A-Za-z]$
+          type: string
+        legal_name:
+          description: Legal name, as registered for GST if you have a GSTIN.
+          examples:
+            - Acme Stores Private Limited
+          maxLength: 200
+          minLength: 1
+          type: string
+        postal_code:
+          description: PIN code.
+          examples:
+            - "400001"
+          pattern: ^[1-9][0-9]{5}$
+          type: string
+        state_code:
+          description: "GST state code of your address (e.g. 27 Maharashtra, 29 Karnataka): the place of supply, which decides CGST + SGST or IGST."
+          enum:
+            - "01"
+            - "02"
+            - "03"
+            - "04"
+            - "05"
+            - "06"
+            - "07"
+            - "08"
+            - "09"
+            - "10"
+            - "11"
+            - "12"
+            - "13"
+            - "14"
+            - "15"
+            - "16"
+            - "17"
+            - "18"
+            - "19"
+            - "20"
+            - "21"
+            - "22"
+            - "23"
+            - "24"
+            - "26"
+            - "27"
+            - "29"
+            - "30"
+            - "31"
+            - "32"
+            - "33"
+            - "34"
+            - "35"
+            - "36"
+            - "37"
+            - "38"
+            - "97"
+          examples:
+            - "27"
+          type: string
+        updated_at:
+          description: Last change (UTC).
+          examples:
+            - "2026-12-18T09:30:00Z"
+          format: date-time
+          type: string
+      required:
+        - country
+        - updated_at
+        - legal_name
+        - email
+        - address_line1
+        - city
+        - state_code
+        - postal_code
+      type: object
     PublishReadinessCheckView:
       additionalProperties: false
       properties:
@@ -12637,6 +13660,119 @@ components:
       required:
         - text
         - unfilled_variables
+      type: object
+    RenewalView:
+      additionalProperties: false
+      properties:
+        awaiting_payment_until:
+          description: "While awaiting_payment: when the plan moves to Free without the payment (UTC); null otherwise."
+          examples:
+            - "2027-01-21T09:30:00Z"
+          format: date-time
+          type:
+            - string
+            - "null"
+        billing_period:
+          description: Billing period that renews; null when nothing renews.
+          enum:
+            - monthly
+            - annual
+            - null
+          examples:
+            - monthly
+          type:
+            - string
+            - "null"
+        debit:
+          anyOf:
+            - $ref: "#/components/schemas/ChargeView"
+            - type: "null"
+          description: The renewal debit in progress; null if none.
+        mandate:
+          anyOf:
+            - $ref: "#/components/schemas/MandateView"
+            - type: "null"
+          description: The mandate renewals debit; null if none.
+        payment_status:
+          description: "paid: the current period is paid (or free). awaiting_payment: the renewal debit is still with the bank; the plan runs until awaiting_payment_until, then moves to Free unless paid. Extensible."
+          examples:
+            - paid
+          type: string
+          x-extensible-enum:
+            - paid
+            - awaiting_payment
+        plan:
+          description: Plan that renews; null when nothing renews (Free, Custom, cancelled).
+          enum:
+            - growth
+            - scale
+            - null
+          examples:
+            - growth
+          type:
+            - string
+            - "null"
+        renewal_date:
+          description: "Date of the automatic debit (India time): the same day of the month as your purchase. Your bank notifies you the day before. Null when nothing renews."
+          examples:
+            - "2027-01-18"
+          format: date
+          type:
+            - string
+            - "null"
+        renews:
+          description: "true: the plan renews automatically on renewal_date. false: cancelled, the period runs out and the Business moves to Free (no refund)."
+          examples:
+            - true
+          type: boolean
+        renews_at:
+          description: When the new period starts (UTC); null when nothing renews.
+          examples:
+            - "2027-01-18T09:30:00Z"
+          format: date-time
+          type:
+            - string
+            - "null"
+        tax_minor:
+          description: GST of the next renewal, minor units.
+          examples:
+            - 35982
+          format: int64
+          minimum: 0
+          type:
+            - integer
+            - "null"
+        taxable_minor:
+          description: Fee of the next renewal before tax, minor units; null when nothing renews or billing details are missing.
+          examples:
+            - 199900
+          format: int64
+          minimum: 0
+          type:
+            - integer
+            - "null"
+        total_minor:
+          description: Amount of the next debit, minor units.
+          examples:
+            - 235882
+          format: int64
+          minimum: 0
+          type:
+            - integer
+            - "null"
+      required:
+        - renews
+        - plan
+        - billing_period
+        - renews_at
+        - renewal_date
+        - taxable_minor
+        - tax_minor
+        - total_minor
+        - payment_status
+        - awaiting_payment_until
+        - mandate
+        - debit
       type: object
     ReplyContent:
       additionalProperties: false
@@ -13496,6 +14632,33 @@ components:
       required:
         - data
         - next_cursor
+      type: object
+    SetRenewalInputBody:
+      additionalProperties: false
+      properties:
+        billing_period:
+          description: Billing period from the next renewal; omit to keep. Annual needs an eMandate.
+          enum:
+            - monthly
+            - annual
+          examples:
+            - annual
+          type: string
+        plan:
+          description: "Plan from the next renewal; omit to keep. A larger plan now: POST /v1/billing/charges."
+          enum:
+            - growth
+            - scale
+          examples:
+            - growth
+          type: string
+        renews:
+          description: "false cancels: no more charges, the paid period runs out, then Free (no refund). true resumes."
+          examples:
+            - true
+          type: boolean
+      required:
+        - renews
       type: object
     SetUsernameRequest:
       additionalProperties: false
@@ -15186,6 +16349,74 @@ components:
         - used_at
         - message_id
         - created_at
+      type: object
+    UsageView:
+      additionalProperties: false
+      properties:
+        active_members:
+          description: Active members, counted against the plan's max_members.
+          examples:
+            - 4
+          format: int64
+          minimum: 0
+          type: integer
+        active_senders:
+          description: "WhatsApp numbers (Senders) that count against the plan's max_senders: every Sender not removed."
+          examples:
+            - 2
+          format: int64
+          minimum: 0
+          type: integer
+        billable_messages:
+          description: Messages Meta charged for this usage month. Counted when Meta reports the charge (after delivery), so it can trail sending by minutes.
+          examples:
+            - 18250
+          format: int64
+          minimum: 0
+          type: integer
+        included_messages:
+          description: Messages the plan includes per month.
+          examples:
+            - 25000
+          format: int64
+          minimum: 1
+          type: integer
+        period_end:
+          description: "End of the current usage month (UTC): the message count resets then."
+          examples:
+            - "2027-01-01T09:30:00Z"
+          format: date-time
+          type: string
+        period_start:
+          description: "Start of the current usage month (UTC): the billing period on monthly plans, one month of it on annual plans."
+          examples:
+            - "2026-12-01T09:30:00Z"
+          format: date-time
+          type: string
+        state:
+          description: "ok: sending allowed. quota_exhausted: the included messages are used up, so sends answer 429 message_quota_exhausted until period_end or a move to a larger plan. Extensible: treat an unknown state as stopped."
+          examples:
+            - ok
+          type: string
+          x-extensible-enum:
+            - ok
+            - quota_exhausted
+        stored_bytes:
+          description: Files stored (uploads, customer media, form files), in bytes, counted against the plan's storage_bytes.
+          examples:
+            - 734003200
+          format: int64
+          minimum: 0
+          type: integer
+      required:
+        - period_start
+        - period_end
+        - billable_messages
+        - included_messages
+        - state
+        - active_senders
+        - active_members
+        - stored_bytes
       type: object
     UsernameSuggestionsView:
       additionalProperties: false
@@ -17146,6 +18377,1305 @@ paths:
         - Auto-replies
       x-nudgestack-agent-class: W
       x-nudgestack-scope: auto_replies:write
+  /v1/billing/charges:
+    get:
+      description: |-
+        Plan fees: purchases, upgrades and renewals, newest first.
+
+        Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `invalid_cursor`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
+      operationId: listBillingCharges
+      parameters:
+        - description: Maximum number of items to return.
+          explode: false
+          in: query
+          name: limit
+          schema:
+            default: 20
+            description: Maximum number of items to return.
+            examples:
+              - 20
+            format: int64
+            maximum: 100
+            minimum: 1
+            type: integer
+        - description: Opaque cursor from a previous response's next_cursor; omit for the first page.
+          explode: false
+          in: query
+          name: cursor
+          schema:
+            description: Opaque cursor from a previous response's next_cursor; omit for the first page.
+            examples:
+              - AZOt0Gq1cAeX2lT2s3vGNA
+            maxLength: 64
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChargeListOutputBody"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Forbidden
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unprocessable Entity
+        "429":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Too Many Requests
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal Server Error
+      security:
+        - apiKey: []
+      summary: List your payments
+      tags:
+        - Billing
+      x-nudgestack-agent-class: R
+      x-nudgestack-scope: billing:read
+    post:
+      description: |-
+        Starts a one-time payment: buying Growth or Scale from Free (step 2, after POST /v1/billing/mandates), paying after a failed renewal (your renewal date stays), or upgrading to a larger plan on the same billing period (the pro-rata difference for the rest of the period, in whole rupees). Open the returned checkout in a browser; the plan changes only when the payment is captured, and a GST tax invoice is emailed. Smaller plans and period changes apply at renewal: PUT /v1/billing/renewal. API keys need the full scope.
+
+        Error codes: `ambiguous_credentials`, `authentication_required`, `billing_change_at_renewal`, `billing_custom_plan`, `billing_mandate_required`, `billing_payment_in_progress`, `billing_profile_required`, `billing_state_changed`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `payments_unavailable`, `permission_denied`, `rate_limited`, `upstream_unavailable`, `validation_failed`.
+      operationId: createBillingCharge
+      parameters:
+        - description: "Optional client-chosen key (UUID recommended) making the request safe to retry: retries with the same key and body replay the first outcome for 24 hours."
+          in: header
+          name: Idempotency-Key
+          schema:
+            description: "Optional client-chosen key (UUID recommended) making the request safe to retry: retries with the same key and body replay the first outcome for 24 hours."
+            examples:
+              - 5f0c7f0e-3c8f-4c1e-9d55-0c2b8f7d8a11
+            maxLength: 255
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateChargeInputBody"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChargeCheckoutBody"
+          description: Created
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Forbidden
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unprocessable Entity
+        "429":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Too Many Requests
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal Server Error
+        "502":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Bad Gateway
+        "503":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Service Unavailable
+      security:
+        - apiKey: []
+      summary: Pay for a plan
+      tags:
+        - Billing
+      x-nudgestack-agent-class: W
+      x-nudgestack-scope: full
+  /v1/billing/charges/{charge_id}:
+    get:
+      description: |-
+        One plan fee and its state.
+
+        Error codes: `ambiguous_credentials`, `authentication_required`, `billing_charge_not_found`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
+      operationId: getBillingCharge
+      parameters:
+        - description: Charge ID.
+          in: path
+          name: charge_id
+          required: true
+          schema:
+            description: Charge ID.
+            examples:
+              - chg_01jdz3k5f8e9t7q2w4r6y8u0p1
+            maxLength: 64
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChargeView"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not Found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unprocessable Entity
+        "429":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Too Many Requests
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal Server Error
+      security:
+        - apiKey: []
+      summary: Get a payment
+      tags:
+        - Billing
+      x-nudgestack-agent-class: R
+      x-nudgestack-scope: billing:read
+  /v1/billing/charges/{charge_id}/confirm:
+    post:
+      description: |-
+        Sends what the checkout's success handler returned. NudgeStack checks the signature, reads the payment from the gateway and, once captured, changes your plan and issues the invoice. Optional: webhooks apply the same result within minutes. API keys need the full scope.
+
+        Error codes: `ambiguous_credentials`, `authentication_required`, `billing_charge_not_found`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `payment_signature_invalid`, `payments_unavailable`, `permission_denied`, `rate_limited`, `upstream_unavailable`, `validation_failed`.
+      operationId: confirmBillingCharge
+      parameters:
+        - description: "Optional client-chosen key (UUID recommended) making the request safe to retry: retries with the same key and body replay the first outcome for 24 hours."
+          in: header
+          name: Idempotency-Key
+          schema:
+            description: "Optional client-chosen key (UUID recommended) making the request safe to retry: retries with the same key and body replay the first outcome for 24 hours."
+            examples:
+              - 5f0c7f0e-3c8f-4c1e-9d55-0c2b8f7d8a11
+            maxLength: 255
+            type: string
+        - description: Charge ID.
+          in: path
+          name: charge_id
+          required: true
+          schema:
+            description: Charge ID.
+            examples:
+              - chg_01jdz3k5f8e9t7q2w4r6y8u0p1
+            maxLength: 64
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConfirmBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChargeView"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not Found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unprocessable Entity
+        "429":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Too Many Requests
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal Server Error
+        "502":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Bad Gateway
+        "503":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Service Unavailable
+      security:
+        - apiKey: []
+      summary: Confirm a payment
+      tags:
+        - Billing
+      x-nudgestack-agent-class: W
+      x-nudgestack-scope: full
+  /v1/billing/documents:
+    get:
+      description: |-
+        GST tax invoices for your NudgeStack payments and credit notes against them, newest first. Kept 8 years (tax records), then deleted.
+
+        Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `invalid_cursor`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
+      operationId: listBillingDocuments
+      parameters:
+        - description: Maximum number of items to return.
+          explode: false
+          in: query
+          name: limit
+          schema:
+            default: 20
+            description: Maximum number of items to return.
+            examples:
+              - 20
+            format: int64
+            maximum: 100
+            minimum: 1
+            type: integer
+        - description: Opaque cursor from a previous response's next_cursor; omit for the first page.
+          explode: false
+          in: query
+          name: cursor
+          schema:
+            description: Opaque cursor from a previous response's next_cursor; omit for the first page.
+            examples:
+              - AZOt0Gq1cAeX2lT2s3vGNA
+            maxLength: 64
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentList"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Forbidden
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unprocessable Entity
+        "429":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Too Many Requests
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal Server Error
+      security:
+        - apiKey: []
+      summary: List your invoices
+      tags:
+        - Billing
+      x-nudgestack-agent-class: R
+      x-nudgestack-scope: billing:read
+  /v1/billing/documents/{billing_document_id}:
+    get:
+      description: |-
+        One invoice or credit note, with a short-lived link to its PDF once made.
+
+        Error codes: `ambiguous_credentials`, `authentication_required`, `billing_document_not_found`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
+      operationId: getBillingDocument
+      parameters:
+        - description: Document ID.
+          in: path
+          name: billing_document_id
+          required: true
+          schema:
+            description: Document ID.
+            examples:
+              - ivc_01jdz3k5f8e9t7q2w4r6y8u0p1
+            maxLength: 64
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentView"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not Found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unprocessable Entity
+        "429":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Too Many Requests
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal Server Error
+      security:
+        - apiKey: []
+      summary: Get an invoice
+      tags:
+        - Billing
+      x-nudgestack-agent-class: R
+      x-nudgestack-scope: billing:read
+  /v1/billing/mandates:
+    get:
+      description: |-
+        Approvals of automatic renewal debits, newest first.
+
+        Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `invalid_cursor`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
+      operationId: listBillingMandates
+      parameters:
+        - description: Maximum number of items to return.
+          explode: false
+          in: query
+          name: limit
+          schema:
+            default: 20
+            description: Maximum number of items to return.
+            examples:
+              - 20
+            format: int64
+            maximum: 100
+            minimum: 1
+            type: integer
+        - description: Opaque cursor from a previous response's next_cursor; omit for the first page.
+          explode: false
+          in: query
+          name: cursor
+          schema:
+            description: Opaque cursor from a previous response's next_cursor; omit for the first page.
+            examples:
+              - AZOt0Gq1cAeX2lT2s3vGNA
+            maxLength: 64
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MandateListOutputBody"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Forbidden
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unprocessable Entity
+        "429":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Too Many Requests
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal Server Error
+      security:
+        - apiKey: []
+      summary: List your mandates
+      tags:
+        - Billing
+      x-nudgestack-agent-class: R
+      x-nudgestack-scope: billing:read
+    post:
+      description: |-
+        Starts the one-time approval of automatic debits for your plan's renewals (step 1 of buying a plan, or a change of payment method). Open the returned checkout in a browser: the customer approves in their UPI app (₹1, refunded), with card OTP (₹1, refunded) or by netbanking / debit card / Aadhaar for eMandate (₹0). Renewals then debit on the renewal date without asking again (up to ₹15,000 for UPI and card; annual plans need eMandate). After approval, send the checkout's result to POST /v1/billing/mandates/{mandate_id}/confirm. API keys need the full scope.
+
+        Error codes: `ambiguous_credentials`, `authentication_required`, `billing_profile_required`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `payments_unavailable`, `permission_denied`, `rate_limited`, `upstream_unavailable`, `validation_failed`.
+      operationId: createBillingMandate
+      parameters:
+        - description: "Optional client-chosen key (UUID recommended) making the request safe to retry: retries with the same key and body replay the first outcome for 24 hours."
+          in: header
+          name: Idempotency-Key
+          schema:
+            description: "Optional client-chosen key (UUID recommended) making the request safe to retry: retries with the same key and body replay the first outcome for 24 hours."
+            examples:
+              - 5f0c7f0e-3c8f-4c1e-9d55-0c2b8f7d8a11
+            maxLength: 255
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMandateInputBody"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MandateCheckoutBody"
+          description: Created
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Forbidden
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unprocessable Entity
+        "429":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Too Many Requests
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal Server Error
+        "502":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Bad Gateway
+        "503":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Service Unavailable
+      security:
+        - apiKey: []
+      summary: Approve automatic renewals
+      tags:
+        - Billing
+      x-nudgestack-agent-class: W
+      x-nudgestack-scope: full
+  /v1/billing/mandates/{mandate_id}:
+    get:
+      description: |-
+        One approval of automatic renewal debits.
+
+        Error codes: `ambiguous_credentials`, `authentication_required`, `billing_mandate_not_found`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
+      operationId: getBillingMandate
+      parameters:
+        - description: Mandate ID.
+          in: path
+          name: mandate_id
+          required: true
+          schema:
+            description: Mandate ID.
+            examples:
+              - mdt_01jdz3k5f8e9t7q2w4r6y8u0p1
+            maxLength: 64
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MandateView"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not Found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unprocessable Entity
+        "429":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Too Many Requests
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal Server Error
+      security:
+        - apiKey: []
+      summary: Get a mandate
+      tags:
+        - Billing
+      x-nudgestack-agent-class: R
+      x-nudgestack-scope: billing:read
+  /v1/billing/mandates/{mandate_id}/confirm:
+    post:
+      description: |-
+        Sends what the checkout's success handler returned. NudgeStack checks the signature and reads the approval from the gateway. The mandate becomes pending (bank confirming) or active. Optional: webhooks apply the same result within minutes. API keys need the full scope.
+
+        Error codes: `ambiguous_credentials`, `authentication_required`, `billing_mandate_not_found`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `payment_signature_invalid`, `payments_unavailable`, `permission_denied`, `rate_limited`, `upstream_unavailable`, `validation_failed`.
+      operationId: confirmBillingMandate
+      parameters:
+        - description: "Optional client-chosen key (UUID recommended) making the request safe to retry: retries with the same key and body replay the first outcome for 24 hours."
+          in: header
+          name: Idempotency-Key
+          schema:
+            description: "Optional client-chosen key (UUID recommended) making the request safe to retry: retries with the same key and body replay the first outcome for 24 hours."
+            examples:
+              - 5f0c7f0e-3c8f-4c1e-9d55-0c2b8f7d8a11
+            maxLength: 255
+            type: string
+        - description: Mandate ID.
+          in: path
+          name: mandate_id
+          required: true
+          schema:
+            description: Mandate ID.
+            examples:
+              - mdt_01jdz3k5f8e9t7q2w4r6y8u0p1
+            maxLength: 64
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConfirmBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MandateView"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not Found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unprocessable Entity
+        "429":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Too Many Requests
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal Server Error
+        "502":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Bad Gateway
+        "503":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Service Unavailable
+      security:
+        - apiKey: []
+      summary: Confirm a mandate approval
+      tags:
+        - Billing
+      x-nudgestack-agent-class: W
+      x-nudgestack-scope: full
+  /v1/billing/plan:
+    get:
+      description: |-
+        Your Business's plan, current period and quotas.
+
+        Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
+      operationId: getBillingPlan
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlanView"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Forbidden
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unprocessable Entity
+        "429":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Too Many Requests
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal Server Error
+      security:
+        - apiKey: []
+      summary: Get your plan
+      tags:
+        - Billing
+      x-nudgestack-agent-class: R
+      x-nudgestack-scope: billing:read
+  /v1/billing/profile:
+    get:
+      description: |-
+        The legal name, address and GSTIN your NudgeStack invoices are made out to, and where they are emailed.
+
+        Error codes: `ambiguous_credentials`, `authentication_required`, `billing_profile_not_found`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
+      operationId: getBillingProfile
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfileView"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not Found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unprocessable Entity
+        "429":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Too Many Requests
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal Server Error
+      security:
+        - apiKey: []
+      summary: Get your billing details
+      tags:
+        - Billing
+      x-nudgestack-agent-class: R
+      x-nudgestack-scope: billing:read
+    put:
+      description: |-
+        Creates or replaces the details your NudgeStack GST tax invoices are made out to. Needed before your first payment. With a GSTIN the invoice lets you claim input tax credit; the GSTIN's format, check digit and state are verified (not its registration). Changes apply to later invoices only: issued ones never change. API keys need the full scope.
+
+        Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
+      operationId: setBillingProfile
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfileView"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Forbidden
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unprocessable Entity
+        "429":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Too Many Requests
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal Server Error
+      security:
+        - apiKey: []
+      summary: Set your billing details
+      tags:
+        - Billing
+      x-nudgestack-agent-class: W
+      x-nudgestack-scope: full
+  /v1/billing/renewal:
+    get:
+      description: |-
+        What happens at the end of your period: whether and on which date the plan renews, the amount debited, the mandate used, and a renewal debit in progress. The debit falls on the same day of the month as your purchase; your bank notifies you the day before.
+
+        Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
+      operationId: getBillingRenewal
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RenewalView"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Forbidden
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unprocessable Entity
+        "429":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Too Many Requests
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal Server Error
+      security:
+        - apiKey: []
+      summary: Get your renewal
+      tags:
+        - Billing
+      x-nudgestack-agent-class: R
+      x-nudgestack-scope: billing:read
+    put:
+      description: |-
+        Cancel (renews false: no more charges, the paid period runs out, then Free; no refund), resume, or choose the plan and billing period that start at the next renewal (a smaller plan, or monthly ⇄ annual). After a failed renewal, renews false stops the retries. Refused while a renewal debit is with the bank. API keys need the full scope.
+
+        Error codes: `ambiguous_credentials`, `authentication_required`, `billing_custom_plan`, `billing_mandate_required`, `billing_mandate_unsuitable`, `billing_not_renewable`, `billing_payment_in_progress`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
+      operationId: setBillingRenewal
+      parameters:
+        - description: "Optional client-chosen key (UUID recommended) making the request safe to retry: retries with the same key and body replay the first outcome for 24 hours."
+          in: header
+          name: Idempotency-Key
+          schema:
+            description: "Optional client-chosen key (UUID recommended) making the request safe to retry: retries with the same key and body replay the first outcome for 24 hours."
+            examples:
+              - 5f0c7f0e-3c8f-4c1e-9d55-0c2b8f7d8a11
+            maxLength: 255
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetRenewalInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RenewalView"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Forbidden
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unprocessable Entity
+        "429":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Too Many Requests
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal Server Error
+      security:
+        - apiKey: []
+      summary: Change your renewal
+      tags:
+        - Billing
+      x-nudgestack-agent-class: W
+      x-nudgestack-scope: full
+  /v1/billing/usage:
+    get:
+      description: |-
+        Messages counted this usage month against your plan, whether sending is allowed, and the Senders, members and stored files counted against its other quotas (GET /v1/billing/plan). Only messages Meta charges for count; Meta reports the charge after delivery.
+
+        Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
+      operationId: getBillingUsage
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UsageView"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Forbidden
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unprocessable Entity
+        "429":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Too Many Requests
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal Server Error
+      security:
+        - apiKey: []
+      summary: Get your usage
+      tags:
+        - Billing
+      x-nudgestack-agent-class: R
+      x-nudgestack-scope: billing:read
   /v1/business:
     get:
       description: |-
@@ -17325,7 +19855,7 @@ paths:
       description: |-
         Sends one approved template to many End customers (1–10,000 per request; add more later). Before anything is stored or sent, NudgeStack checks the campaign once: the Sender can send, the template language is approved for it, marketing is enabled, a shared media link works, and the customer count fits Meta's daily messaging limit for the Sender. Each recipient row is checked too: invalid rows (bad numbers, duplicates, variables that do not fit) are listed in `checks.invalid` and not stored; if more than 20% of the rows are invalid the whole request is refused. Customers who stopped offers (marketing) are stored as `skipped`. Use `dry_run: true` to see the checks without creating anything. Messages then go out at a steady pace; follow progress with GET /v1/campaigns/{campaign_id} or the `campaign.*` and `message.status_updated` Events. Send an `Idempotency-Key` so a retried request never creates two campaigns.
 
-        Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `authentication_required`, `business_required`, `campaign_too_large`, `catalog_not_connected`, `commerce_unavailable_on_phone_app`, `flow_not_sendable`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `marketing_not_enabled`, `media_unavailable`, `messaging_limit_exceeded`, `no_valid_recipients`, `origin_not_allowed`, `payment_amount_over_upi_limit`, `payment_setup_not_found`, `payment_setup_not_ready`, `permission_denied`, `rate_limited`, `sender_cannot_send`, `sender_not_found`, `template_not_found`, `template_not_ready`, `too_many_active_campaigns`, `too_many_invalid_recipients`, `validation_failed`.
+        Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `authentication_required`, `business_required`, `campaign_too_large`, `catalog_not_connected`, `commerce_unavailable_on_phone_app`, `flow_not_sendable`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `marketing_not_enabled`, `media_unavailable`, `message_quota_exhausted`, `messaging_limit_exceeded`, `no_valid_recipients`, `origin_not_allowed`, `payment_amount_over_upi_limit`, `payment_setup_not_found`, `payment_setup_not_ready`, `permission_denied`, `rate_limited`, `sender_cannot_send`, `sender_not_found`, `template_not_found`, `template_not_ready`, `too_many_active_campaigns`, `too_many_invalid_recipients`, `validation_failed`.
       operationId: createCampaign
       parameters:
         - description: "Optional client-chosen key (UUID recommended) making the request safe to retry: retries with the same key and body replay the first outcome for 24 hours."
@@ -17809,7 +20339,7 @@ paths:
       description: |-
         Adds 1–10,000 End customers to a scheduled, running or paused campaign, with the same checks as creating it (customers already in the campaign are refused as duplicates). `dry_run: true` reports without storing.
 
-        Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `authentication_required`, `business_required`, `campaign_not_found`, `campaign_not_modifiable`, `campaign_too_large`, `catalog_not_connected`, `commerce_unavailable_on_phone_app`, `flow_not_sendable`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `marketing_not_enabled`, `media_unavailable`, `messaging_limit_exceeded`, `no_valid_recipients`, `origin_not_allowed`, `payment_amount_over_upi_limit`, `payment_setup_not_found`, `payment_setup_not_ready`, `permission_denied`, `rate_limited`, `sender_cannot_send`, `sender_not_found`, `template_not_found`, `template_not_ready`, `too_many_invalid_recipients`, `validation_failed`.
+        Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `authentication_required`, `business_required`, `campaign_not_found`, `campaign_not_modifiable`, `campaign_too_large`, `catalog_not_connected`, `commerce_unavailable_on_phone_app`, `flow_not_sendable`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `marketing_not_enabled`, `media_unavailable`, `message_quota_exhausted`, `messaging_limit_exceeded`, `no_valid_recipients`, `origin_not_allowed`, `payment_amount_over_upi_limit`, `payment_setup_not_found`, `payment_setup_not_ready`, `permission_denied`, `rate_limited`, `sender_cannot_send`, `sender_not_found`, `template_not_found`, `template_not_ready`, `too_many_invalid_recipients`, `validation_failed`.
       operationId: addCampaignRecipients
       parameters:
         - description: "Optional client-chosen key (UUID recommended) making the request safe to retry: retries with the same key and body replay the first outcome for 24 hours."
@@ -17914,7 +20444,7 @@ paths:
       description: |-
         Continues a paused campaign after checking again that the Sender can send, the template is approved and any shared media link works. A campaign paused before its start returns to scheduled.
 
-        Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `authentication_required`, `business_required`, `campaign_not_found`, `campaign_not_modifiable`, `flow_not_sendable`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `marketing_not_enabled`, `media_unavailable`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `sender_cannot_send`, `template_not_ready`, `validation_failed`.
+        Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `authentication_required`, `business_required`, `campaign_not_found`, `campaign_not_modifiable`, `flow_not_sendable`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `marketing_not_enabled`, `media_unavailable`, `message_quota_exhausted`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `sender_cannot_send`, `template_not_ready`, `validation_failed`.
       operationId: resumeCampaign
       parameters:
         - description: "Optional client-chosen key (UUID recommended) making the request safe to retry: retries with the same key and body replay the first outcome for 24 hours."
@@ -20035,7 +22565,7 @@ paths:
       description: |-
         Sends a message to the conversation's customer from its Sender: text, a file (uploaded with POST /v1/uploads, or by public link), a location, contact cards, an emoji reaction, or an interactive message (reply buttons, a list menu, a link button, a location or delivery address request); optionally quoting a message. Free-form replies are allowed only within 24 hours of the customer's newest message (`conversation_window_closed`). Returns 201 once WhatsApp accepted or refused it: check `status` and `delivery_error`; delivery updates follow (poll the message or subscribe to `conversation.message_updated`). Refused before sending (nothing sent, nothing stored): window closed, customer blocked (`conversation_blocked`), Sender unavailable. Replying does not mark the conversation read. Send an `Idempotency-Key` so a retried request never sends twice.
 
-        Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `conversation_blocked`, `conversation_not_found`, `conversation_sender_unavailable`, `conversation_window_closed`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `send_cap_reached`, `upload_already_used`, `upload_not_found`, `validation_failed`.
+        Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `conversation_blocked`, `conversation_not_found`, `conversation_sender_unavailable`, `conversation_window_closed`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `message_quota_exhausted`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `send_cap_reached`, `upload_already_used`, `upload_not_found`, `validation_failed`.
       operationId: sendConversationMessage
       parameters:
         - description: "Optional client-chosen key (UUID recommended) making the request safe to retry: retries with the same key and body replay the first outcome for 24 hours."
@@ -23422,7 +25952,7 @@ paths:
       description: |-
         Sends an approved Utility or Marketing template to one End customer on WhatsApp, filling its variables. Marketing templates go through Meta's Marketing Messages API, Utility through Cloud API (chosen for you). Returns 201 once Meta accepted or refused the message: check `status` and `error`; delivery updates follow (poll GET /v1/messages/{message_id} or subscribe to `message.status_updated`). Refused before sending (nothing sent, nothing stored): template not approved (`template_not_ready`), Sender unavailable, customer stopped offers (`recipient_opted_out`, marketing only). 429 `message_throttled` means Meta throttled the Sender: nothing was sent; retry after Retry-After with the same Idempotency-Key. A template with a form button opens that form; its answers arrive as `flow_response.received` (409 `flow_not_sendable` if the form cannot be sent now). Send an `Idempotency-Key` so a retried request never sends twice.
 
-        Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `catalog_not_connected`, `commerce_sender_unavailable`, `commerce_unavailable_on_phone_app`, `flow_not_sendable`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `message_throttled`, `origin_not_allowed`, `payment_amount_over_upi_limit`, `payment_reference_conflict`, `payment_setup_not_found`, `payment_setup_not_ready`, `payments_sender_unavailable`, `payments_terms_not_accepted`, `permission_denied`, `rate_limited`, `recipient_opted_out`, `send_cap_reached`, `sender_cannot_send`, `sender_not_found`, `template_not_found`, `template_not_ready`, `validation_failed`.
+        Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `catalog_not_connected`, `commerce_sender_unavailable`, `commerce_unavailable_on_phone_app`, `flow_not_sendable`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `message_quota_exhausted`, `message_throttled`, `origin_not_allowed`, `payment_amount_over_upi_limit`, `payment_reference_conflict`, `payment_setup_not_found`, `payment_setup_not_ready`, `payments_sender_unavailable`, `payments_terms_not_accepted`, `permission_denied`, `rate_limited`, `recipient_opted_out`, `send_cap_reached`, `sender_cannot_send`, `sender_not_found`, `template_not_found`, `template_not_ready`, `validation_failed`.
       operationId: sendMessage
       parameters:
         - description: "Optional client-chosen key (UUID recommended) making the request safe to retry: retries with the same key and body replay the first outcome for 24 hours."
@@ -24177,7 +26707,7 @@ paths:
       description: |-
         Sends the customer Review and pay for a new order: a payment request with the cart's products, quantities and prices (the customer's card links to your catalog). Product names come from your catalog; where NudgeStack cannot read them, give item_names. Tax and shipping come from the Sender's cart_payment unless you give them; the payment request follows createPaymentRequest's rules (payment setup, conversation window, item defaults for origin, importer and goods type). The order is awaiting_payment while the request can be paid. Returns the order.
 
-        Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `commerce_channel_error`, `conversation_blocked`, `conversation_window_closed`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `order_not_found`, `order_not_payable`, `order_payment_request_exists`, `order_price_not_supported`, `order_product_names_needed`, `origin_not_allowed`, `payment_amount_over_upi_limit`, `payment_reference_conflict`, `payment_setup_not_ready`, `payment_template_not_ready`, `payments_sender_unavailable`, `permission_denied`, `rate_limited`, `validation_failed`.
+        Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `commerce_channel_error`, `conversation_blocked`, `conversation_window_closed`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `message_quota_exhausted`, `order_not_found`, `order_not_payable`, `order_payment_request_exists`, `order_price_not_supported`, `order_product_names_needed`, `origin_not_allowed`, `payment_amount_over_upi_limit`, `payment_reference_conflict`, `payment_setup_not_ready`, `payment_template_not_ready`, `payments_sender_unavailable`, `permission_denied`, `rate_limited`, `validation_failed`.
       operationId: createOrderPaymentRequest
       parameters:
         - description: "Optional client-chosen key (UUID recommended) making the request safe to retry: retries with the same key and body replay the first outcome for 24 hours."
@@ -24815,7 +27345,7 @@ paths:
       description: |-
         Sends a payment card into the customer's WhatsApp chat ("Review and Pay", or only "Pay Now" with pay_now). The customer pays your gateway account in WhatsApp (UPI apps, or cards / netbanking on your gateway's page); NudgeStack never holds money. Within 24 hours of the customer's newest message it is a chat card; otherwise, or for a customer who never wrote, NudgeStack sends its standard payment request template when outside_window is template (request or Sender setting), else refuses (conversation_window_closed); payment_template_not_ready while WhatsApp reviews that template. NudgeStack checks the totals, fills WhatsApp's required item details from the Sender's payment settings and applies the UPI rules. Returns 201 once WhatsApp accepted or refused it: check status (open, or failed with delivery_error). The same reference with the same request returns the existing request with 200 and sends nothing; a different request with a used reference is refused. Then follow status by Events (payment_request.*) or GET: paid is confirmed with WhatsApp's payment lookup, never the notification alone.
 
-        Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `case_claimed_by_other`, `case_member_unavailable`, `conversation_blocked`, `conversation_window_closed`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `payment_amount_over_upi_limit`, `payment_reference_conflict`, `payment_setup_not_found`, `payment_setup_not_ready`, `payment_template_not_ready`, `payments_sender_unavailable`, `permission_denied`, `rate_limited`, `sender_not_found`, `validation_failed`.
+        Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `case_claimed_by_other`, `case_member_unavailable`, `conversation_blocked`, `conversation_window_closed`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `message_quota_exhausted`, `origin_not_allowed`, `payment_amount_over_upi_limit`, `payment_reference_conflict`, `payment_setup_not_found`, `payment_setup_not_ready`, `payment_template_not_ready`, `payments_sender_unavailable`, `permission_denied`, `rate_limited`, `sender_not_found`, `validation_failed`.
       operationId: createPaymentRequest
       parameters:
         - description: "Optional client-chosen key (UUID recommended) making the request safe to retry: retries with the same key and body replay the first outcome for 24 hours."
@@ -24978,7 +27508,7 @@ paths:
   /v1/payment-requests/{payment_request_id}/cancel:
     post:
       description: |-
-        Cancels an open request: WhatsApp switches the customer's pay button off and shows "cancelled" in the chat, with your reason if given (the customer always sees this). Refused when the customer is paying or has paid (payment_request_not_cancellable, with the current status). Within 24 hours of the customer's newest message the cancellation goes as a chat message, else as NudgeStack's order status template (WhatsApp charges it; cancel_sent_as says which). Refused with payment_request_cancel_window_closed when that template is not approved yet for the Sender (it is then requested) or WhatsApp refuses it: the request stays open until its expiry. If WhatsApp reports the cancellation undelivered after accepting it, the request is open again (cancel_error, Event payment_request.cancel_failed). Cancelling a cancelled request returns it unchanged.
+        Cancels an open request: WhatsApp switches the customer's pay button off and shows "cancelled" in the chat, with your reason if given (the customer always sees this). Refused when the customer is paying or has paid (payment_request_not_cancellable, with the current status). Within 24 hours of the customer's newest message the cancellation goes as a chat message, else as NudgeStack's order status template (WhatsApp charges it; cancel_sent_as says which). Refused with payment_request_cancel_window_closed when that template is not approved yet for the Sender (it is then requested) or WhatsApp refuses it: the request stays open until its expiry. If WhatsApp reports the cancellation undelivered after accepting it, the request is open again (cancel_error, Event payment_request.cancel_failed). Cancelling a cancelled request returns it unchanged. Cancels go even when your plan has stopped sending, so a customer cannot pay for a cancelled order.
 
         Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `payment_request_cancel_window_closed`, `payment_request_not_cancellable`, `payment_request_not_found`, `payments_channel_error`, `payments_channel_rejected`, `payments_sender_unavailable`, `permission_denied`, `rate_limited`, `validation_failed`.
       operationId: cancelPaymentRequest
@@ -25079,9 +27609,9 @@ paths:
   /v1/payment-requests/{payment_request_id}/order-status:
     post:
       description: |-
-        Tells the customer the order's new fulfilment status on the payment card in WhatsApp (processing, partially_shipped, shipped, completed), with an optional note. NudgeStack sets processing automatically once the payment is confirmed; until a status arrives, WhatsApp shows the paid card as pending. Sent within seconds: a chat message when the customer wrote in the last 24 hours, else NudgeStack's order status template (WhatsApp charges it). Follow order_update or the Events payment_request.order_status_sent / payment_request.order_status_failed. Only for paid requests; completed is final (payment_request_order_status_not_allowed). Repeating the current status and note changes nothing.
+        Tells the customer the order's new fulfilment status on the payment card in WhatsApp (processing, partially_shipped, shipped, completed), with an optional note. NudgeStack sets processing automatically once the payment is confirmed; until a status arrives, WhatsApp shows the paid card as pending. Sent within seconds: a chat message when the customer wrote in the last 24 hours, else NudgeStack's order status template (WhatsApp charges it). Follow order_update or the Events payment_request.order_status_sent / payment_request.order_status_failed. Only for paid requests; completed is final (payment_request_order_status_not_allowed). Repeating the current status and note changes nothing. Refused with message_quota_exhausted while your plan has stopped sending.
 
-        Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `payment_request_not_found`, `payment_request_order_status_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
+        Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `message_quota_exhausted`, `origin_not_allowed`, `payment_request_not_found`, `payment_request_order_status_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
       operationId: updatePaymentRequestOrderStatus
       parameters:
         - description: "Optional client-chosen key (UUID recommended) making the request safe to retry: retries with the same key and body replay the first outcome for 24 hours."
@@ -30473,7 +33003,7 @@ paths:
       description: |-
         Uploads one file to send in a reply (`media.upload_id`): a `multipart/form-data` body with one part, `file`, carrying the file's name and its `Content-Type`. WhatsApp's types and limits apply: JPEG and PNG images up to 5 MB; MP4 and 3GPP videos up to 16 MB; AAC, AMR, MP3, M4A and OGG audio up to 16 MB; TXT, PDF, Word, Excel and PowerPoint documents up to 100 MB; WebP stickers up to 100 KB (500 KB animated). The part's Content-Type picks the type (else the file extension) and the file's first bytes must match it. The upload is yours alone (the member or API key that made it) and is deleted at `expires_at` unless a reply sends it. No Idempotency-Key: a retried upload makes another one, and the unused one expires.
 
-        Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `request_too_large`, `service_unavailable`, `unsupported_media_type`, `upload_busy`, `upload_content_mismatch`, `upload_limit_reached`, `upload_too_large`, `upload_type_not_supported`, `validation_failed`.
+        Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `permission_denied`, `plan_storage_limit_reached`, `rate_limited`, `request_too_large`, `service_unavailable`, `unsupported_media_type`, `upload_busy`, `upload_content_mismatch`, `upload_limit_reached`, `upload_too_large`, `upload_type_not_supported`, `validation_failed`.
       operationId: createUpload
       requestBody:
         content:
@@ -30874,7 +33404,7 @@ paths:
       description: |-
         Generates a one-time code and sends it to `phone_number` on WhatsApp from a ready Sender. NudgeStack keeps only a hash of the code; your backend never sees it. Returns 201 once the code was handed to Meta (or refused): check `delivery.status` and `delivery.error` — a refused or undelivered send is reported there, never as an HTTP error. A pending Verification for the same phone is canceled (one live code per phone). Send an `Idempotency-Key` so a retried request never sends a second code.
 
-        Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `language_not_enabled`, `language_not_ready`, `malformed_request`, `no_ready_sender`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `send_cap_reached`, `sender_not_found`, `sender_not_ready`, `validation_failed`.
+        Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `language_not_enabled`, `language_not_ready`, `malformed_request`, `message_quota_exhausted`, `no_ready_sender`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `send_cap_reached`, `sender_not_found`, `sender_not_ready`, `validation_failed`, `verification_business_limit_reached`, `verification_phone_limit_reached`.
       operationId: createVerification
       parameters:
         - description: "Optional client-chosen key (UUID recommended) making the request safe to retry: retries with the same key and body replay the first outcome for 24 hours."
@@ -31132,7 +33662,7 @@ paths:
       description: |-
         Sends a fresh code from the same Sender; the previous code stops working and the expiry restarts. Wrong-code attempts are not reset. Allowed from `next_resend_at` while `sends_remaining` > 0. The delivery outcome is reported in `delivery`, as for create.
 
-        Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `send_cap_reached`, `sender_not_found`, `sender_not_ready`, `validation_failed`, `verification_expired`, `verification_not_found`, `verification_not_pending`, `verification_resend_too_soon`, `verification_send_limit_reached`.
+        Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `message_quota_exhausted`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `send_cap_reached`, `sender_not_found`, `sender_not_ready`, `validation_failed`, `verification_business_limit_reached`, `verification_expired`, `verification_not_found`, `verification_not_pending`, `verification_phone_limit_reached`, `verification_resend_too_soon`, `verification_send_limit_reached`.
       operationId: resendVerification
       parameters:
         - description: "Optional client-chosen key (UUID recommended) making the request safe to retry: retries with the same key and body replay the first outcome for 24 hours."

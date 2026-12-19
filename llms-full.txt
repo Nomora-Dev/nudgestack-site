@@ -156,6 +156,7 @@ An agent key starts with every read scope; a person adds write scopes when the a
 | `events:read` | See the history of what happened | yes | yes |
 | `webhooks:read` | See webhook endpoints and deliveries (REST and SDK only) | yes | no |
 | `webhooks:write` | Manage webhook endpoints, secrets and retries (REST and SDK only) | no | no |
+| `billing:read` | See your NudgeStack plan and usage (REST and SDK only) | yes | no |
 
 A call without the needed scope fails with `insufficient_scope`, naming the scopes that would allow it.
 
@@ -992,6 +993,557 @@ Minimal example (required fields only):
 
 ---
 
+# Billing
+
+NudgeStack API reference, generated from the OpenAPI document (https://nudgestack.co.in/api/openapi.yaml). Base URL `https://api.nudgestack.co.in`; send `Authorization: Bearer <API key>`. Basics (idempotency, errors, pagination): https://nudgestack.co.in/docs/overview.md. Every error code: https://nudgestack.co.in/docs/errors.md.
+
+## List your payments
+
+`GET /v1/billing/charges` · operation `listBillingCharges` · scope `billing:read` · agent class R (read)
+
+Plan fees: purchases, upgrades and renewals, newest first.
+
+Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `invalid_cursor`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| `limit` | query | integer (int64) | no | Maximum number of items to return. (min 1; max 100) |
+| `cursor` | query | string | no | Opaque cursor from a previous response's next_cursor; omit for the first page. (max length 64) |
+
+**Response 200**: a page of [`ChargeView`](#chargeview) in `data`; pass `next_cursor` as `cursor` for the next page (empty on the last page).
+
+## Pay for a plan
+
+`POST /v1/billing/charges` · operation `createBillingCharge` · scope `full` · agent class W (write)
+
+Starts a one-time payment: buying Growth or Scale from Free (step 2, after POST /v1/billing/mandates), paying after a failed renewal (your renewal date stays), or upgrading to a larger plan on the same billing period (the pro-rata difference for the rest of the period, in whole rupees). Open the returned checkout in a browser; the plan changes only when the payment is captured, and a GST tax invoice is emailed. Smaller plans and period changes apply at renewal: PUT /v1/billing/renewal. API keys need the full scope.
+
+Error codes: `ambiguous_credentials`, `authentication_required`, `billing_change_at_renewal`, `billing_custom_plan`, `billing_mandate_required`, `billing_payment_in_progress`, `billing_profile_required`, `billing_state_changed`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `payments_unavailable`, `permission_denied`, `rate_limited`, `upstream_unavailable`, `validation_failed`.
+
+**Request body** (JSON)
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `billing_period` | string | yes | Billing period. An upgrade keeps your current one. (One of `monthly`, `annual`) |
+| `plan` | string | yes | Plan to buy, or to upgrade to. (One of `growth`, `scale`) |
+
+Minimal example (required fields only):
+
+```json
+{
+  "billing_period": "monthly",
+  "plan": "growth"
+}
+```
+
+**Response 201**: [`ChargeCheckoutBody`](#chargecheckoutbody).
+
+## Get a payment
+
+`GET /v1/billing/charges/{charge_id}` · operation `getBillingCharge` · scope `billing:read` · agent class R (read)
+
+One plan fee and its state.
+
+Error codes: `ambiguous_credentials`, `authentication_required`, `billing_charge_not_found`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| `charge_id` | path | string | yes | Charge ID. (max length 64) |
+
+**Response 200**: [`ChargeView`](#chargeview).
+
+## Confirm a payment
+
+`POST /v1/billing/charges/{charge_id}/confirm` · operation `confirmBillingCharge` · scope `full` · agent class W (write)
+
+Sends what the checkout's success handler returned. NudgeStack checks the signature, reads the payment from the gateway and, once captured, changes your plan and issues the invoice. Optional: webhooks apply the same result within minutes. API keys need the full scope.
+
+Error codes: `ambiguous_credentials`, `authentication_required`, `billing_charge_not_found`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `payment_signature_invalid`, `payments_unavailable`, `permission_denied`, `rate_limited`, `upstream_unavailable`, `validation_failed`.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| `charge_id` | path | string | yes | Charge ID. (max length 64) |
+
+**Request body** (JSON)
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `payment_id` | string | yes | razorpay_payment_id from the checkout's success handler. (min length 1; max length 64) |
+| `signature` | string | yes | razorpay_signature from the checkout's success handler. (min length 1; max length 128) |
+
+Minimal example (required fields only):
+
+```json
+{
+  "payment_id": "pay_P1Abc2Def3Ghi4",
+  "signature": "9ef4dffbfd84f1318f6739a3ce19f9d85851857ae648f114332d8401e0949a3d"
+}
+```
+
+**Response 200**: [`ChargeView`](#chargeview).
+
+## List your invoices
+
+`GET /v1/billing/documents` · operation `listBillingDocuments` · scope `billing:read` · agent class R (read)
+
+GST tax invoices for your NudgeStack payments and credit notes against them, newest first. Kept 8 years (tax records), then deleted.
+
+Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `invalid_cursor`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| `limit` | query | integer (int64) | no | Maximum number of items to return. (min 1; max 100) |
+| `cursor` | query | string | no | Opaque cursor from a previous response's next_cursor; omit for the first page. (max length 64) |
+
+**Response 200**: a page of [`DocumentView`](#documentview) in `data`; pass `next_cursor` as `cursor` for the next page (empty on the last page).
+
+## Get an invoice
+
+`GET /v1/billing/documents/{billing_document_id}` · operation `getBillingDocument` · scope `billing:read` · agent class R (read)
+
+One invoice or credit note, with a short-lived link to its PDF once made.
+
+Error codes: `ambiguous_credentials`, `authentication_required`, `billing_document_not_found`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| `billing_document_id` | path | string | yes | Document ID. (max length 64) |
+
+**Response 200**: [`DocumentView`](#documentview).
+
+## List your mandates
+
+`GET /v1/billing/mandates` · operation `listBillingMandates` · scope `billing:read` · agent class R (read)
+
+Approvals of automatic renewal debits, newest first.
+
+Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `invalid_cursor`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| `limit` | query | integer (int64) | no | Maximum number of items to return. (min 1; max 100) |
+| `cursor` | query | string | no | Opaque cursor from a previous response's next_cursor; omit for the first page. (max length 64) |
+
+**Response 200**: a page of [`MandateView`](#mandateview) in `data`; pass `next_cursor` as `cursor` for the next page (empty on the last page).
+
+## Approve automatic renewals
+
+`POST /v1/billing/mandates` · operation `createBillingMandate` · scope `full` · agent class W (write)
+
+Starts the one-time approval of automatic debits for your plan's renewals (step 1 of buying a plan, or a change of payment method). Open the returned checkout in a browser: the customer approves in their UPI app (₹1, refunded), with card OTP (₹1, refunded) or by netbanking / debit card / Aadhaar for eMandate (₹0). Renewals then debit on the renewal date without asking again (up to ₹15,000 for UPI and card; annual plans need eMandate). After approval, send the checkout's result to POST /v1/billing/mandates/{mandate_id}/confirm. API keys need the full scope.
+
+Error codes: `ambiguous_credentials`, `authentication_required`, `billing_profile_required`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `payments_unavailable`, `permission_denied`, `rate_limited`, `upstream_unavailable`, `validation_failed`.
+
+**Request body** (JSON)
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `method` | string | yes | How renewals are paid. Annual plans need emandate. (One of `upi`, `card`, `emandate`) |
+
+Minimal example (required fields only):
+
+```json
+{
+  "method": "upi"
+}
+```
+
+**Response 201**: [`MandateCheckoutBody`](#mandatecheckoutbody).
+
+## Get a mandate
+
+`GET /v1/billing/mandates/{mandate_id}` · operation `getBillingMandate` · scope `billing:read` · agent class R (read)
+
+One approval of automatic renewal debits.
+
+Error codes: `ambiguous_credentials`, `authentication_required`, `billing_mandate_not_found`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| `mandate_id` | path | string | yes | Mandate ID. (max length 64) |
+
+**Response 200**: [`MandateView`](#mandateview).
+
+## Confirm a mandate approval
+
+`POST /v1/billing/mandates/{mandate_id}/confirm` · operation `confirmBillingMandate` · scope `full` · agent class W (write)
+
+Sends what the checkout's success handler returned. NudgeStack checks the signature and reads the approval from the gateway. The mandate becomes pending (bank confirming) or active. Optional: webhooks apply the same result within minutes. API keys need the full scope.
+
+Error codes: `ambiguous_credentials`, `authentication_required`, `billing_mandate_not_found`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `payment_signature_invalid`, `payments_unavailable`, `permission_denied`, `rate_limited`, `upstream_unavailable`, `validation_failed`.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| `mandate_id` | path | string | yes | Mandate ID. (max length 64) |
+
+**Request body** (JSON)
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `payment_id` | string | yes | razorpay_payment_id from the checkout's success handler. (min length 1; max length 64) |
+| `signature` | string | yes | razorpay_signature from the checkout's success handler. (min length 1; max length 128) |
+
+Minimal example (required fields only):
+
+```json
+{
+  "payment_id": "pay_P1Abc2Def3Ghi4",
+  "signature": "9ef4dffbfd84f1318f6739a3ce19f9d85851857ae648f114332d8401e0949a3d"
+}
+```
+
+**Response 200**: [`MandateView`](#mandateview).
+
+## Get your plan
+
+`GET /v1/billing/plan` · operation `getBillingPlan` · scope `billing:read` · agent class R (read)
+
+Your Business's plan, current period and quotas.
+
+Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
+
+**Response 200**: [`PlanView`](#planview).
+
+## Get your billing details
+
+`GET /v1/billing/profile` · operation `getBillingProfile` · scope `billing:read` · agent class R (read)
+
+The legal name, address and GSTIN your NudgeStack invoices are made out to, and where they are emailed.
+
+Error codes: `ambiguous_credentials`, `authentication_required`, `billing_profile_not_found`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
+
+**Response 200**: [`ProfileView`](#profileview).
+
+## Set your billing details
+
+`PUT /v1/billing/profile` · operation `setBillingProfile` · scope `full` · agent class W (write)
+
+Creates or replaces the details your NudgeStack GST tax invoices are made out to. Needed before your first payment. With a GSTIN the invoice lets you claim input tax credit; the GSTIN's format, check digit and state are verified (not its registration). Changes apply to later invoices only: issued ones never change. API keys need the full scope.
+
+Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
+
+**Request body** (JSON)
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `address_line1` | string | yes | Address, first line. (min length 1; max length 100) |
+| `address_line2` | string | no | Address, second line. (max length 100) |
+| `city` | string | yes | City. (min length 1; max length 100) |
+| `email` | string (email) | yes | Where invoices and credit notes are emailed. (min length 3; max length 254) |
+| `gstin` | string | no | Your GSTIN, if registered: printed on invoices so you can claim input tax credit. Its first two digits must equal state_code. Omit if unregistered. |
+| `legal_name` | string | yes | Legal name, as registered for GST if you have a GSTIN. (min length 1; max length 200) |
+| `postal_code` | string | yes | PIN code. |
+| `state_code` | string | yes | GST state code of your address (e.g. 27 Maharashtra, 29 Karnataka): the place of supply, which decides CGST + SGST or IGST. (One of `01`, `02`, `03`, `04`, `05`, `06`, `07`, `08`, `09`, `10`, `11`, `12`, `13`, `14`, `15`, `16`, `17`, `18`, `19`, `20`, `21`, `22`, `23`, `24`, `26`, `27`, `29`, `30`, `31`, `32`, `33`, `34`, `35`, `36`, `37`, `38`, `97`) |
+
+Minimal example (required fields only):
+
+```json
+{
+  "address_line1": "12 MG Road",
+  "city": "Mumbai",
+  "email": "accounts@acme.example",
+  "legal_name": "Acme Stores Private Limited",
+  "postal_code": "400001",
+  "state_code": "27"
+}
+```
+
+**Response 200**: [`ProfileView`](#profileview).
+
+## Get your renewal
+
+`GET /v1/billing/renewal` · operation `getBillingRenewal` · scope `billing:read` · agent class R (read)
+
+What happens at the end of your period: whether and on which date the plan renews, the amount debited, the mandate used, and a renewal debit in progress. The debit falls on the same day of the month as your purchase; your bank notifies you the day before.
+
+Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
+
+**Response 200**: [`RenewalView`](#renewalview).
+
+## Change your renewal
+
+`PUT /v1/billing/renewal` · operation `setBillingRenewal` · scope `full` · agent class W (write)
+
+Cancel (renews false: no more charges, the paid period runs out, then Free; no refund), resume, or choose the plan and billing period that start at the next renewal (a smaller plan, or monthly ⇄ annual). After a failed renewal, renews false stops the retries. Refused while a renewal debit is with the bank. API keys need the full scope.
+
+Error codes: `ambiguous_credentials`, `authentication_required`, `billing_custom_plan`, `billing_mandate_required`, `billing_mandate_unsuitable`, `billing_not_renewable`, `billing_payment_in_progress`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
+
+**Request body** (JSON)
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `billing_period` | string | no | Billing period from the next renewal; omit to keep. Annual needs an eMandate. (One of `monthly`, `annual`) |
+| `plan` | string | no | Plan from the next renewal; omit to keep. A larger plan now: POST /v1/billing/charges. (One of `growth`, `scale`) |
+| `renews` | boolean | yes | false cancels: no more charges, the paid period runs out, then Free (no refund). true resumes. |
+
+Minimal example (required fields only):
+
+```json
+{
+  "renews": true
+}
+```
+
+**Response 200**: [`RenewalView`](#renewalview).
+
+## Get your usage
+
+`GET /v1/billing/usage` · operation `getBillingUsage` · scope `billing:read` · agent class R (read)
+
+Messages counted this usage month against your plan, whether sending is allowed, and the Senders, members and stored files counted against its other quotas (GET /v1/billing/plan). Only messages Meta charges for count; Meta reports the charge after delivery.
+
+Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
+
+**Response 200**: [`UsageView`](#usageview).
+
+## Objects
+
+### ChargeView
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `billing_period` | string | yes | Billing period paid for. (One of `monthly`, `annual`) |
+| `captured_at` | string (date-time) or null | yes | When the payment was captured (UTC); null until then. |
+| `created_at` | string (date-time) | yes | When the charge started (UTC). |
+| `currency` | string | yes | ISO 4217 currency. |
+| `failed_attempts` | integer (int32) | yes | Payment attempts that failed. (min 0) |
+| `from_plan` | string or null | yes | Upgrades: the plan paid up from; null otherwise. (One of `growth`, `scale`, `<nil>`) |
+| `id` | string | yes | Charge ID. |
+| `invoice_id` | string or null | yes | The GST tax invoice for the payment (GET /v1/billing/documents/{id}); null until captured. |
+| `kind` | string | yes | purchase: a plan bought from Free. upgrade: the pro-rata difference to a larger plan for the rest of the period. renewal: the next period, debited automatically on the renewal date. Extensible: ignore unknown kinds. |
+| `last_failure_code` | string or null | yes | The bank's or gateway's code for the last failure; null if none. |
+| `mandate_id` | string or null | yes | Renewals: the mandate debited; null otherwise. |
+| `open_until` | string (date-time) | yes | While open: when it expires (checkout) or fails (debit) without a payment (UTC). |
+| `period_end` | string (date-time) or null | yes | End of the service period paid for (UTC). |
+| `period_start` | string (date-time) or null | yes | Start of the service period paid for (UTC); a purchase's is set when paid. |
+| `plan` | string | yes | Plan paid for. (One of `growth`, `scale`) |
+| `status` | string | yes | open: waiting for payment (checkout open, or the bank is processing the debit). captured: paid; the plan changed and an invoice was issued. unapplied: paid, but your plan had changed meanwhile, so nothing was bought; NudgeStack refunds it. failed: the debit failed. expired: the checkout closed unpaid. Extensible: treat unknown states as not paid. |
+| `tax_minor` | integer (int64) | yes | GST, minor units. (min 0) |
+| `taxable_minor` | integer (int64) | yes | Fee before tax, minor units (whole rupees). (min 100) |
+| `total_minor` | integer (int64) | yes | Amount paid, minor units. (min 100) |
+
+### ChargeCheckoutBody
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `charge` | object | yes | The charge, open until paid or expired. |
+| `charge.billing_period` | string | yes | Billing period paid for. (One of `monthly`, `annual`) |
+| `charge.captured_at` | string (date-time) or null | yes | When the payment was captured (UTC); null until then. |
+| `charge.created_at` | string (date-time) | yes | When the charge started (UTC). |
+| `charge.currency` | string | yes | ISO 4217 currency. |
+| `charge.failed_attempts` | integer (int32) | yes | Payment attempts that failed. (min 0) |
+| `charge.from_plan` | string or null | yes | Upgrades: the plan paid up from; null otherwise. (One of `growth`, `scale`, `<nil>`) |
+| `charge.id` | string | yes | Charge ID. |
+| `charge.invoice_id` | string or null | yes | The GST tax invoice for the payment (GET /v1/billing/documents/{id}); null until captured. |
+| `charge.kind` | string | yes | purchase: a plan bought from Free. upgrade: the pro-rata difference to a larger plan for the rest of the period. renewal: the next period, debited automatically on the renewal date. Extensible: ignore unknown kinds. |
+| `charge.last_failure_code` | string or null | yes | The bank's or gateway's code for the last failure; null if none. |
+| `charge.mandate_id` | string or null | yes | Renewals: the mandate debited; null otherwise. |
+| `charge.open_until` | string (date-time) | yes | While open: when it expires (checkout) or fails (debit) without a payment (UTC). |
+| `charge.period_end` | string (date-time) or null | yes | End of the service period paid for (UTC). |
+| `charge.period_start` | string (date-time) or null | yes | Start of the service period paid for (UTC); a purchase's is set when paid. |
+| `charge.plan` | string | yes | Plan paid for. (One of `growth`, `scale`) |
+| `charge.status` | string | yes | open: waiting for payment (checkout open, or the bank is processing the debit). captured: paid; the plan changed and an invoice was issued. unapplied: paid, but your plan had changed meanwhile, so nothing was bought; NudgeStack refunds it. failed: the debit failed. expired: the checkout closed unpaid. Extensible: treat unknown states as not paid. |
+| `charge.tax_minor` | integer (int64) | yes | GST, minor units. (min 0) |
+| `charge.taxable_minor` | integer (int64) | yes | Fee before tax, minor units (whole rupees). (min 100) |
+| `charge.total_minor` | integer (int64) | yes | Amount paid, minor units. (min 100) |
+| `checkout` | object | yes | Open this payment page to pay. |
+| `checkout.amount_minor` | integer (int64) | yes | Amount the page asks for, minor units: the fee, or the mandate approval (₹1 refunded for UPI and card, 0 for eMandate). (min 0) |
+| `checkout.currency` | string | yes | ISO 4217 currency. |
+| `checkout.customer_id` | string or null | yes | Mandates: the gateway customer (customer_id); null for one-time payments. |
+| `checkout.expires_at` | string (date-time) | yes | The checkout closes then (UTC); start again after it. |
+| `checkout.key_id` | string | yes | Public key to open the gateway's checkout with (key). |
+| `checkout.method` | string or null | yes | Mandates: the method to show; null for one-time payments (any method). (One of `upi`, `card`, `emandate`, `<nil>`) |
+| `checkout.order_id` | string | yes | Gateway order to pay (order_id). |
+| `checkout.provider` | string | yes | Payment gateway whose page to open. |
+| `checkout.recurring` | boolean | yes | true: open the checkout with recurring set (a mandate approval). |
+| `checkout.script_url` | string (uri) | yes | The gateway's browser checkout script to load. |
+
+### DocumentView
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `buyer_gstin` | string or null | yes | Your GSTIN when issued; null if unregistered. |
+| `buyer_legal_name` | string | yes | Billed to (your billing details when issued). |
+| `cgst_minor` | integer (int64) | yes | Central GST, minor units (same-state supply; else 0). (min 0) |
+| `currency` | string | yes | ISO 4217 currency of every amount. |
+| `document_date` | string (date) | yes | Date printed on the document (India time). |
+| `download_url` | string or null | yes | Link to the PDF, valid for minutes (fetch the document again for a fresh one); null while the PDF is being made. |
+| `emailed_at` | string (date-time) or null | yes | When the email to your billing address went out (UTC); null until then. |
+| `id` | string | yes | Document ID. |
+| `igst_minor` | integer (int64) | yes | Integrated GST, minor units (other-state supply; else 0). (min 0) |
+| `issued_at` | string (date-time) | yes | When it was issued (UTC). |
+| `kind` | string | yes | invoice: a GST tax invoice for a payment. credit_note: reduces an earlier invoice (original_id). Extensible: ignore unknown kinds. |
+| `lines` | array of DocumentLineView | yes | Billed items. |
+| `lines[].description` | string | yes | What was billed. |
+| `lines[].period_end` | string (date-time) or null | yes | End of the service period (UTC); null when none. |
+| `lines[].period_start` | string (date-time) or null | yes | Start of the service period (UTC); null when none. |
+| `lines[].taxable_minor` | integer (int64) | yes | Taxable value in minor units (paise). (min 1) |
+| `number` | string | yes | Serial number, unique per financial year: NS/YY-YY/NNNNNN for invoices, NC/YY-YY/NNNNNN for credit notes. |
+| `original_id` | string or null | yes | Credit notes: the invoice it reduces; null on invoices. |
+| `payment_reference` | string or null | yes | Invoices: the payment it records; null on credit notes. |
+| `place_of_supply` | string | yes | GST state code of the place of supply. |
+| `reason` | string or null | yes | Credit notes: why; null on invoices. |
+| `sgst_minor` | integer (int64) | yes | State GST, minor units (same-state supply; else 0). (min 0) |
+| `taxable_minor` | integer (int64) | yes | Taxable value, minor units. (min 1) |
+| `total_minor` | integer (int64) | yes | Taxable value plus tax, minor units. (min 1) |
+
+### MandateView
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `card_expires_at` | string (date-time) or null | yes | Cards: when the card stops working (UTC); null otherwise. |
+| `confirmed_at` | string (date-time) or null | yes | When the bank confirmed it (UTC); null until then. |
+| `created_at` | string (date-time) | yes | When the approval started (UTC). |
+| `currency` | string | yes | ISO 4217 currency. |
+| `display` | string or null | yes | The payment instrument without secrets; null until known. |
+| `ended_at` | string (date-time) or null | yes | When it became rejected, revoked or abandoned (UTC); null while usable. |
+| `id` | string | yes | Mandate ID. |
+| `max_amount_minor` | integer (int64) | yes | Largest single debit approved, in minor units: ₹15,000 for UPI and card (debits within it need no approval each time), ₹50,000 for eMandate. (min 100) |
+| `method` | string | yes | upi: UPI Autopay. card: a debit or credit card. emandate: eMandate (e-NACH) by netbanking, debit card or Aadhaar; the only method for annual plans. Extensible: show unknown methods by display. |
+| `status` | string | yes | created: approval page not finished. pending: approved, the bank confirms (eMandate: up to a working day). active: renewals debit it. paused: paused by you in your UPI app or bank; renewals fail until resumed. rejected: the bank refused it. revoked: cancelled by you at your bank or UPI app. abandoned: the approval page closed unfinished. Extensible: treat unknown states as not usable. |
+| `status_reason` | string or null | yes | Why the approval failed or ended, as the bank or gateway said; null otherwise. |
+
+### MandateCheckoutBody
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `checkout` | object | yes | Open this payment page so the customer approves automatic debits. |
+| `checkout.amount_minor` | integer (int64) | yes | Amount the page asks for, minor units: the fee, or the mandate approval (₹1 refunded for UPI and card, 0 for eMandate). (min 0) |
+| `checkout.currency` | string | yes | ISO 4217 currency. |
+| `checkout.customer_id` | string or null | yes | Mandates: the gateway customer (customer_id); null for one-time payments. |
+| `checkout.expires_at` | string (date-time) | yes | The checkout closes then (UTC); start again after it. |
+| `checkout.key_id` | string | yes | Public key to open the gateway's checkout with (key). |
+| `checkout.method` | string or null | yes | Mandates: the method to show; null for one-time payments (any method). (One of `upi`, `card`, `emandate`, `<nil>`) |
+| `checkout.order_id` | string | yes | Gateway order to pay (order_id). |
+| `checkout.provider` | string | yes | Payment gateway whose page to open. |
+| `checkout.recurring` | boolean | yes | true: open the checkout with recurring set (a mandate approval). |
+| `checkout.script_url` | string (uri) | yes | The gateway's browser checkout script to load. |
+| `mandate` | object | yes | The mandate, created. |
+| `mandate.card_expires_at` | string (date-time) or null | yes | Cards: when the card stops working (UTC); null otherwise. |
+| `mandate.confirmed_at` | string (date-time) or null | yes | When the bank confirmed it (UTC); null until then. |
+| `mandate.created_at` | string (date-time) | yes | When the approval started (UTC). |
+| `mandate.currency` | string | yes | ISO 4217 currency. |
+| `mandate.display` | string or null | yes | The payment instrument without secrets; null until known. |
+| `mandate.ended_at` | string (date-time) or null | yes | When it became rejected, revoked or abandoned (UTC); null while usable. |
+| `mandate.id` | string | yes | Mandate ID. |
+| `mandate.max_amount_minor` | integer (int64) | yes | Largest single debit approved, in minor units: ₹15,000 for UPI and card (debits within it need no approval each time), ₹50,000 for eMandate. (min 100) |
+| `mandate.method` | string | yes | upi: UPI Autopay. card: a debit or credit card. emandate: eMandate (e-NACH) by netbanking, debit card or Aadhaar; the only method for annual plans. Extensible: show unknown methods by display. |
+| `mandate.status` | string | yes | created: approval page not finished. pending: approved, the bank confirms (eMandate: up to a working day). active: renewals debit it. paused: paused by you in your UPI app or bank; renewals fail until resumed. rejected: the bank refused it. revoked: cancelled by you at your bank or UPI app. abandoned: the approval page closed unfinished. Extensible: treat unknown states as not usable. |
+| `mandate.status_reason` | string or null | yes | Why the approval failed or ended, as the bank or gateway said; null otherwise. |
+
+### PlanView
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `billing_period` | string | yes | How often the plan renews. Free runs monthly periods. (One of `monthly`, `annual`) |
+| `currency` | string | yes | ISO 4217 currency of every amount. |
+| `limits` | object | yes | Quotas in force this period. |
+| `limits.included_messages` | integer (int64) | yes | Messages Meta charges for that the plan includes each month, on monthly and annual plans alike. Sending stops when they are used up, on every plan (no overage). Meta's free messages (e.g. service replies within its free allowance) and messages customers send are not counted. (min 1) |
+| `limits.max_members` | integer (int64) | yes | Active members the Business may have. (min 1) |
+| `limits.max_senders` | integer (int64) | yes | WhatsApp numbers (Senders) the Business may have active. (min 1) |
+| `limits.retention_days` | integer (int64) | yes | Longest time chats, media and related records are kept. (One of `30`, `90`, `180`, `365`) |
+| `limits.storage_bytes` | integer (int64) | yes | Files the Business stores (uploads, media), in bytes. (min 1) |
+| `name` | string | yes | Display name. |
+| `period_end` | string (date-time) | yes | End of the current period (UTC): usage resets then. A paid plan continues only once its next fee is captured; otherwise the Business moves to Free at this time. |
+| `period_start` | string (date-time) | yes | Start of the current period (UTC). |
+| `plan` | string | yes | Plan ID. (One of `free`, `growth`, `scale`, `custom`) |
+| `retention_floor_days` | integer (int64) or null | yes | After a move to a plan with shorter retention, records are kept this many days until retention_floor_until; null otherwise. (One of `30`, `90`, `180`, `365`, `<nil>`) |
+| `retention_floor_until` | string (date-time) or null | yes | When the longer retention after a plan change ends (UTC); null when none. |
+
+### ProfileView
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `address_line1` | string | yes | Address, first line. (min length 1; max length 100) |
+| `address_line2` | string | no | Address, second line. (max length 100) |
+| `city` | string | yes | City. (min length 1; max length 100) |
+| `country` | string | yes | ISO 3166-1 country. India only for now. (One of `IN`) |
+| `email` | string (email) | yes | Where invoices and credit notes are emailed. (min length 3; max length 254) |
+| `gstin` | string | no | Your GSTIN, if registered: printed on invoices so you can claim input tax credit. Its first two digits must equal state_code. Omit if unregistered. |
+| `legal_name` | string | yes | Legal name, as registered for GST if you have a GSTIN. (min length 1; max length 200) |
+| `postal_code` | string | yes | PIN code. |
+| `state_code` | string | yes | GST state code of your address (e.g. 27 Maharashtra, 29 Karnataka): the place of supply, which decides CGST + SGST or IGST. (One of `01`, `02`, `03`, `04`, `05`, `06`, `07`, `08`, `09`, `10`, `11`, `12`, `13`, `14`, `15`, `16`, `17`, `18`, `19`, `20`, `21`, `22`, `23`, `24`, `26`, `27`, `29`, `30`, `31`, `32`, `33`, `34`, `35`, `36`, `37`, `38`, `97`) |
+| `updated_at` | string (date-time) | yes | Last change (UTC). |
+
+### RenewalView
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `awaiting_payment_until` | string (date-time) or null | yes | While awaiting_payment: when the plan moves to Free without the payment (UTC); null otherwise. |
+| `billing_period` | string or null | yes | Billing period that renews; null when nothing renews. (One of `monthly`, `annual`, `<nil>`) |
+| `debit` | ChargeView or null | yes | The renewal debit in progress; null if none. |
+| `debit.billing_period` | string | yes | Billing period paid for. (One of `monthly`, `annual`) |
+| `debit.captured_at` | string (date-time) or null | yes | When the payment was captured (UTC); null until then. |
+| `debit.created_at` | string (date-time) | yes | When the charge started (UTC). |
+| `debit.currency` | string | yes | ISO 4217 currency. |
+| `debit.failed_attempts` | integer (int32) | yes | Payment attempts that failed. (min 0) |
+| `debit.from_plan` | string or null | yes | Upgrades: the plan paid up from; null otherwise. (One of `growth`, `scale`, `<nil>`) |
+| `debit.id` | string | yes | Charge ID. |
+| `debit.invoice_id` | string or null | yes | The GST tax invoice for the payment (GET /v1/billing/documents/{id}); null until captured. |
+| `debit.kind` | string | yes | purchase: a plan bought from Free. upgrade: the pro-rata difference to a larger plan for the rest of the period. renewal: the next period, debited automatically on the renewal date. Extensible: ignore unknown kinds. |
+| `debit.last_failure_code` | string or null | yes | The bank's or gateway's code for the last failure; null if none. |
+| `debit.mandate_id` | string or null | yes | Renewals: the mandate debited; null otherwise. |
+| `debit.open_until` | string (date-time) | yes | While open: when it expires (checkout) or fails (debit) without a payment (UTC). |
+| `debit.period_end` | string (date-time) or null | yes | End of the service period paid for (UTC). |
+| `debit.period_start` | string (date-time) or null | yes | Start of the service period paid for (UTC); a purchase's is set when paid. |
+| `debit.plan` | string | yes | Plan paid for. (One of `growth`, `scale`) |
+| `debit.status` | string | yes | open: waiting for payment (checkout open, or the bank is processing the debit). captured: paid; the plan changed and an invoice was issued. unapplied: paid, but your plan had changed meanwhile, so nothing was bought; NudgeStack refunds it. failed: the debit failed. expired: the checkout closed unpaid. Extensible: treat unknown states as not paid. |
+| `debit.tax_minor` | integer (int64) | yes | GST, minor units. (min 0) |
+| `debit.taxable_minor` | integer (int64) | yes | Fee before tax, minor units (whole rupees). (min 100) |
+| `debit.total_minor` | integer (int64) | yes | Amount paid, minor units. (min 100) |
+| `mandate` | MandateView or null | yes | The mandate renewals debit; null if none. |
+| `mandate.card_expires_at` | string (date-time) or null | yes | Cards: when the card stops working (UTC); null otherwise. |
+| `mandate.confirmed_at` | string (date-time) or null | yes | When the bank confirmed it (UTC); null until then. |
+| `mandate.created_at` | string (date-time) | yes | When the approval started (UTC). |
+| `mandate.currency` | string | yes | ISO 4217 currency. |
+| `mandate.display` | string or null | yes | The payment instrument without secrets; null until known. |
+| `mandate.ended_at` | string (date-time) or null | yes | When it became rejected, revoked or abandoned (UTC); null while usable. |
+| `mandate.id` | string | yes | Mandate ID. |
+| `mandate.max_amount_minor` | integer (int64) | yes | Largest single debit approved, in minor units: ₹15,000 for UPI and card (debits within it need no approval each time), ₹50,000 for eMandate. (min 100) |
+| `mandate.method` | string | yes | upi: UPI Autopay. card: a debit or credit card. emandate: eMandate (e-NACH) by netbanking, debit card or Aadhaar; the only method for annual plans. Extensible: show unknown methods by display. |
+| `mandate.status` | string | yes | created: approval page not finished. pending: approved, the bank confirms (eMandate: up to a working day). active: renewals debit it. paused: paused by you in your UPI app or bank; renewals fail until resumed. rejected: the bank refused it. revoked: cancelled by you at your bank or UPI app. abandoned: the approval page closed unfinished. Extensible: treat unknown states as not usable. |
+| `mandate.status_reason` | string or null | yes | Why the approval failed or ended, as the bank or gateway said; null otherwise. |
+| `payment_status` | string | yes | paid: the current period is paid (or free). awaiting_payment: the renewal debit is still with the bank; the plan runs until awaiting_payment_until, then moves to Free unless paid. Extensible. |
+| `plan` | string or null | yes | Plan that renews; null when nothing renews (Free, Custom, cancelled). (One of `growth`, `scale`, `<nil>`) |
+| `renewal_date` | string (date) or null | yes | Date of the automatic debit (India time): the same day of the month as your purchase. Your bank notifies you the day before. Null when nothing renews. |
+| `renews` | boolean | yes | true: the plan renews automatically on renewal_date. false: cancelled, the period runs out and the Business moves to Free (no refund). |
+| `renews_at` | string (date-time) or null | yes | When the new period starts (UTC); null when nothing renews. |
+| `tax_minor` | integer (int64) or null | yes | GST of the next renewal, minor units. (min 0) |
+| `taxable_minor` | integer (int64) or null | yes | Fee of the next renewal before tax, minor units; null when nothing renews or billing details are missing. (min 0) |
+| `total_minor` | integer (int64) or null | yes | Amount of the next debit, minor units. (min 0) |
+
+### UsageView
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `active_members` | integer (int64) | yes | Active members, counted against the plan's max_members. (min 0) |
+| `active_senders` | integer (int64) | yes | WhatsApp numbers (Senders) that count against the plan's max_senders: every Sender not removed. (min 0) |
+| `billable_messages` | integer (int64) | yes | Messages Meta charged for this usage month. Counted when Meta reports the charge (after delivery), so it can trail sending by minutes. (min 0) |
+| `included_messages` | integer (int64) | yes | Messages the plan includes per month. (min 1) |
+| `period_end` | string (date-time) | yes | End of the current usage month (UTC): the message count resets then. |
+| `period_start` | string (date-time) | yes | Start of the current usage month (UTC): the billing period on monthly plans, one month of it on annual plans. |
+| `state` | string | yes | ok: sending allowed. quota_exhausted: the included messages are used up, so sends answer 429 message_quota_exhausted until period_end or a move to a larger plan. Extensible: treat an unknown state as stopped. |
+| `stored_bytes` | integer (int64) | yes | Files stored (uploads, customer media, form files), in bytes, counted against the plan's storage_bytes. (min 0) |
+
+
+---
+
 # Business
 
 NudgeStack API reference, generated from the OpenAPI document (https://nudgestack.co.in/api/openapi.yaml). Base URL `https://api.nudgestack.co.in`; send `Authorization: Bearer <API key>`. Basics (idempotency, errors, pagination): https://nudgestack.co.in/docs/overview.md. Every error code: https://nudgestack.co.in/docs/errors.md.
@@ -1050,7 +1602,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 Sends one approved template to many End customers (1–10,000 per request; add more later). Before anything is stored or sent, NudgeStack checks the campaign once: the Sender can send, the template language is approved for it, marketing is enabled, a shared media link works, and the customer count fits Meta's daily messaging limit for the Sender. Each recipient row is checked too: invalid rows (bad numbers, duplicates, variables that do not fit) are listed in `checks.invalid` and not stored; if more than 20% of the rows are invalid the whole request is refused. Customers who stopped offers (marketing) are stored as `skipped`. Use `dry_run: true` to see the checks without creating anything. Messages then go out at a steady pace; follow progress with GET /v1/campaigns/{campaign_id} or the `campaign.*` and `message.status_updated` Events. Send an `Idempotency-Key` so a retried request never creates two campaigns.
 
-Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `authentication_required`, `business_required`, `campaign_too_large`, `catalog_not_connected`, `commerce_unavailable_on_phone_app`, `flow_not_sendable`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `marketing_not_enabled`, `media_unavailable`, `messaging_limit_exceeded`, `no_valid_recipients`, `origin_not_allowed`, `payment_amount_over_upi_limit`, `payment_setup_not_found`, `payment_setup_not_ready`, `permission_denied`, `rate_limited`, `sender_cannot_send`, `sender_not_found`, `template_not_found`, `template_not_ready`, `too_many_active_campaigns`, `too_many_invalid_recipients`, `validation_failed`.
+Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `authentication_required`, `business_required`, `campaign_too_large`, `catalog_not_connected`, `commerce_unavailable_on_phone_app`, `flow_not_sendable`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `marketing_not_enabled`, `media_unavailable`, `message_quota_exhausted`, `messaging_limit_exceeded`, `no_valid_recipients`, `origin_not_allowed`, `payment_amount_over_upi_limit`, `payment_setup_not_found`, `payment_setup_not_ready`, `permission_denied`, `rate_limited`, `sender_cannot_send`, `sender_not_found`, `template_not_found`, `template_not_ready`, `too_many_active_campaigns`, `too_many_invalid_recipients`, `validation_failed`.
 
 **Request body** (JSON)
 
@@ -1227,7 +1779,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 Adds 1–10,000 End customers to a scheduled, running or paused campaign, with the same checks as creating it (customers already in the campaign are refused as duplicates). `dry_run: true` reports without storing.
 
-Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `authentication_required`, `business_required`, `campaign_not_found`, `campaign_not_modifiable`, `campaign_too_large`, `catalog_not_connected`, `commerce_unavailable_on_phone_app`, `flow_not_sendable`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `marketing_not_enabled`, `media_unavailable`, `messaging_limit_exceeded`, `no_valid_recipients`, `origin_not_allowed`, `payment_amount_over_upi_limit`, `payment_setup_not_found`, `payment_setup_not_ready`, `permission_denied`, `rate_limited`, `sender_cannot_send`, `sender_not_found`, `template_not_found`, `template_not_ready`, `too_many_invalid_recipients`, `validation_failed`.
+Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `authentication_required`, `business_required`, `campaign_not_found`, `campaign_not_modifiable`, `campaign_too_large`, `catalog_not_connected`, `commerce_unavailable_on_phone_app`, `flow_not_sendable`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `marketing_not_enabled`, `media_unavailable`, `message_quota_exhausted`, `messaging_limit_exceeded`, `no_valid_recipients`, `origin_not_allowed`, `payment_amount_over_upi_limit`, `payment_setup_not_found`, `payment_setup_not_ready`, `permission_denied`, `rate_limited`, `sender_cannot_send`, `sender_not_found`, `template_not_found`, `template_not_ready`, `too_many_invalid_recipients`, `validation_failed`.
 
 **Parameters**
 
@@ -1277,7 +1829,7 @@ Minimal example (required fields only):
 
 Continues a paused campaign after checking again that the Sender can send, the template is approved and any shared media link works. A campaign paused before its start returns to scheduled.
 
-Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `authentication_required`, `business_required`, `campaign_not_found`, `campaign_not_modifiable`, `flow_not_sendable`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `marketing_not_enabled`, `media_unavailable`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `sender_cannot_send`, `template_not_ready`, `validation_failed`.
+Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `authentication_required`, `business_required`, `campaign_not_found`, `campaign_not_modifiable`, `flow_not_sendable`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `marketing_not_enabled`, `media_unavailable`, `message_quota_exhausted`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `sender_cannot_send`, `template_not_ready`, `validation_failed`.
 
 **Parameters**
 
@@ -1369,7 +1921,7 @@ Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `authent
 | `order.tax` | string | no | Tax; omit for 0. Decimal amount in rupees. (max length 16) |
 | `order.total` | string | no | Optional check: refused unless it equals items + tax + shipping - discount. (max length 16) |
 | `paused_at` | string (date-time) or null | yes | When it was paused (UTC); null unless paused. A campaign paused for 30 days is cancelled. |
-| `paused_reason` | string or null | yes | Why the campaign is paused; null otherwise. business: you paused it. template_unavailable: Meta paused, disabled or no longer has the template for this Sender. template_changed: the template's variables or header changed; cancel and create a new campaign. sender_unavailable: the Sender cannot send (see its status, e.g. payment method). marketing_not_enabled: the Sender's account must accept Meta's Marketing Messages terms. media_unavailable: WhatsApp could not download the shared media link. payment_setup_unavailable: a Buy-now campaign's Sender has no active payment setup (see its payment setups). catalog_unavailable: a product campaign's Sender has no catalog connected, or is a WhatsApp Business app number (see GET /v1/senders/{sender_id}/commerce). Fix the cause, then resume. (One of `business`, `template_unavailable`, `template_changed`, `sender_unavailable`, `marketing_not_enabled`, `media_unavailable`, `payment_setup_unavailable`, `catalog_unavailable`, `<nil>`) |
+| `paused_reason` | string or null | yes | Why the campaign is paused; null otherwise. business: you paused it. template_unavailable: Meta paused, disabled or no longer has the template for this Sender. template_changed: the template's variables or header changed; cancel and create a new campaign. sender_unavailable: the Sender cannot send (see its status, e.g. payment method). marketing_not_enabled: the Sender's account must accept Meta's Marketing Messages terms. media_unavailable: WhatsApp could not download the shared media link. payment_setup_unavailable: a Buy-now campaign's Sender has no active payment setup (see its payment setups). catalog_unavailable: a product campaign's Sender has no catalog connected, or is a WhatsApp Business app number (see GET /v1/senders/{sender_id}/commerce). plan_limit_reached: your plan stopped sending (message quota used up; see GET /v1/billing/usage); resume after the period resets or a move to a larger plan. Fix the cause, then resume. Extensible: new reasons may be added; treat an unknown one as a reason to check the campaign before resuming. |
 | `products` | MessageProducts or null | yes | Products every recipient gets (catalog, single- and multi-product templates); null if none or once cleared. |
 | `products.product_id` | string | no | Single-product templates: the product's ID in the Sender's catalog (its content ID / retailer ID). (min length 1; max length 100) |
 | `products.sections` | array of MessageProductSection or null | no | Multi-product templates: 1–10 sections, at most 30 products in all, no product twice. (max items 10) |
@@ -1435,7 +1987,7 @@ Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `authent
 | `campaign.order.tax` | string | no | Tax; omit for 0. Decimal amount in rupees. (max length 16) |
 | `campaign.order.total` | string | no | Optional check: refused unless it equals items + tax + shipping - discount. (max length 16) |
 | `campaign.paused_at` | string (date-time) or null | yes | When it was paused (UTC); null unless paused. A campaign paused for 30 days is cancelled. |
-| `campaign.paused_reason` | string or null | yes | Why the campaign is paused; null otherwise. business: you paused it. template_unavailable: Meta paused, disabled or no longer has the template for this Sender. template_changed: the template's variables or header changed; cancel and create a new campaign. sender_unavailable: the Sender cannot send (see its status, e.g. payment method). marketing_not_enabled: the Sender's account must accept Meta's Marketing Messages terms. media_unavailable: WhatsApp could not download the shared media link. payment_setup_unavailable: a Buy-now campaign's Sender has no active payment setup (see its payment setups). catalog_unavailable: a product campaign's Sender has no catalog connected, or is a WhatsApp Business app number (see GET /v1/senders/{sender_id}/commerce). Fix the cause, then resume. (One of `business`, `template_unavailable`, `template_changed`, `sender_unavailable`, `marketing_not_enabled`, `media_unavailable`, `payment_setup_unavailable`, `catalog_unavailable`, `<nil>`) |
+| `campaign.paused_reason` | string or null | yes | Why the campaign is paused; null otherwise. business: you paused it. template_unavailable: Meta paused, disabled or no longer has the template for this Sender. template_changed: the template's variables or header changed; cancel and create a new campaign. sender_unavailable: the Sender cannot send (see its status, e.g. payment method). marketing_not_enabled: the Sender's account must accept Meta's Marketing Messages terms. media_unavailable: WhatsApp could not download the shared media link. payment_setup_unavailable: a Buy-now campaign's Sender has no active payment setup (see its payment setups). catalog_unavailable: a product campaign's Sender has no catalog connected, or is a WhatsApp Business app number (see GET /v1/senders/{sender_id}/commerce). plan_limit_reached: your plan stopped sending (message quota used up; see GET /v1/billing/usage); resume after the period resets or a move to a larger plan. Fix the cause, then resume. Extensible: new reasons may be added; treat an unknown one as a reason to check the campaign before resuming. |
 | `campaign.products` | MessageProducts or null | yes | Products every recipient gets (catalog, single- and multi-product templates); null if none or once cleared. |
 | `campaign.products.product_id` | string | no | Single-product templates: the product's ID in the Sender's catalog (its content ID / retailer ID). (min length 1; max length 100) |
 | `campaign.products.sections` | array of MessageProductSection or null | no | Multi-product templates: 1–10 sections, at most 30 products in all, no product twice. (max items 10) |
@@ -2444,7 +2996,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 Sends a message to the conversation's customer from its Sender: text, a file (uploaded with POST /v1/uploads, or by public link), a location, contact cards, an emoji reaction, or an interactive message (reply buttons, a list menu, a link button, a location or delivery address request); optionally quoting a message. Free-form replies are allowed only within 24 hours of the customer's newest message (`conversation_window_closed`). Returns 201 once WhatsApp accepted or refused it: check `status` and `delivery_error`; delivery updates follow (poll the message or subscribe to `conversation.message_updated`). Refused before sending (nothing sent, nothing stored): window closed, customer blocked (`conversation_blocked`), Sender unavailable. Replying does not mark the conversation read. Send an `Idempotency-Key` so a retried request never sends twice.
 
-Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `conversation_blocked`, `conversation_not_found`, `conversation_sender_unavailable`, `conversation_window_closed`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `send_cap_reached`, `upload_already_used`, `upload_not_found`, `validation_failed`.
+Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `conversation_blocked`, `conversation_not_found`, `conversation_sender_unavailable`, `conversation_window_closed`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `message_quota_exhausted`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `send_cap_reached`, `upload_already_used`, `upload_not_found`, `validation_failed`.
 
 **Parameters**
 
@@ -2695,7 +3247,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `block_not_allo
 | `accepted_at` | string (date-time) or null | yes | Your replies: when WhatsApp accepted it (UTC). |
 | `auto_reply` | AutoReplyOutcomeView or null | yes | Customer messages: what automatic replies did with it; null for outgoing messages, reactions and channel notices. |
 | `auto_reply.message_id` | string or null | yes | The auto-reply sent (replied); null otherwise or once it was deleted by retention. |
-| `auto_reply.reason` | string or null | yes | Why a skipped auto-reply was not sent; null otherwise. late: NudgeStack reached the message more than 5 minutes after it arrived (set even when no rule would have applied). staff_replied: you replied within the last 30 minutes, or a member holds the conversation's support case. limit_reached: 3 auto-replies to this customer in the last hour. window_closed: the reply window closed. blocked: you blocked the customer. sender_unavailable: the Sender cannot send. customer_deleted: the customer deleted the message. ad_greeting: your welcome rule stayed silent because the customer came from a Click-to-WhatsApp ad, which greeted them already (keyword and away rules still answer). signup_confirmation: no rule answered the customer's join through your signup link: WhatsApp sent the link's confirmation already. form_unavailable: the rule's form can no longer be sent (retired, blocked, or its live data removed); fix or disable the rule. catalog_unavailable: the rule sends products and its Sender has no catalog to send them from (GET /v1/senders/{sender_id}/commerce); connect it or disable the rule. Extensible: handle unknown values. |
+| `auto_reply.reason` | string or null | yes | Why a skipped auto-reply was not sent; null otherwise. late: NudgeStack reached the message more than 5 minutes after it arrived (set even when no rule would have applied). staff_replied: you replied within the last 30 minutes, or a member holds the conversation's support case. limit_reached: 3 auto-replies to this customer in the last hour. window_closed: the reply window closed. blocked: you blocked the customer. sender_unavailable: the Sender cannot send. customer_deleted: the customer deleted the message. ad_greeting: your welcome rule stayed silent because the customer came from a Click-to-WhatsApp ad, which greeted them already (keyword and away rules still answer). signup_confirmation: no rule answered the customer's join through your signup link: WhatsApp sent the link's confirmation already. form_unavailable: the rule's form can no longer be sent (retired, blocked, or its live data removed); fix or disable the rule. catalog_unavailable: the rule sends products and its Sender has no catalog to send them from (GET /v1/senders/{sender_id}/commerce); connect it or disable the rule. plan_limit_reached: your plan stopped sending (message quota used up; GET /v1/billing/usage). Extensible: handle unknown values. |
 | `auto_reply.status` | string | yes | pending: being decided (seconds). replied: an auto-reply was sent (message_id). skipped: a rule applied but was not sent (reason). no_match: no rule applied. (One of `pending`, `replied`, `skipped`, `no_match`) |
 | `auto_reply_kind` | string or null | yes | Auto-replies: what answered. keyword, welcome, away: your rule (auto_reply_rule_id). stop_confirmation / start_confirmation: the customer sent a stop / start word and their marketing choice changed. Null otherwise. (One of `keyword`, `welcome`, `away`, `stop_confirmation`, `start_confirmation`, `<nil>`) |
 | `auto_reply_rule_id` | string or null | yes | Auto-replies: the rule that answered; null for confirmations or once the rule was deleted. |
@@ -3836,7 +4388,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 Sends an approved Utility or Marketing template to one End customer on WhatsApp, filling its variables. Marketing templates go through Meta's Marketing Messages API, Utility through Cloud API (chosen for you). Returns 201 once Meta accepted or refused the message: check `status` and `error`; delivery updates follow (poll GET /v1/messages/{message_id} or subscribe to `message.status_updated`). Refused before sending (nothing sent, nothing stored): template not approved (`template_not_ready`), Sender unavailable, customer stopped offers (`recipient_opted_out`, marketing only). 429 `message_throttled` means Meta throttled the Sender: nothing was sent; retry after Retry-After with the same Idempotency-Key. A template with a form button opens that form; its answers arrive as `flow_response.received` (409 `flow_not_sendable` if the form cannot be sent now). Send an `Idempotency-Key` so a retried request never sends twice.
 
-Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `catalog_not_connected`, `commerce_sender_unavailable`, `commerce_unavailable_on_phone_app`, `flow_not_sendable`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `message_throttled`, `origin_not_allowed`, `payment_amount_over_upi_limit`, `payment_reference_conflict`, `payment_setup_not_found`, `payment_setup_not_ready`, `payments_sender_unavailable`, `payments_terms_not_accepted`, `permission_denied`, `rate_limited`, `recipient_opted_out`, `send_cap_reached`, `sender_cannot_send`, `sender_not_found`, `template_not_found`, `template_not_ready`, `validation_failed`.
+Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `catalog_not_connected`, `commerce_sender_unavailable`, `commerce_unavailable_on_phone_app`, `flow_not_sendable`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `message_quota_exhausted`, `message_throttled`, `origin_not_allowed`, `payment_amount_over_upi_limit`, `payment_reference_conflict`, `payment_setup_not_found`, `payment_setup_not_ready`, `payments_sender_unavailable`, `payments_terms_not_accepted`, `permission_denied`, `rate_limited`, `recipient_opted_out`, `send_cap_reached`, `sender_cannot_send`, `sender_not_found`, `template_not_found`, `template_not_ready`, `validation_failed`.
 
 **Request body** (JSON)
 
@@ -4242,7 +4794,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 Sends the customer Review and pay for a new order: a payment request with the cart's products, quantities and prices (the customer's card links to your catalog). Product names come from your catalog; where NudgeStack cannot read them, give item_names. Tax and shipping come from the Sender's cart_payment unless you give them; the payment request follows createPaymentRequest's rules (payment setup, conversation window, item defaults for origin, importer and goods type). The order is awaiting_payment while the request can be paid. Returns the order.
 
-Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `commerce_channel_error`, `conversation_blocked`, `conversation_window_closed`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `order_not_found`, `order_not_payable`, `order_payment_request_exists`, `order_price_not_supported`, `order_product_names_needed`, `origin_not_allowed`, `payment_amount_over_upi_limit`, `payment_reference_conflict`, `payment_setup_not_ready`, `payment_template_not_ready`, `payments_sender_unavailable`, `permission_denied`, `rate_limited`, `validation_failed`.
+Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `commerce_channel_error`, `conversation_blocked`, `conversation_window_closed`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `message_quota_exhausted`, `order_not_found`, `order_not_payable`, `order_payment_request_exists`, `order_price_not_supported`, `order_product_names_needed`, `origin_not_allowed`, `payment_amount_over_upi_limit`, `payment_reference_conflict`, `payment_setup_not_ready`, `payment_template_not_ready`, `payments_sender_unavailable`, `permission_denied`, `rate_limited`, `validation_failed`.
 
 **Parameters**
 
@@ -4455,7 +5007,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 Sends a payment card into the customer's WhatsApp chat ("Review and Pay", or only "Pay Now" with pay_now). The customer pays your gateway account in WhatsApp (UPI apps, or cards / netbanking on your gateway's page); NudgeStack never holds money. Within 24 hours of the customer's newest message it is a chat card; otherwise, or for a customer who never wrote, NudgeStack sends its standard payment request template when outside_window is template (request or Sender setting), else refuses (conversation_window_closed); payment_template_not_ready while WhatsApp reviews that template. NudgeStack checks the totals, fills WhatsApp's required item details from the Sender's payment settings and applies the UPI rules. Returns 201 once WhatsApp accepted or refused it: check status (open, or failed with delivery_error). The same reference with the same request returns the existing request with 200 and sends nothing; a different request with a used reference is refused. Then follow status by Events (payment_request.*) or GET: paid is confirmed with WhatsApp's payment lookup, never the notification alone.
 
-Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `case_claimed_by_other`, `case_member_unavailable`, `conversation_blocked`, `conversation_window_closed`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `payment_amount_over_upi_limit`, `payment_reference_conflict`, `payment_setup_not_found`, `payment_setup_not_ready`, `payment_template_not_ready`, `payments_sender_unavailable`, `permission_denied`, `rate_limited`, `sender_not_found`, `validation_failed`.
+Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `case_claimed_by_other`, `case_member_unavailable`, `conversation_blocked`, `conversation_window_closed`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `message_quota_exhausted`, `origin_not_allowed`, `payment_amount_over_upi_limit`, `payment_reference_conflict`, `payment_setup_not_found`, `payment_setup_not_ready`, `payment_template_not_ready`, `payments_sender_unavailable`, `permission_denied`, `rate_limited`, `sender_not_found`, `validation_failed`.
 
 **Request body** (JSON)
 
@@ -4540,7 +5092,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 `POST /v1/payment-requests/{payment_request_id}/cancel` · operation `cancelPaymentRequest` · scope `full` · agent class W (write)
 
-Cancels an open request: WhatsApp switches the customer's pay button off and shows "cancelled" in the chat, with your reason if given (the customer always sees this). Refused when the customer is paying or has paid (payment_request_not_cancellable, with the current status). Within 24 hours of the customer's newest message the cancellation goes as a chat message, else as NudgeStack's order status template (WhatsApp charges it; cancel_sent_as says which). Refused with payment_request_cancel_window_closed when that template is not approved yet for the Sender (it is then requested) or WhatsApp refuses it: the request stays open until its expiry. If WhatsApp reports the cancellation undelivered after accepting it, the request is open again (cancel_error, Event payment_request.cancel_failed). Cancelling a cancelled request returns it unchanged.
+Cancels an open request: WhatsApp switches the customer's pay button off and shows "cancelled" in the chat, with your reason if given (the customer always sees this). Refused when the customer is paying or has paid (payment_request_not_cancellable, with the current status). Within 24 hours of the customer's newest message the cancellation goes as a chat message, else as NudgeStack's order status template (WhatsApp charges it; cancel_sent_as says which). Refused with payment_request_cancel_window_closed when that template is not approved yet for the Sender (it is then requested) or WhatsApp refuses it: the request stays open until its expiry. If WhatsApp reports the cancellation undelivered after accepting it, the request is open again (cancel_error, Event payment_request.cancel_failed). Cancelling a cancelled request returns it unchanged. Cancels go even when your plan has stopped sending, so a customer cannot pay for a cancelled order.
 
 Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `payment_request_cancel_window_closed`, `payment_request_not_cancellable`, `payment_request_not_found`, `payments_channel_error`, `payments_channel_rejected`, `payments_sender_unavailable`, `permission_denied`, `rate_limited`, `validation_failed`.
 
@@ -4562,9 +5114,9 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 `POST /v1/payment-requests/{payment_request_id}/order-status` · operation `updatePaymentRequestOrderStatus` · scope `full` · agent class W (write)
 
-Tells the customer the order's new fulfilment status on the payment card in WhatsApp (processing, partially_shipped, shipped, completed), with an optional note. NudgeStack sets processing automatically once the payment is confirmed; until a status arrives, WhatsApp shows the paid card as pending. Sent within seconds: a chat message when the customer wrote in the last 24 hours, else NudgeStack's order status template (WhatsApp charges it). Follow order_update or the Events payment_request.order_status_sent / payment_request.order_status_failed. Only for paid requests; completed is final (payment_request_order_status_not_allowed). Repeating the current status and note changes nothing.
+Tells the customer the order's new fulfilment status on the payment card in WhatsApp (processing, partially_shipped, shipped, completed), with an optional note. NudgeStack sets processing automatically once the payment is confirmed; until a status arrives, WhatsApp shows the paid card as pending. Sent within seconds: a chat message when the customer wrote in the last 24 hours, else NudgeStack's order status template (WhatsApp charges it). Follow order_update or the Events payment_request.order_status_sent / payment_request.order_status_failed. Only for paid requests; completed is final (payment_request_order_status_not_allowed). Repeating the current status and note changes nothing. Refused with message_quota_exhausted while your plan has stopped sending.
 
-Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `payment_request_not_found`, `payment_request_order_status_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
+Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `message_quota_exhausted`, `origin_not_allowed`, `payment_request_not_found`, `payment_request_order_status_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
 
 **Parameters**
 
@@ -4902,7 +5454,7 @@ Minimal example (required fields only):
 | `order_status` | string or null | yes | Fulfilment status the customer sees on the payment card (paid requests): processing is set automatically after payment; you set the others (updatePaymentRequestOrderStatus). completed is final. Null: none yet. Extensible. (One of `processing`, `partially_shipped`, `shipped`, `completed`, `<nil>`) |
 | `order_update` | FollowUpView or null | yes | Delivery of the latest order_status to the customer (same fields as thank_you); null: none yet. |
 | `order_update.due_at` | string (date-time) or null | yes | When it goes (UTC); null unless pending. |
-| `order_update.reason` | string or null | yes | Why skipped or failed; null otherwise. Skipped: turned_off (setting off when due), customer_erased, blocked, template_not_ready (customer outside the 24 h window and WhatsApp has not approved NudgeStack's template), not_delivered (the payment card never arrived), request_closed, paying (customer paying when the reminder was due), too_short (request lives shorter than the reminder lead). Failed: a delivery_error code. Extensible. (One of `turned_off`, `customer_erased`, `blocked`, `template_not_ready`, `not_delivered`, `request_closed`, `paying`, `too_short`, `recipient_unreachable`, `recipient_rate_limited`, `window_closed`, `recipient_not_supported`, `parameter_invalid`, `sender_unavailable`, `throughput_limited`, `provider_declined`, `provider_error`, `internal_error`, `unknown`, `<nil>`) |
+| `order_update.reason` | string or null | yes | Why skipped or failed; null otherwise. Skipped: turned_off (setting off when due), customer_erased, blocked, template_not_ready (customer outside the 24 h window and WhatsApp has not approved NudgeStack's template), not_delivered (the payment card never arrived), request_closed, paying (customer paying when the reminder was due), too_short (request lives shorter than the reminder lead), plan_limit_reached (your plan stopped sending: message quota used up; see GET /v1/billing/usage). Failed: a delivery_error code. Extensible. |
 | `order_update.sent_as` | string or null | yes | message: chat message (customer wrote in the last 24 hours, no template charge). template: NudgeStack's standard template (WhatsApp charges it). Null until sent. (One of `message`, `template`, `<nil>`) |
 | `order_update.sent_at` | string (date-time) or null | yes | When WhatsApp accepted it (UTC); null if never. |
 | `order_update.status` | string | yes | pending: due (reminders: at due_at). sent: handed to WhatsApp. failed: not delivered (reason; not sent again). skipped: not sent (reason). Extensible. (One of `pending`, `sent`, `failed`, `skipped`) |
@@ -4924,7 +5476,7 @@ Minimal example (required fields only):
 | `reference` | string | yes | Your reference: unique in your Business; WhatsApp and your gateway show it. |
 | `reminder` | FollowUpView or null | yes | Reminder before expiry (Sender setting reminder); null: not scheduled. |
 | `reminder.due_at` | string (date-time) or null | yes | When it goes (UTC); null unless pending. |
-| `reminder.reason` | string or null | yes | Why skipped or failed; null otherwise. Skipped: turned_off (setting off when due), customer_erased, blocked, template_not_ready (customer outside the 24 h window and WhatsApp has not approved NudgeStack's template), not_delivered (the payment card never arrived), request_closed, paying (customer paying when the reminder was due), too_short (request lives shorter than the reminder lead). Failed: a delivery_error code. Extensible. (One of `turned_off`, `customer_erased`, `blocked`, `template_not_ready`, `not_delivered`, `request_closed`, `paying`, `too_short`, `recipient_unreachable`, `recipient_rate_limited`, `window_closed`, `recipient_not_supported`, `parameter_invalid`, `sender_unavailable`, `throughput_limited`, `provider_declined`, `provider_error`, `internal_error`, `unknown`, `<nil>`) |
+| `reminder.reason` | string or null | yes | Why skipped or failed; null otherwise. Skipped: turned_off (setting off when due), customer_erased, blocked, template_not_ready (customer outside the 24 h window and WhatsApp has not approved NudgeStack's template), not_delivered (the payment card never arrived), request_closed, paying (customer paying when the reminder was due), too_short (request lives shorter than the reminder lead), plan_limit_reached (your plan stopped sending: message quota used up; see GET /v1/billing/usage). Failed: a delivery_error code. Extensible. |
 | `reminder.sent_as` | string or null | yes | message: chat message (customer wrote in the last 24 hours, no template charge). template: NudgeStack's standard template (WhatsApp charges it). Null until sent. (One of `message`, `template`, `<nil>`) |
 | `reminder.sent_at` | string (date-time) or null | yes | When WhatsApp accepted it (UTC); null if never. |
 | `reminder.status` | string | yes | pending: due (reminders: at due_at). sent: handed to WhatsApp. failed: not delivered (reason; not sent again). skipped: not sent (reason). Extensible. (One of `pending`, `sent`, `failed`, `skipped`) |
@@ -4944,7 +5496,7 @@ Minimal example (required fields only):
 | `text` | string | yes | Text on the payment card. |
 | `thank_you` | FollowUpView or null | yes | Thank-you after payment (Sender setting thank_you); null: not scheduled. |
 | `thank_you.due_at` | string (date-time) or null | yes | When it goes (UTC); null unless pending. |
-| `thank_you.reason` | string or null | yes | Why skipped or failed; null otherwise. Skipped: turned_off (setting off when due), customer_erased, blocked, template_not_ready (customer outside the 24 h window and WhatsApp has not approved NudgeStack's template), not_delivered (the payment card never arrived), request_closed, paying (customer paying when the reminder was due), too_short (request lives shorter than the reminder lead). Failed: a delivery_error code. Extensible. (One of `turned_off`, `customer_erased`, `blocked`, `template_not_ready`, `not_delivered`, `request_closed`, `paying`, `too_short`, `recipient_unreachable`, `recipient_rate_limited`, `window_closed`, `recipient_not_supported`, `parameter_invalid`, `sender_unavailable`, `throughput_limited`, `provider_declined`, `provider_error`, `internal_error`, `unknown`, `<nil>`) |
+| `thank_you.reason` | string or null | yes | Why skipped or failed; null otherwise. Skipped: turned_off (setting off when due), customer_erased, blocked, template_not_ready (customer outside the 24 h window and WhatsApp has not approved NudgeStack's template), not_delivered (the payment card never arrived), request_closed, paying (customer paying when the reminder was due), too_short (request lives shorter than the reminder lead), plan_limit_reached (your plan stopped sending: message quota used up; see GET /v1/billing/usage). Failed: a delivery_error code. Extensible. |
 | `thank_you.sent_as` | string or null | yes | message: chat message (customer wrote in the last 24 hours, no template charge). template: NudgeStack's standard template (WhatsApp charges it). Null until sent. (One of `message`, `template`, `<nil>`) |
 | `thank_you.sent_at` | string (date-time) or null | yes | When WhatsApp accepted it (UTC); null if never. |
 | `thank_you.status` | string | yes | pending: due (reminders: at due_at). sent: handed to WhatsApp. failed: not delivered (reason; not sent again). skipped: not sent (reason). Extensible. (One of `pending`, `sent`, `failed`, `skipped`) |
@@ -6042,7 +6594,7 @@ NudgeStack API reference, generated from the OpenAPI document (https://nudgestac
 
 Uploads one file to send in a reply (`media.upload_id`): a `multipart/form-data` body with one part, `file`, carrying the file's name and its `Content-Type`. WhatsApp's types and limits apply: JPEG and PNG images up to 5 MB; MP4 and 3GPP videos up to 16 MB; AAC, AMR, MP3, M4A and OGG audio up to 16 MB; TXT, PDF, Word, Excel and PowerPoint documents up to 100 MB; WebP stickers up to 100 KB (500 KB animated). The part's Content-Type picks the type (else the file extension) and the file's first bytes must match it. The upload is yours alone (the member or API key that made it) and is deleted at `expires_at` unless a reply sends it. No Idempotency-Key: a retried upload makes another one, and the unused one expires.
 
-Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `request_too_large`, `service_unavailable`, `unsupported_media_type`, `upload_busy`, `upload_content_mismatch`, `upload_limit_reached`, `upload_too_large`, `upload_type_not_supported`, `validation_failed`.
+Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `permission_denied`, `plan_storage_limit_reached`, `rate_limited`, `request_too_large`, `service_unavailable`, `unsupported_media_type`, `upload_busy`, `upload_content_mismatch`, `upload_limit_reached`, `upload_too_large`, `upload_type_not_supported`, `validation_failed`.
 
 **Request body**: `multipart/form-data`. See the operation description and OpenAPI schema for its parts.
 
@@ -6241,7 +6793,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 Generates a one-time code and sends it to `phone_number` on WhatsApp from a ready Sender. NudgeStack keeps only a hash of the code; your backend never sees it. Returns 201 once the code was handed to Meta (or refused): check `delivery.status` and `delivery.error` — a refused or undelivered send is reported there, never as an HTTP error. A pending Verification for the same phone is canceled (one live code per phone). Send an `Idempotency-Key` so a retried request never sends a second code.
 
-Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `language_not_enabled`, `language_not_ready`, `malformed_request`, `no_ready_sender`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `send_cap_reached`, `sender_not_found`, `sender_not_ready`, `validation_failed`.
+Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `language_not_enabled`, `language_not_ready`, `malformed_request`, `message_quota_exhausted`, `no_ready_sender`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `send_cap_reached`, `sender_not_found`, `sender_not_ready`, `validation_failed`, `verification_business_limit_reached`, `verification_phone_limit_reached`.
 
 **Request body** (JSON)
 
@@ -6315,7 +6867,7 @@ Minimal example (required fields only):
 
 Sends a fresh code from the same Sender; the previous code stops working and the expiry restarts. Wrong-code attempts are not reset. Allowed from `next_resend_at` while `sends_remaining` > 0. The delivery outcome is reported in `delivery`, as for create.
 
-Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `send_cap_reached`, `sender_not_found`, `sender_not_ready`, `validation_failed`, `verification_expired`, `verification_not_found`, `verification_not_pending`, `verification_resend_too_soon`, `verification_send_limit_reached`.
+Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `message_quota_exhausted`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `send_cap_reached`, `sender_not_found`, `sender_not_ready`, `validation_failed`, `verification_business_limit_reached`, `verification_expired`, `verification_not_found`, `verification_not_pending`, `verification_phone_limit_reached`, `verification_resend_too_soon`, `verification_send_limit_reached`.
 
 **Parameters**
 
@@ -6902,6 +7454,18 @@ Every error response is RFC 9457 `application/problem+json` with a stable `code`
 | `auto_reply_rule_exists` | 409 | `conflict` | Auto-reply rule exists | This Sender already has a rule of this kind (one welcome and one away rule per Sender); update that rule instead. |
 | `auto_reply_rule_limit_reached` | 409 | `limit` | Too many keyword rules | This Sender has the most keyword rules allowed; delete or combine rules first. |
 | `auto_reply_rule_not_found` | 404 | `not_found` | Auto-reply rule not found | No auto-reply rule with this ID exists in your Business. |
+| `billing_change_at_renewal` | 409 | `conflict` | Change at renewal | Only a move to a larger plan on the same billing period is paid now. Change to another plan or period at renewal with PUT /v1/billing/renewal. |
+| `billing_charge_not_found` | 404 | `not_found` | Charge not found | No charge with this ID belongs to your Business. |
+| `billing_custom_plan` | 409 | `conflict` | Custom plan | Your Business is on a Custom plan, set up with NudgeStack: talk to NudgeStack to change it. |
+| `billing_document_not_found` | 404 | `not_found` | Billing document not found | No invoice or credit note with this ID belongs to your Business. |
+| `billing_mandate_not_found` | 404 | `not_found` | Mandate not found | No mandate with this ID belongs to your Business. |
+| `billing_mandate_required` | 409 | `conflict` | Payment method needed | Approve automatic renewals first (POST /v1/billing/mandates), then pay. Annual plans need an eMandate (method emandate). |
+| `billing_mandate_unsuitable` | 409 | `conflict` | Payment method cannot pay this plan | Your active mandate cannot debit this plan's fee without your approval each time. Annual plans renew only on an eMandate: set one up with POST /v1/billing/mandates (method emandate). |
+| `billing_not_renewable` | 409 | `conflict` | Nothing renews | Your Business is on Free: buy a plan with POST /v1/billing/charges instead. |
+| `billing_payment_in_progress` | 409 | `conflict` | Payment in progress | A renewal debit is in progress with your bank. Try again once it completes (GET /v1/billing/renewal shows its state). |
+| `billing_profile_not_found` | 404 | `not_found` | No billing details | Your Business has no billing details yet. Set them with PUT /v1/billing/profile (the legal name, address and GSTIN printed on your invoices). |
+| `billing_profile_required` | 409 | `conflict` | Billing details needed | Set your billing details (PUT /v1/billing/profile) before paying: every payment gets a GST tax invoice made out to them. |
+| `billing_state_changed` | 409 | `conflict` | Plan changed meanwhile | Your plan or payments changed while this request ran. Read your plan again and retry. |
 | `block_not_allowed` | 409 | `conflict` | Block not allowed now | WhatsApp lets you block or unblock a customer only within 24 hours of their newest message. |
 | `business_not_found` | 404 | `not_found` | Business not found | No Business with this ID exists. |
 | `business_required` | 409 | `conflict` | Business required | The operation needs a Business, but the user has none: create one (`POST /v1/businesses`) or accept an invitation. |
@@ -6949,6 +7513,7 @@ Every error response is RFC 9457 `application/problem+json` with a stable `code`
 | `conversion_sender_unavailable` | 409 | `conflict` | Sender unavailable for conversions | Connect or reconnect this Sender to its Messaging account. |
 | `conversion_setup_failed` | 502 | `upstream` | Conversions setup failed | The channel did not confirm the dataset. Try connecting again. |
 | `conversions_not_connected` | 409 | `conflict` | Conversions not connected | Connect Conversions API for the Sender before reporting events or turning on automatic reporting. |
+| `credit_exceeds_invoice` | 409 | `conflict` | Credit exceeds the invoice | Credit notes against one invoice cannot add up to more than its taxable value. |
 | `email_delivery_failed` | 502 | `upstream` | Email not sent | The email could not be sent. Check the address and request the link again shortly. |
 | `email_link_invalid` | 400 | `validation` | Email link invalid | The email link expired, was already used, or was copied incompletely. Request a new link. |
 | `email_not_verified` | 403 | `authorization` | Email not verified | The Google account's email address is not verified. Verify it with Google, then log in again. |
@@ -7000,6 +7565,7 @@ Every error response is RFC 9457 `application/problem+json` with a stable `code`
 | `member_limit_reached` | 409 | `limit` | Member limit reached | The Business has the maximum number of active members. Remove a member first. |
 | `member_not_found` | 404 | `not_found` | Member not found | No member with this ID exists in your Business. |
 | `message_not_found` | 404 | `not_found` | Message not found | No message with this ID exists in your Business, or it was deleted after the retention period. |
+| `message_quota_exhausted` | 429 | `limit` | Message quota used up | Your Business has used every message its plan includes this period, so NudgeStack stopped sending. Nothing was sent. Sending resumes when the period resets (Retry-After, seconds) or after you move to a larger plan. |
 | `message_throttled` | 429 | `limit` | Sending too fast | Meta refused the message because the Sender is sending faster than its throughput allows. Nothing was sent; retry after the Retry-After delay. |
 | `messaging_limit_exceeded` | 422 | `limit` | Above the daily messaging limit | The campaign has more customers than Meta lets this Sender's business message in 24 hours (its messaging limit). Split the list into campaigns within the limit, or raise the limit: Meta raises it after business verification and steady, high-quality sending. |
 | `meta_asset_already_connected` | 409 | `conflict` | Already connected to another Business | This WhatsApp number or Messaging account is connected to another NudgeStack Business. It must be removed there first. |
@@ -7040,13 +7606,19 @@ Every error response is RFC 9457 `application/problem+json` with a stable `code`
 | `payment_setup_not_found` | 404 | `not_found` | Payment setup not found | No payment setup with this ID exists in your Business. |
 | `payment_setup_not_ready` | 409 | `conflict` | No active payment setup | The Sender has no active payment setup to take this payment (see the detail and GET /v1/senders/{sender_id}/payments-readiness). |
 | `payment_setup_state_conflict` | 409 | `conflict` | Not possible in the setup's state | The payment setup's link method or status does not allow this action; see its status and next_action. |
+| `payment_signature_invalid` | 422 | `validation` | Payment confirmation invalid | The payment ID and signature do not match this checkout. Send exactly what the payment page returned. |
 | `payment_template_not_ready` | 409 | `conflict` | Payment template not ready | The customer has not written in the last 24 hours, so WhatsApp needs NudgeStack's payment request template, which WhatsApp has not approved for this Sender yet (see the detail and GET /v1/senders/{sender_id}/payments-readiness). Try again once it is approved, or when the customer writes. |
+| `payment_webhook_signature_invalid` | 401 | `authentication` | Invalid webhook signature | The X-Razorpay-Signature header does not match the body. |
 | `payments_channel_access_denied` | 409 | `conflict` | WhatsApp did not allow this | WhatsApp does not let NudgeStack do this for your account yet; do it in WhatsApp Manager instead (see the detail). |
 | `payments_channel_error` | 502 | `upstream` | WhatsApp did not complete the action | WhatsApp failed temporarily; try again shortly. |
 | `payments_channel_rejected` | 409 | `conflict` | WhatsApp rejected the request | WhatsApp refused the request as invalid; nothing changed. Check the values, then try again. |
 | `payments_sender_unavailable` | 409 | `conflict` | Sender unavailable | The Sender has no active WhatsApp number or its access was removed; reconnect it, then try again. |
 | `payments_terms_not_accepted` | 409 | `conflict` | WhatsApp payment terms not accepted | Accept WhatsApp's payment terms in WhatsApp Manager (Account tools > Payment configurations), then try again. |
+| `payments_unavailable` | 503 | `unavailable` | Payments unavailable | NudgeStack cannot take payments right now. Try again later or contact NudgeStack. |
 | `permission_denied` | 403 | `authorization` | Permission denied | The authenticated caller may not perform this operation. Some operations (managing API keys, members and invitations) are available to portal users only, not to API keys. |
+| `plan_member_limit_reached` | 409 | `limit` | Plan's member limit reached | Your plan allows no more members. Remove one or move to a larger plan. |
+| `plan_sender_limit_reached` | 409 | `limit` | Plan's WhatsApp number limit reached | Your plan allows no more Senders (WhatsApp numbers). Remove one or move to a larger plan. |
+| `plan_storage_limit_reached` | 409 | `limit` | Plan's storage limit reached | Files your Business stores reached your plan's storage limit. Files your customers send are still kept; older ones are deleted with your chat retention. Move to a larger plan to upload more. |
 | `platform_admin_bootstrap_closed` | 409 | `conflict` | Bootstrap closed | Adding a platform admin without --actor is only allowed while no platform admin exists. |
 | `platform_admin_exists` | 409 | `conflict` | Platform admin exists | A platform admin with this email already exists. |
 | `platform_admin_not_found` | 404 | `not_found` | Platform admin not found | No platform admin with this email exists. |
@@ -7058,7 +7630,7 @@ Every error response is RFC 9457 `application/problem+json` with a stable `code`
 | `quick_reply_limit_reached` | 409 | `limit` | Too many quick replies | Your Business has the maximum number of quick replies. Delete some before adding more. |
 | `quick_reply_not_found` | 404 | `not_found` | Quick reply not found | No quick reply with this ID exists in your Business. |
 | `quick_reply_shortcut_taken` | 409 | `conflict` | Shortcut already used | Another quick reply of your Business has this shortcut. Pick another one, or change that quick reply. |
-| `rate_limited` | 429 | `limit` | Too many requests | The API key exceeded its requests-per-minute cap. Nothing was done. Retry after the Retry-After header (seconds), and spread requests out. |
+| `rate_limited` | 429 | `limit` | Too many requests | Too many requests: the credential's requests-per-minute cap, or, before sign-in, too many attempts from your network address or for one email address. Nothing was done. Retry after the Retry-After header (seconds), and spread requests out. |
 | `recipient_opted_out` | 409 | `conflict` | Customer stopped offers | This customer chose "Stop offers" for your Business on WhatsApp, so marketing messages are not sent to them. Utility messages still are. GET /v1/marketing-preferences?phone_number=… shows the choice; it changes only when the customer resumes. |
 | `request_too_large` | 413 | `limit` | Request too large | The request body exceeds the maximum allowed size. |
 | `route_not_found` | 404 | `not_found` | Route not found | No endpoint matches this path. Check the path and API version prefix (/v1). |
@@ -7116,9 +7688,11 @@ Every error response is RFC 9457 `application/problem+json` with a stable `code`
 | `username_other_reserved` | 409 | `conflict` | Another username is reserved for this number | This number already holds a different reserved username. Set that one, or delete it first (DELETE /v1/senders/{sender_id}/username), then try again. |
 | `username_sender_unavailable` | 409 | `conflict` | Sender unavailable | The Sender has no active WhatsApp number registered for the API, or its access was removed; reconnect it, then try again. |
 | `validation_failed` | 422 | `validation` | Validation failed | One or more fields are invalid. See `errors[]` for each field's location and problem. |
+| `verification_business_limit_reached` | 429 | `limit` | Too many codes sent | Your Business sent the most codes allowed in a period across all numbers. Wait for Retry-After. If this traffic is unexpected, your API key may be leaked: rotate it. |
 | `verification_expired` | 409 | `conflict` | Verification expired | The code expired before it was checked; an expired Verification accepts no more checks or resends. Create a new Verification to send a fresh code. |
 | `verification_not_found` | 404 | `not_found` | Verification not found | No Verification with this ID exists in your Business, or it was deleted after the retention period. |
 | `verification_not_pending` | 409 | `conflict` | Verification not pending | The Verification is already approved, failed or canceled, so it accepts no more checks or resends. Create a new Verification. |
+| `verification_phone_limit_reached` | 429 | `limit` | Too many codes to this number | Your Business sent this phone number the most codes allowed in a period. Wait for Retry-After, then try again. A person asking again and again usually did not receive the code: check the number. |
 | `verification_resend_too_soon` | 429 | `limit` | Resend too soon | A code was sent moments ago. Wait until `next_resend_at` (see the Verification) before resending. |
 | `verification_send_limit_reached` | 409 | `limit` | Send limit reached | The Verification has used all its sends. Create a new Verification to send another code. |
 | `webhook_delivery_not_found` | 404 | `not_found` | Webhook delivery not found | No Webhook delivery with this ID exists in your Business, or it was deleted after the retention period. |

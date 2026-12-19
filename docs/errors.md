@@ -37,6 +37,18 @@ Every error response is RFC 9457 `application/problem+json` with a stable `code`
 | `auto_reply_rule_exists` | 409 | `conflict` | Auto-reply rule exists | This Sender already has a rule of this kind (one welcome and one away rule per Sender); update that rule instead. |
 | `auto_reply_rule_limit_reached` | 409 | `limit` | Too many keyword rules | This Sender has the most keyword rules allowed; delete or combine rules first. |
 | `auto_reply_rule_not_found` | 404 | `not_found` | Auto-reply rule not found | No auto-reply rule with this ID exists in your Business. |
+| `billing_change_at_renewal` | 409 | `conflict` | Change at renewal | Only a move to a larger plan on the same billing period is paid now. Change to another plan or period at renewal with PUT /v1/billing/renewal. |
+| `billing_charge_not_found` | 404 | `not_found` | Charge not found | No charge with this ID belongs to your Business. |
+| `billing_custom_plan` | 409 | `conflict` | Custom plan | Your Business is on a Custom plan, set up with NudgeStack: talk to NudgeStack to change it. |
+| `billing_document_not_found` | 404 | `not_found` | Billing document not found | No invoice or credit note with this ID belongs to your Business. |
+| `billing_mandate_not_found` | 404 | `not_found` | Mandate not found | No mandate with this ID belongs to your Business. |
+| `billing_mandate_required` | 409 | `conflict` | Payment method needed | Approve automatic renewals first (POST /v1/billing/mandates), then pay. Annual plans need an eMandate (method emandate). |
+| `billing_mandate_unsuitable` | 409 | `conflict` | Payment method cannot pay this plan | Your active mandate cannot debit this plan's fee without your approval each time. Annual plans renew only on an eMandate: set one up with POST /v1/billing/mandates (method emandate). |
+| `billing_not_renewable` | 409 | `conflict` | Nothing renews | Your Business is on Free: buy a plan with POST /v1/billing/charges instead. |
+| `billing_payment_in_progress` | 409 | `conflict` | Payment in progress | A renewal debit is in progress with your bank. Try again once it completes (GET /v1/billing/renewal shows its state). |
+| `billing_profile_not_found` | 404 | `not_found` | No billing details | Your Business has no billing details yet. Set them with PUT /v1/billing/profile (the legal name, address and GSTIN printed on your invoices). |
+| `billing_profile_required` | 409 | `conflict` | Billing details needed | Set your billing details (PUT /v1/billing/profile) before paying: every payment gets a GST tax invoice made out to them. |
+| `billing_state_changed` | 409 | `conflict` | Plan changed meanwhile | Your plan or payments changed while this request ran. Read your plan again and retry. |
 | `block_not_allowed` | 409 | `conflict` | Block not allowed now | WhatsApp lets you block or unblock a customer only within 24 hours of their newest message. |
 | `business_not_found` | 404 | `not_found` | Business not found | No Business with this ID exists. |
 | `business_required` | 409 | `conflict` | Business required | The operation needs a Business, but the user has none: create one (`POST /v1/businesses`) or accept an invitation. |
@@ -84,6 +96,7 @@ Every error response is RFC 9457 `application/problem+json` with a stable `code`
 | `conversion_sender_unavailable` | 409 | `conflict` | Sender unavailable for conversions | Connect or reconnect this Sender to its Messaging account. |
 | `conversion_setup_failed` | 502 | `upstream` | Conversions setup failed | The channel did not confirm the dataset. Try connecting again. |
 | `conversions_not_connected` | 409 | `conflict` | Conversions not connected | Connect Conversions API for the Sender before reporting events or turning on automatic reporting. |
+| `credit_exceeds_invoice` | 409 | `conflict` | Credit exceeds the invoice | Credit notes against one invoice cannot add up to more than its taxable value. |
 | `email_delivery_failed` | 502 | `upstream` | Email not sent | The email could not be sent. Check the address and request the link again shortly. |
 | `email_link_invalid` | 400 | `validation` | Email link invalid | The email link expired, was already used, or was copied incompletely. Request a new link. |
 | `email_not_verified` | 403 | `authorization` | Email not verified | The Google account's email address is not verified. Verify it with Google, then log in again. |
@@ -135,6 +148,7 @@ Every error response is RFC 9457 `application/problem+json` with a stable `code`
 | `member_limit_reached` | 409 | `limit` | Member limit reached | The Business has the maximum number of active members. Remove a member first. |
 | `member_not_found` | 404 | `not_found` | Member not found | No member with this ID exists in your Business. |
 | `message_not_found` | 404 | `not_found` | Message not found | No message with this ID exists in your Business, or it was deleted after the retention period. |
+| `message_quota_exhausted` | 429 | `limit` | Message quota used up | Your Business has used every message its plan includes this period, so NudgeStack stopped sending. Nothing was sent. Sending resumes when the period resets (Retry-After, seconds) or after you move to a larger plan. |
 | `message_throttled` | 429 | `limit` | Sending too fast | Meta refused the message because the Sender is sending faster than its throughput allows. Nothing was sent; retry after the Retry-After delay. |
 | `messaging_limit_exceeded` | 422 | `limit` | Above the daily messaging limit | The campaign has more customers than Meta lets this Sender's business message in 24 hours (its messaging limit). Split the list into campaigns within the limit, or raise the limit: Meta raises it after business verification and steady, high-quality sending. |
 | `meta_asset_already_connected` | 409 | `conflict` | Already connected to another Business | This WhatsApp number or Messaging account is connected to another NudgeStack Business. It must be removed there first. |
@@ -175,13 +189,19 @@ Every error response is RFC 9457 `application/problem+json` with a stable `code`
 | `payment_setup_not_found` | 404 | `not_found` | Payment setup not found | No payment setup with this ID exists in your Business. |
 | `payment_setup_not_ready` | 409 | `conflict` | No active payment setup | The Sender has no active payment setup to take this payment (see the detail and GET /v1/senders/{sender_id}/payments-readiness). |
 | `payment_setup_state_conflict` | 409 | `conflict` | Not possible in the setup's state | The payment setup's link method or status does not allow this action; see its status and next_action. |
+| `payment_signature_invalid` | 422 | `validation` | Payment confirmation invalid | The payment ID and signature do not match this checkout. Send exactly what the payment page returned. |
 | `payment_template_not_ready` | 409 | `conflict` | Payment template not ready | The customer has not written in the last 24 hours, so WhatsApp needs NudgeStack's payment request template, which WhatsApp has not approved for this Sender yet (see the detail and GET /v1/senders/{sender_id}/payments-readiness). Try again once it is approved, or when the customer writes. |
+| `payment_webhook_signature_invalid` | 401 | `authentication` | Invalid webhook signature | The X-Razorpay-Signature header does not match the body. |
 | `payments_channel_access_denied` | 409 | `conflict` | WhatsApp did not allow this | WhatsApp does not let NudgeStack do this for your account yet; do it in WhatsApp Manager instead (see the detail). |
 | `payments_channel_error` | 502 | `upstream` | WhatsApp did not complete the action | WhatsApp failed temporarily; try again shortly. |
 | `payments_channel_rejected` | 409 | `conflict` | WhatsApp rejected the request | WhatsApp refused the request as invalid; nothing changed. Check the values, then try again. |
 | `payments_sender_unavailable` | 409 | `conflict` | Sender unavailable | The Sender has no active WhatsApp number or its access was removed; reconnect it, then try again. |
 | `payments_terms_not_accepted` | 409 | `conflict` | WhatsApp payment terms not accepted | Accept WhatsApp's payment terms in WhatsApp Manager (Account tools > Payment configurations), then try again. |
+| `payments_unavailable` | 503 | `unavailable` | Payments unavailable | NudgeStack cannot take payments right now. Try again later or contact NudgeStack. |
 | `permission_denied` | 403 | `authorization` | Permission denied | The authenticated caller may not perform this operation. Some operations (managing API keys, members and invitations) are available to portal users only, not to API keys. |
+| `plan_member_limit_reached` | 409 | `limit` | Plan's member limit reached | Your plan allows no more members. Remove one or move to a larger plan. |
+| `plan_sender_limit_reached` | 409 | `limit` | Plan's WhatsApp number limit reached | Your plan allows no more Senders (WhatsApp numbers). Remove one or move to a larger plan. |
+| `plan_storage_limit_reached` | 409 | `limit` | Plan's storage limit reached | Files your Business stores reached your plan's storage limit. Files your customers send are still kept; older ones are deleted with your chat retention. Move to a larger plan to upload more. |
 | `platform_admin_bootstrap_closed` | 409 | `conflict` | Bootstrap closed | Adding a platform admin without --actor is only allowed while no platform admin exists. |
 | `platform_admin_exists` | 409 | `conflict` | Platform admin exists | A platform admin with this email already exists. |
 | `platform_admin_not_found` | 404 | `not_found` | Platform admin not found | No platform admin with this email exists. |
@@ -193,7 +213,7 @@ Every error response is RFC 9457 `application/problem+json` with a stable `code`
 | `quick_reply_limit_reached` | 409 | `limit` | Too many quick replies | Your Business has the maximum number of quick replies. Delete some before adding more. |
 | `quick_reply_not_found` | 404 | `not_found` | Quick reply not found | No quick reply with this ID exists in your Business. |
 | `quick_reply_shortcut_taken` | 409 | `conflict` | Shortcut already used | Another quick reply of your Business has this shortcut. Pick another one, or change that quick reply. |
-| `rate_limited` | 429 | `limit` | Too many requests | The API key exceeded its requests-per-minute cap. Nothing was done. Retry after the Retry-After header (seconds), and spread requests out. |
+| `rate_limited` | 429 | `limit` | Too many requests | Too many requests: the credential's requests-per-minute cap, or, before sign-in, too many attempts from your network address or for one email address. Nothing was done. Retry after the Retry-After header (seconds), and spread requests out. |
 | `recipient_opted_out` | 409 | `conflict` | Customer stopped offers | This customer chose "Stop offers" for your Business on WhatsApp, so marketing messages are not sent to them. Utility messages still are. GET /v1/marketing-preferences?phone_number=… shows the choice; it changes only when the customer resumes. |
 | `request_too_large` | 413 | `limit` | Request too large | The request body exceeds the maximum allowed size. |
 | `route_not_found` | 404 | `not_found` | Route not found | No endpoint matches this path. Check the path and API version prefix (/v1). |
@@ -251,9 +271,11 @@ Every error response is RFC 9457 `application/problem+json` with a stable `code`
 | `username_other_reserved` | 409 | `conflict` | Another username is reserved for this number | This number already holds a different reserved username. Set that one, or delete it first (DELETE /v1/senders/{sender_id}/username), then try again. |
 | `username_sender_unavailable` | 409 | `conflict` | Sender unavailable | The Sender has no active WhatsApp number registered for the API, or its access was removed; reconnect it, then try again. |
 | `validation_failed` | 422 | `validation` | Validation failed | One or more fields are invalid. See `errors[]` for each field's location and problem. |
+| `verification_business_limit_reached` | 429 | `limit` | Too many codes sent | Your Business sent the most codes allowed in a period across all numbers. Wait for Retry-After. If this traffic is unexpected, your API key may be leaked: rotate it. |
 | `verification_expired` | 409 | `conflict` | Verification expired | The code expired before it was checked; an expired Verification accepts no more checks or resends. Create a new Verification to send a fresh code. |
 | `verification_not_found` | 404 | `not_found` | Verification not found | No Verification with this ID exists in your Business, or it was deleted after the retention period. |
 | `verification_not_pending` | 409 | `conflict` | Verification not pending | The Verification is already approved, failed or canceled, so it accepts no more checks or resends. Create a new Verification. |
+| `verification_phone_limit_reached` | 429 | `limit` | Too many codes to this number | Your Business sent this phone number the most codes allowed in a period. Wait for Retry-After, then try again. A person asking again and again usually did not receive the code: check the number. |
 | `verification_resend_too_soon` | 429 | `limit` | Resend too soon | A code was sent moments ago. Wait until `next_resend_at` (see the Verification) before resending. |
 | `verification_send_limit_reached` | 409 | `limit` | Send limit reached | The Verification has used all its sends. Create a new Verification to send another code. |
 | `webhook_delivery_not_found` | 404 | `not_found` | Webhook delivery not found | No Webhook delivery with this ID exists in your Business, or it was deleted after the retention period. |
