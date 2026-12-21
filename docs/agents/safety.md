@@ -21,6 +21,7 @@ An agent key starts with every read scope; a person adds write scopes when the a
 | `conversations:read` | Read chats with customers | yes | yes |
 | `conversations:write` | Reply in chats, mark read, archive and block | no | yes |
 | `contacts:read` | See contacts (customers' phone numbers and names) | yes | yes |
+| `contacts:write` | Save contacts, their tags, custom fields and consent record, and import contact files (removing needs your approval) | no | yes |
 | `contacts:erase` | Ask to erase a contact (needs your approval) | no | yes |
 | `auto_replies:read` | See auto-reply rules and settings | yes | yes |
 | `auto_replies:write` | Change auto-reply rules and settings | no | yes |
