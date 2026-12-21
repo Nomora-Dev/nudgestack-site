@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /src/
+Disallow: /scripts/
+Disallow: /tests/
+Disallow: /.github/
+
+Sitemap: https://nudgestack.co.in/sitemap.xml

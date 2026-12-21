@@ -24,7 +24,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run build
-      - run: git diff --exit-code -- index.html ai assets
+      - run: git diff --exit-code
       - run: npm run check:site
       - name: Check browser journeys
         run: |

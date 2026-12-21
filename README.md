@@ -21,13 +21,23 @@ npm run check:journeys
 
 Set `WEBSITE_PREVIEW_ORIGIN` when using a different local port. Install the browser once with `npx playwright install chromium` if it is unavailable. Build-only CI installs it automatically; CI has no website deployment permissions.
 
-The build owns `index.html`, `ai/index.html` and the `assets/` marketing namespace. It does not clear the root or touch generated documentation, legal documents, the demo, pricing or verification files. Tests pin the original publication baseline to commit `7bc5efd`, so changing the site implementation cannot silently bless changes to those resources.
+The build owns six authored marketing routes (Home, Built for AI, Campaigns, Conversations/forms, Commerce/payments and Developers), `assets/`, `sitemap.xml` and `robots.txt`. It also reapplies shared header/footer and canonical URLs to the existing Pricing, legal and agent HTML documents. Their inner main content is preserved byte for byte against baseline `7bc5efd`. `styles.css` and the root favicons provide the matching document identity. API/error references, generated Markdown/skills, demo and verification resources retain their original bytes and URLs.
 
-## Current implementation checkpoint
+## Generated documents and pricing
 
-Home and Built for AI are the first production review checkpoint. Product links go to the homepage's detailed capability sections and maintained references. Dedicated product/developer pages and generated-content visual integration follow that review. The site is not automatically published by this feature branch.
+Pricing and agent HTML have corresponding Go templates in the product repository (`internal/modules/billing/pricingpage.go` and `internal/agentdocs/html.go`). Keep both owners in sync when changing navigation. Pricing remains script free, with monthly and annual amounts always in HTML.
 
-Pricing, API/error references, agent guides and skills have their own product-repository generators. Preserve their URLs and source ownership. Current public pricing is intentionally retained; do not run product documentation generation against this checkout without the approved pricing preflight. Temporary product billing test values must never replace the commercial catalogue.
+Refresh only from an isolated website worktree:
+
+```sh
+npm run refresh:docs -- /absolute/path/to/product-checkout
+```
+
+The guard first renders pricing with the product checkout's real configuration into temporary output, then compares the full commercial catalogue with the trusted published baseline. A mismatch stops before destination writes. Only a match permits `make docs` and the site build. Current temporary billing test prices intentionally fail this preflight; retain the published catalogue until normal prices are restored independently. Never bypass the guard by running `make docs` against a shared checkout: it overwrites references and removes `docs/skills` before regeneration.
+
+## Review status
+
+All seven commercial pages are implemented, including published Pricing, with shared document branding and crawl discovery. This feature branch is for local review and is not automatically published. No analytics provider/account has been selected; do not interpret local journey checks as delivered analytics events.
 
 All capability families through P21 belong in the finished marketing site: campaigns/audiences, shared conversations, acquisition, forms, commerce/payments, connected AI, verification/integrations and plans. Explain capabilities directly; put material payment eligibility, permissions and costs where they help a buyer decide. Illustrations are conceptual and labelled.
 
