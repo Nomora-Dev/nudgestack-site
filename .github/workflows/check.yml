@@ -1,0 +1,35 @@
+name: Website checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: git diff --exit-code -- index.html ai assets
+      - run: npm run check:site
+      - name: Check browser journeys
+        run: |
+          python3 -m http.server 4318 --bind 127.0.0.1 > /tmp/nudgestack-site-preview.log 2>&1 &
+          preview_pid=$!
+          trap 'kill "$preview_pid"' EXIT
+          timeout 10 bash -c 'until curl --fail --silent http://127.0.0.1:4318/ > /dev/null; do sleep 0.1; done'
+          npm run check:journeys
