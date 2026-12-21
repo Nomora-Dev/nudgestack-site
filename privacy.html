@@ -14,7 +14,7 @@
 <nav><div class="wrap"><a href="./">Home</a><a href="pricing.html">Pricing</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a><a href="data-deletion.html">Data Deletion</a><a href="docs/agents/">AI agents</a><a href="api/">API reference</a><a href="demo/">Portal demo</a></div></nav>
 <main class="wrap">
 <h1>Privacy Policy</h1>
-<p class="meta">Effective 2 December 2026 · Last updated 19 December 2026</p>
+<p class="meta">Effective 2 December 2026 · Last updated 21 December 2026</p>
 
 <p>This policy explains what personal data NudgeStack collects, why, how long we keep it, who we share it with, and the choices and rights you have. It applies to the NudgeStack portal, the NudgeStack API and this website (together, the "Service").</p>
 
@@ -25,7 +25,7 @@
 <h2 id="roles">2. Our role</h2>
 <ul>
 <li><strong>Business users and Business account data:</strong> we decide why and how this data is processed, so we are the <em>Data Fiduciary</em> under India's Digital Personal Data Protection Act, 2023 ("DPDP Act").</li>
-<li><strong>End-customer data</strong> (phone numbers, WhatsApp user IDs and profile names, verification records, messages and files, contact details and payment requests): we process it only on behalf of, and on the instructions of, the Business that requested the verification. The Business is the Data Fiduciary and we are its <em>Data Processor</em>, under our <a href="dpa.html">Data Processing Agreement</a>. End customers should contact the Business first about their data; we help the Business respond.</li>
+<li><strong>End-customer data</strong> (phone numbers, WhatsApp user IDs and profile names, verification records, messages and files, contact details the Business saves or imports, campaign results and link clicks, and payment requests): we process it only on behalf of, and on the instructions of, the Business that requested the verification. The Business is the Data Fiduciary and we are its <em>Data Processor</em>, under our <a href="dpa.html">Data Processing Agreement</a>. End customers should contact the Business first about their data; we help the Business respond.</li>
 </ul>
 
 <h2 id="data-we-collect">3. Data we collect</h2>
@@ -72,6 +72,9 @@
 <li>Answers End customers give in the Business's in-chat forms (WhatsApp Flows), including photos and documents they upload. The Business decides what its forms ask; if a form asks for sensitive data such as health or identity documents, the Business is responsible for the legal basis and notice. For forms that fetch live data from the Business, we pass each screen between WhatsApp and the Business's server and keep only a short call record (time, outcome, timing), never the screen data.</li>
 <li>Carts and orders: products, quantities, prices, the End customer's note and order status. We do not store the Business's product catalog; it stays in the Business's Meta catalog.</li>
 <li>Opt-ins: when an End customer joins the Business's messages through an opt-in link, the time, the link and any promo code shown.</li>
+<li>Contacts the Business saves or imports (for example from a CSV file): phone number, name, the tags and custom fields the Business defines, and the consent record (whether the End customer agreed to marketing, how and when). When the Business imports a file, it confirms that every contact in it agreed to receive its messages; we record that confirmation and the time.</li>
+<li>Campaign results: which End customers received, read, replied to or tapped a button in a campaign message, and orders, payments and opt-outs that followed it.</li>
+<li>Campaign link clicks: when an End customer opens a tracked link in a campaign message, the time, which link, and whether a browser or an automated preview opened it. We do not store the network address or device details with the click (like every request, it appears in our security logs, section 3.5). The link then forwards to the Business's own page, which the Business's privacy policy covers.</li>
 <li>Where an End customer came from: the ad, chat link, QR code or opt-in link that started the chat, including Meta's ad identifiers and ad click identifier.</li>
 <li>Support cases: who handled a chat, its status, and internal notes the Business's team writes.</li>
 <li>Files the Business uploads to send in replies.</li>
@@ -128,7 +131,10 @@
 <tr><td>Verification and delivery records (including End-customer phone numbers)</td><td>1 year from creation, then deleted automatically</td></tr>
 <tr><td>Meta notifications (raw)</td><td>7 days, then deleted automatically</td></tr>
 <tr><td>Messages the Business sends (notifications, campaign messages)</td><td>Record kept 1 year from creation; message variables, file links and coupon codes cleared 30 days after the message finished</td></tr>
-<tr><td>Campaigns</td><td>1 year after the campaign finished</td></tr>
+<tr><td>Campaigns</td><td>1 year after the campaign finished; a draft never scheduled is cancelled 30 days after it was created</td></tr>
+<tr><td>Saved contacts, tags, custom fields and consent records</td><td>Until the Business removes or erases the contact, or closes its account</td></tr>
+<tr><td>Contact import jobs (counts and up to 100 sample error rows)</td><td>The file's rows are deleted as they are imported; the job record 30 days after the import ended</td></tr>
+<tr><td>Campaign link clicks</td><td>1 year from the click, or earlier when its campaign is deleted</td></tr>
 <tr><td>Conversations (messages and files to and from End customers)</td><td>1 year, or 30, 90 or 180 days if the Business chooses; files are deleted with their messages. The Business can erase an End customer at any time, which deletes their contact details, messages and files</td></tr>
 <tr><td>Payment requests and refunds</td><td>1 year from creation, then deleted automatically</td></tr>
 <tr><td>Events sent to the Business's webhook endpoints</td><td>30 days, then deleted automatically</td></tr>

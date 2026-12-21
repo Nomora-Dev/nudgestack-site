@@ -6,6 +6,10 @@ NudgeStack hosts a remote [Model Context Protocol](https://modelcontextprotocol.
 - **Transport:** Streamable HTTP, stateless (one JSON answer per request).
 - **Protocol:** MCP 2026-07-28; clients on older versions are served too.
 
+[Add to Cursor](https://cursor.com/en/install-mcp?config=eyJoZWFkZXJzIjp7IkF1dGhvcml6YXRpb24iOiJCZWFyZXIgJHtlbnY6TlVER0VTVEFDS19BR0VOVF9LRVl9In0sInVybCI6Imh0dHBzOi8vYXBpLm51ZGdlc3RhY2suY28uaW4vbWNwIn0%3D&name=nudgestack) · [Add to VS Code](https://vscode.dev/redirect/mcp/install?config=%7B%22headers%22%3A%7B%22Authorization%22%3A%22Bearer+%24%7Binput%3Anudgestack-agent-key%7D%22%7D%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fapi.nudgestack.co.in%2Fmcp%22%7D&inputs=%5B%7B%22type%22%3A%22promptString%22%2C%22id%22%3A%22nudgestack-agent-key%22%2C%22description%22%3A%22NudgeStack+agent+key%22%2C%22password%22%3Atrue%7D%5D&name=nudgestack)
+
+These links contain configuration and credential placeholders. Create an agent key on the Agent access page first. See the [Cursor](cursor.md) and [VS Code](vscode.md) setup guides for credential setup.
+
 ## Sign-in
 
 | Who connects | How | Access |

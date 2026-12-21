@@ -196,7 +196,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 | `finished_at` | string (date-time) or null | yes | When it reached a final status; null while pending or approved. |
 | `id` | string | yes | Approval request ID. |
 | `note` | string or null | yes | The decider's note, e.g. why it was rejected; null when none. |
-| `operation_id` | string | yes | The operation that waits. (One of `deleteTemplate`, `createCampaign`, `addCampaignRecipients`, `resumeCampaign`, `eraseContact`) |
+| `operation_id` | string | yes | The operation that waits. Extensible: handle unknown operations. |
 | `portal_url` | string (uri) | yes | Portal page where a person approves or rejects it. Hand it to a person; an API key can never approve. |
 | `preview` | object | yes | Details for the approver, counted when the request was made. Everything is checked again when it runs. |
 | `preview.campaign_id` | string or null | yes | Campaign involved (cmp_ ID). |

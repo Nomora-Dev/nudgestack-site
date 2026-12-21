@@ -18,7 +18,7 @@ Error codes: `authentication_required`, `business_required`, `internal_error`, `
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `approval_required` | boolean | yes | true: bulk or irreversible actions (deleteTemplate, createCampaign, addCampaignRecipients, resumeCampaign, eraseContact) answer 202 with an approval request and run only after a person approves them. Always true for AI app connections. |
+| `approval_required` | boolean | yes | true: bulk or irreversible actions (deleteTemplate, createCampaign, addCampaignRecipients, resumeCampaign, eraseContact, removeContact, deleteContactField, deleteContactTag, scheduleCampaign, testCampaign) answer 202 with an approval request and run only after a person approves them. Always true for AI app connections. |
 | `business_id` | string | yes | Business the credential acts in; read its details with getBusiness. |
 | `id` | string | yes | API key ID (key_) or connection ID (oag_). |
 | `kind` | string | yes | standard or agent (see the API key object); an AI app connection is always agent. (One of `standard`, `agent`) |

@@ -32,6 +32,7 @@ Every error response is RFC 9457 `application/problem+json` with a stable `code`
 | `approval_request_not_found` | 404 | `not_found` | Approval request not found | No approval request with this ID exists in your Business (an API key sees only the requests it made). |
 | `approval_request_not_pending` | 409 | `conflict` | Approval request already decided | The request is no longer waiting: it was approved, rejected or has expired. Read it to see its status and result. |
 | `arrival_not_found` | 404 | `not_found` | Arrival not found | No arrival with this ID exists in your Business, or it was deleted (retention period or erasure). |
+| `audience_ref_not_found` | 422 | `validation` | Segment or tag not found | The audience names a contact segment or tag that does not exist in your Business. The error lists which; GET /v1/contact-segments and GET /v1/contact-tags list them. |
 | `auth_busy` | 503 | `unavailable` | Sign-in busy | Too many password sign-ins are being processed right now. Retry in a few seconds. |
 | `authentication_required` | 401 | `authentication` | Authentication required | The request has no valid credentials, or the session has expired or was revoked. Log in again (portal) or send `Authorization: Bearer <API key>`. |
 | `auto_reply_rule_exists` | 409 | `conflict` | Auto-reply rule exists | This Sender already has a rule of this kind (one welcome and one away rule per Sender); update that rule instead. |
@@ -54,6 +55,7 @@ Every error response is RFC 9457 `application/problem+json` with a stable `code`
 | `business_required` | 409 | `conflict` | Business required | The operation needs a Business, but the user has none: create one (`POST /v1/businesses`) or accept an invitation. |
 | `campaign_not_found` | 404 | `not_found` | Campaign not found | No campaign with this ID exists in your Business, or it was deleted after the retention period. |
 | `campaign_not_modifiable` | 409 | `conflict` | Campaign cannot be changed | The campaign's status does not allow this action (for example, it is completed or cancelled). GET /v1/campaigns/{campaign_id} shows its status. |
+| `campaign_test_not_available` | 409 | `conflict` | Test send not available | Buy-now campaigns cannot be tested: each message creates a real payment request. Send one message with POST /v1/messages instead. |
 | `campaign_too_large` | 422 | `limit` | Campaign too large | The campaign would have more recipients than allowed. Split the list into several campaigns. |
 | `case_already_claimed` | 409 | `conflict` | Case already claimed | Another member holds this case; `detail` names them. Take it over (POST /v1/cases/{case_id}/take-over) if you need to answer. |
 | `case_claimed_by_other` | 409 | `conflict` | Case held by another member | Another member holds this conversation's case, so only they can reply, release or hand it over; `detail` names them. Take it over first if you need to act. |
@@ -82,7 +84,25 @@ Every error response is RFC 9457 `application/problem+json` with a stable `code`
 | `commerce_channel_rejected` | 409 | `conflict` | WhatsApp rejected the request | WhatsApp refused the change; the detail has its reason. Settings already changed stay changed: read them again. |
 | `commerce_sender_unavailable` | 409 | `conflict` | Sender unavailable | The Sender has no active WhatsApp number registered for the API, or its access was removed; reconnect it, then try again. |
 | `commerce_unavailable_on_phone_app` | 409 | `conflict` | Products are managed in the WhatsApp Business app | This number is also used with the WhatsApp Business app, which keeps its catalog to itself: WhatsApp does not let NudgeStack send products or change shopping settings for it. Use the app, or a number connected to the API only. |
+| `contact_field_choice_in_use` | 409 | `conflict` | Choice in use | Contacts still hold a choice you removed. Change their value first (saveContacts with the new choice, or null to clear it), then remove the choice. |
+| `contact_field_in_import` | 409 | `conflict` | Field used by an import | A contact import still running fills this field. Delete it once the import ended. |
+| `contact_field_in_segment` | 409 | `conflict` | Field used by a segment | A contact segment filters on this field; change that segment first. |
+| `contact_field_key_taken` | 409 | `conflict` | Field key in use | Your Business already has a custom contact field with this key. Keys are unique; choose another. |
+| `contact_field_limit_reached` | 409 | `limit` | Too many contact fields | Your Business has the maximum number of custom contact fields. Delete one you no longer use. |
+| `contact_field_not_found` | 404 | `not_found` | Contact field not found | No custom contact field with this ID exists in your Business. |
+| `contact_import_invalid` | 422 | `validation` | The contact file cannot be imported | The file has no data rows, a missing or unknown column, broken CSV, more than 100,000 rows, or too many bad rows. errors names the problems; fix the file and upload it again. |
+| `contact_import_limit_reached` | 409 | `limit` | Too many contact imports running | Your Business has the most contact imports waiting or running at once. Wait for one to finish (getContactImport), then upload again. |
+| `contact_import_not_found` | 404 | `not_found` | Contact import not found | No contact import with this ID in your Business. |
+| `contact_limit_reached` | 409 | `limit` | Too many saved contacts | Your Business has the maximum number of saved contacts. Remove contacts you no longer need, or ask NudgeStack support for a higher limit. |
 | `contact_not_found` | 404 | `not_found` | Contact not found | No contact with this ID exists in your Business, or it was deleted (retention period or erasure). |
+| `contact_segment_in_use` | 409 | `conflict` | Segment in use | A draft or scheduled campaign sends to this segment; change or cancel that campaign first. |
+| `contact_segment_limit_reached` | 409 | `limit` | Too many segments | Your Business has the most contact segments allowed; delete one you no longer use. |
+| `contact_segment_name_taken` | 409 | `conflict` | Segment name in use | Another segment has this name (ignoring case). |
+| `contact_segment_not_found` | 404 | `not_found` | Contact segment not found | No contact segment with this ID in your Business. |
+| `contact_tag_in_campaign` | 409 | `conflict` | Tag used by a campaign | A draft, scheduled or paused campaign targets this tag and has not started yet. Change or cancel the campaign first. |
+| `contact_tag_in_segment` | 409 | `conflict` | Tag used by a segment | A contact segment filters on this tag; change that segment first. |
+| `contact_tag_limit_reached` | 409 | `limit` | Too many tags | Your Business has the maximum number of tags, or a contact would have more tags than allowed. Delete unused tags (deleteContactTag) or remove tags from the contact. |
+| `contact_tag_not_found` | 404 | `not_found` | Tag not found | No tag with this ID exists in your Business. |
 | `conversation_blocked` | 409 | `conflict` | Customer blocked | You blocked this customer, so you cannot message them. Unblock them first (POST /v1/conversations/{conversation_id}/unblock). |
 | `conversation_message_not_found` | 404 | `not_found` | Conversation message not found | No message with this ID exists in this conversation, or it was deleted after the retention period. |
 | `conversation_not_found` | 404 | `not_found` | Conversation not found | No conversation with this ID exists in your Business, or it was deleted after its messages passed the retention period. |
@@ -155,6 +175,7 @@ Every error response is RFC 9457 `application/problem+json` with a stable `code`
 | `meta_asset_not_granted` | 422 | `validation` | Meta asset not granted | The phone number or Messaging account reported by Embedded Signup was not shared with NudgeStack. Run Embedded Signup again and select the number to connect. |
 | `meta_code_exchange_failed` | 422 | `validation` | Embedded Signup code rejected | Meta rejected the Embedded Signup code: it is invalid, already used or older than 5 minutes. Start a new session and run Embedded Signup again. |
 | `method_not_allowed` | 405 | `not_found` | Method not allowed | The endpoint exists but does not support this HTTP method. |
+| `no_audience_contacts` | 422 | `validation` | No contacts in the audience | The audience has no contacts with a phone number right now, so a campaign starting now would send nothing. Check the segments and tags (POST /v1/contact-segments/count), or schedule the campaign for later. |
 | `no_ready_sender` | 409 | `conflict` | No ready Sender | This Business has no WhatsApp number ready to send codes yet. Connect a WhatsApp number, then wait until its status is ready (GET /v1/senders shows status and next step). |
 | `no_valid_recipients` | 422 | `validation` | No valid recipients | None of the recipients can be sent. The error lists the problems found; fix them and send the request again. Use dry_run to check a list first. |
 | `not_acceptable` | 406 | `validation` | Not acceptable | The Accept header requests a format NudgeStack cannot produce. Use application/json. |
