@@ -1,0 +1,18 @@
+{
+  "name": "nudgestack-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check:site": "node --test tests/*.test.mjs",
+    "check:journeys": "node scripts/check-journeys.mjs",
+    "refresh:docs": "node scripts/refresh-product-docs.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2",
+    "axe-core": "4.14.1"
+  },
+  "engines": {
+    "node": ">=24 <25"
+  }
+}
