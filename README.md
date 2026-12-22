@@ -21,7 +21,7 @@ npm run check:journeys
 
 Set `WEBSITE_PREVIEW_ORIGIN` when using a different local port. Install the browser once with `npx playwright install chromium` if it is unavailable. Build-only CI installs it automatically; CI has no website deployment permissions.
 
-The build owns six authored marketing routes (Home, Built for AI, Campaigns, Conversations/forms, Commerce/payments and Developers), `assets/`, `sitemap.xml` and `robots.txt`. It also reapplies shared header/footer and canonical URLs to the existing Pricing, legal and agent HTML documents. Their inner main content is preserved byte for byte against baseline `7bc5efd`. `styles.css` and the root favicons provide the matching document identity. API/error references, generated Markdown/skills, demo and verification resources retain their original bytes and URLs.
+The build owns six authored marketing routes (Home, Built for AI, Campaigns, Conversations/forms, Commerce/payments and Developers), `assets/`, `sitemap.xml` and `robots.txt`. It also reapplies shared header/footer and canonical URLs to the existing Pricing, legal and agent HTML documents. Their inner main content is preserved byte for byte against baseline `10054ad`. `styles.css` and the root favicons provide the matching document identity. API/error references, generated Markdown/skills, demo and verification resources retain their original bytes and URLs.
 
 ## Generated documents and pricing
 
