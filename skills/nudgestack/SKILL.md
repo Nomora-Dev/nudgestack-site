@@ -2,7 +2,7 @@
 name: nudgestack
 description: Build integrations with NudgeStack, the WhatsApp platform for businesses (one-time verification codes, template messages and campaigns, two-way chats, webhooks). Use when code calls the NudgeStack API (api.nudgestack.co.in, /v1), uses the @nudgestack/node SDK, verifies NudgeStack webhooks, or connects an AI agent to NudgeStack's MCP server.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # NudgeStack integration

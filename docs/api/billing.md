@@ -6,7 +6,7 @@ NudgeStack API reference, generated from the OpenAPI document (https://nudgestac
 
 `GET /v1/billing/charges` · operation `listBillingCharges` · scope `billing:read` · agent class R (read)
 
-Plan fees: purchases, upgrades and renewals, newest first.
+Plan fees: purchases, upgrades, renewals and refunds of payments that bought nothing, newest first.
 
 Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `invalid_cursor`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
 
@@ -23,16 +23,17 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 `POST /v1/billing/charges` · operation `createBillingCharge` · scope `full` · agent class W (write)
 
-Starts a one-time payment: buying Growth or Scale from Free (step 2, after POST /v1/billing/mandates), paying after a failed renewal (your renewal date stays), or upgrading to a larger plan on the same billing period (the pro-rata difference for the rest of the period, in whole rupees). Open the returned checkout in a browser; the plan changes only when the payment is captured, and a GST tax invoice is emailed. Smaller plans and period changes apply at renewal: PUT /v1/billing/renewal. API keys need the full scope.
+Starts a payment, in one checkout: buying Growth or Scale from Free, or after Free ended (a plan that renews by autopay turns it on in the same payment: send payment_method; the plan starts when paid, and the first payment ends Free for good; refused while you have more numbers or members than the plan allows), upgrading to a plan or billing period with a higher full price (it starts when paid, with a new period from that day; you pay its full price less the unused part of your current period, in whole rupees, and nothing is kept as a balance or paid back; a change booked for the renewal is dropped; a cancelled plan is resumed first; refused while you have more numbers or members than a plan with lower limits allows), or paying a renewal autopay does not cover (a price above the autopay limit, from pay_from in GET /v1/billing/renewal; or while autopay is off, which turns it back on). Open the returned checkout in a browser; the plan changes only when the payment is captured, and a GST tax invoice is emailed. Moves to a lower price apply at renewal: PUT /v1/billing/renewal. API keys need the full scope.
 
-Error codes: `ambiguous_credentials`, `authentication_required`, `billing_change_at_renewal`, `billing_custom_plan`, `billing_mandate_required`, `billing_payment_in_progress`, `billing_profile_required`, `billing_state_changed`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `payments_unavailable`, `permission_denied`, `rate_limited`, `upstream_unavailable`, `validation_failed`.
+Error codes: `ambiguous_credentials`, `authentication_required`, `billing_change_at_renewal`, `billing_custom_plan`, `billing_payment_in_progress`, `billing_plan_too_small`, `billing_profile_required`, `billing_renewal_cancelled`, `billing_renewal_not_due`, `billing_renews_automatically`, `billing_state_changed`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `payments_unavailable`, `permission_denied`, `rate_limited`, `upstream_unavailable`, `validation_failed`.
 
 **Request body** (JSON)
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `billing_period` | string | yes | Billing period. An upgrade keeps your current one. (One of `monthly`, `annual`) |
-| `plan` | string | yes | Plan to buy, or to upgrade to. (One of `growth`, `scale`) |
+| `billing_period` | string | yes | Billing period. (One of `monthly`, `annual`) |
+| `payment_method` | string | no | Required when the payment also turns on autopay (autopay is true in GET /v1/billing/quote: a plan that renews by autopay is bought, or its renewal is paid while autopay is off): how later renewals are paid. Omit otherwise. (One of `upi`, `card`) |
+| `plan` | string | yes | Plan to buy, to upgrade to, or that renews. (One of `growth`, `scale`) |
 
 Minimal example (required fields only):
 
@@ -60,6 +61,22 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `billing_charge
 | `charge_id` | path | string | yes | Charge ID. (max length 64) |
 
 **Response 200**: [`ChargeView`](#chargeview).
+
+## Check a payment now
+
+`POST /v1/billing/charges/{charge_id}/check` · operation `checkBillingCharge` · scope `full` · agent class W (write)
+
+Asks the payment gateway about a payment whose page was closed or interrupted, and applies the answer: once captured, the plan changes and the invoice is issued. Optional: NudgeStack checks by itself every few minutes. API keys need the full scope.
+
+Error codes: `ambiguous_credentials`, `authentication_required`, `billing_charge_not_found`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `payments_unavailable`, `permission_denied`, `rate_limited`, `upstream_unavailable`, `validation_failed`.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| `charge_id` | path | string | yes | Charge ID. (max length 64) |
+
+**Response 200**: [`CheckChargeOutputBody`](#checkchargeoutputbody).
 
 ## Confirm a payment
 
@@ -130,7 +147,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `billing_docume
 
 `GET /v1/billing/mandates` · operation `listBillingMandates` · scope `billing:read` · agent class R (read)
 
-Approvals of automatic renewal debits, newest first.
+Autopay approvals, newest first.
 
 Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `invalid_cursor`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
 
@@ -143,19 +160,19 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 **Response 200**: a page of [`MandateView`](#mandateview) in `data`; pass `next_cursor` as `cursor` for the next page (empty on the last page).
 
-## Approve automatic renewals
+## Turn autopay on
 
 `POST /v1/billing/mandates` · operation `createBillingMandate` · scope `full` · agent class W (write)
 
-Starts the one-time approval of automatic debits for your plan's renewals (step 1 of buying a plan, or a change of payment method). Open the returned checkout in a browser: the customer approves in their UPI app (₹1, refunded), with card OTP (₹1, refunded) or by netbanking / debit card / Aadhaar for eMandate (₹0). Renewals then debit on the renewal date without asking again (up to ₹15,000 for UPI and card; annual plans need eMandate). After approval, send the checkout's result to POST /v1/billing/mandates/{mandate_id}/confirm. API keys need the full scope.
+Turns autopay on for a paid plan that renews by autopay (autopay_periods in GET /v1/plans) without paying now: back on after it was paused, cancelled or rejected at your bank, or with another UPI ID or card. Buying such a plan turns autopay on in its own payment (POST /v1/billing/charges); this is not needed then. Open the returned checkout in a browser: the customer approves in their UPI app or with card OTP (₹1, refunded). Renewals then debit the plan fee on the renewal date without asking again (up to ₹15,000 a debit). After approval, send the checkout's result to POST /v1/billing/mandates/{mandate_id}/confirm. API keys need the full scope.
 
-Error codes: `ambiguous_credentials`, `authentication_required`, `billing_profile_required`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `payments_unavailable`, `permission_denied`, `rate_limited`, `upstream_unavailable`, `validation_failed`.
+Error codes: `ambiguous_credentials`, `authentication_required`, `billing_autopay_unavailable`, `billing_custom_plan`, `billing_profile_required`, `billing_state_changed`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `payments_unavailable`, `permission_denied`, `rate_limited`, `upstream_unavailable`, `validation_failed`.
 
 **Request body** (JSON)
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `method` | string | yes | How renewals are paid. Annual plans need emandate. (One of `upi`, `card`, `emandate`) |
+| `method` | string | yes | How monthly renewals are paid. (One of `upi`, `card`) |
 
 Minimal example (required fields only):
 
@@ -171,7 +188,7 @@ Minimal example (required fields only):
 
 `GET /v1/billing/mandates/{mandate_id}` · operation `getBillingMandate` · scope `billing:read` · agent class R (read)
 
-One approval of automatic renewal debits.
+One autopay approval.
 
 Error codes: `ambiguous_credentials`, `authentication_required`, `billing_mandate_not_found`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
 
@@ -183,7 +200,23 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `billing_mandat
 
 **Response 200**: [`MandateView`](#mandateview).
 
-## Confirm a mandate approval
+## Check autopay now
+
+`POST /v1/billing/mandates/{mandate_id}/check` · operation `checkBillingMandate` · scope `full` · agent class W (write)
+
+Asks the payment gateway about an autopay approval whose page was closed or interrupted, or that the bank is confirming, and applies the answer. Optional: NudgeStack checks by itself every few minutes. API keys need the full scope.
+
+Error codes: `ambiguous_credentials`, `authentication_required`, `billing_mandate_not_found`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `payments_unavailable`, `permission_denied`, `rate_limited`, `upstream_unavailable`, `validation_failed`.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| `mandate_id` | path | string | yes | Mandate ID. (max length 64) |
+
+**Response 200**: [`CheckMandateOutputBody`](#checkmandateoutputbody).
+
+## Confirm turning autopay on
 
 `POST /v1/billing/mandates/{mandate_id}/confirm` · operation `confirmBillingMandate` · scope `full` · agent class W (write)
 
@@ -271,11 +304,28 @@ Minimal example (required fields only):
 
 **Response 200**: [`ProfileView`](#profileview).
 
+## Price a plan payment
+
+`GET /v1/billing/quote` · operation `getBillingQuote` · scope `billing:read` · agent class R (read)
+
+What POST /v1/billing/charges with the same plan and billing period would cost now, incl. GST, and for upgrades how the price is made up. Starts nothing. Refused for the same reasons the payment would be.
+
+Error codes: `ambiguous_credentials`, `authentication_required`, `billing_change_at_renewal`, `billing_custom_plan`, `billing_payment_in_progress`, `billing_plan_too_small`, `billing_profile_required`, `billing_renewal_cancelled`, `billing_renewal_not_due`, `billing_renews_automatically`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| `plan` | query | string | yes | Plan to buy, to upgrade to, or that renews. (One of `growth`, `scale`) |
+| `billing_period` | query | string | yes | Billing period. (One of `monthly`, `annual`) |
+
+**Response 200**: [`QuoteView`](#quoteview).
+
 ## Get your renewal
 
 `GET /v1/billing/renewal` · operation `getBillingRenewal` · scope `billing:read` · agent class R (read)
 
-What happens at the end of your period: whether and on which date the plan renews, the amount debited, the mandate used, and a renewal debit in progress. The debit falls on the same day of the month as your purchase; your bank notifies you the day before.
+What happens at the end of your period: whether and on which date the plan renews, the amount, how it is paid (autopay, or a payment for annual plans), the autopay mandate and a renewal debit in progress. Autopay's state is read from the bank when last read more than a few minutes ago.
 
 Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
 
@@ -285,17 +335,17 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 `PUT /v1/billing/renewal` · operation `setBillingRenewal` · scope `full` · agent class W (write)
 
-Cancel (renews false: no more charges, the paid period runs out, then Free; no refund), resume, or choose the plan and billing period that start at the next renewal (a smaller plan, or monthly ⇄ annual). After a failed renewal, renews false stops the retries. Refused while a renewal debit is with the bank. API keys need the full scope.
+Cancel (renews false: no more charges, the paid period runs out, then the plan ends; no refund), resume, or choose the plan and billing period that start at the next renewal (one with a lower full price: a dearer one is paid and starts now, POST /v1/billing/charges). Your WhatsApp numbers and members must fit the plan you choose; until it starts, its lower limits apply when you add numbers or members. Cancelling drops a change booked for the renewal and ends autopay when the period ends; resuming before then keeps it. Refused while a renewal debit is with the bank. API keys need the full scope.
 
-Error codes: `ambiguous_credentials`, `authentication_required`, `billing_custom_plan`, `billing_mandate_required`, `billing_mandate_unsuitable`, `billing_not_renewable`, `billing_payment_in_progress`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
+Error codes: `ambiguous_credentials`, `authentication_required`, `billing_change_now`, `billing_custom_plan`, `billing_next_period_paid`, `billing_not_renewable`, `billing_payment_in_progress`, `billing_plan_too_small`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
 
 **Request body** (JSON)
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `billing_period` | string | no | Billing period from the next renewal; omit to keep. Annual needs an eMandate. (One of `monthly`, `annual`) |
-| `plan` | string | no | Plan from the next renewal; omit to keep. A larger plan now: POST /v1/billing/charges. (One of `growth`, `scale`) |
-| `renews` | boolean | yes | false cancels: no more charges, the paid period runs out, then Free (no refund). true resumes. |
+| `billing_period` | string | no | Billing period from the next renewal; omit to keep. Ignored when cancelling. (One of `monthly`, `annual`) |
+| `plan` | string | no | Plan from the next renewal; omit to keep (resuming a cancelled plan: the current one). Ignored when cancelling. A dearer plan: POST /v1/billing/charges. (One of `growth`, `scale`) |
+| `renews` | boolean | yes | false cancels: no more charges, the paid period runs out, then the plan ends (no refund). true resumes. |
 
 Minimal example (required fields only):
 
@@ -331,14 +381,15 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 | `from_plan` | string or null | yes | Upgrades: the plan paid up from; null otherwise. (One of `growth`, `scale`, `<nil>`) |
 | `id` | string | yes | Charge ID. |
 | `invoice_id` | string or null | yes | The GST tax invoice for the payment (GET /v1/billing/documents/{id}); null until captured. |
-| `kind` | string | yes | purchase: a plan bought from Free. upgrade: the pro-rata difference to a larger plan for the rest of the period. renewal: the next period, debited automatically on the renewal date. Extensible: ignore unknown kinds. |
+| `kind` | string | yes | purchase: a plan bought from Free (it also turns on autopay when the plan renews by autopay). upgrade: a move to a dearer plan, which starts when paid for its full price less the unused part of the period before. renewal: the next period, debited by autopay on the renewal date or paid by you. Extensible: ignore unknown kinds. |
 | `last_failure_code` | string or null | yes | The bank's or gateway's code for the last failure; null if none. |
-| `mandate_id` | string or null | yes | Renewals: the mandate debited; null otherwise. |
+| `mandate_id` | string or null | yes | The autopay mandate this payment turned on, or the one a renewal debited; null otherwise. |
 | `open_until` | string (date-time) | yes | While open: when it expires (checkout) or fails (debit) without a payment (UTC). |
 | `period_end` | string (date-time) or null | yes | End of the service period paid for (UTC). |
 | `period_start` | string (date-time) or null | yes | Start of the service period paid for (UTC); a purchase's is set when paid. |
 | `plan` | string | yes | Plan paid for. (One of `growth`, `scale`) |
-| `status` | string | yes | open: waiting for payment (checkout open, or the bank is processing the debit). captured: paid; the plan changed and an invoice was issued. unapplied: paid, but your plan had changed meanwhile, so nothing was bought; NudgeStack refunds it. failed: the debit failed. expired: the checkout closed unpaid. Extensible: treat unknown states as not paid. |
+| `refunded_at` | string (date-time) or null | yes | When a payment that bought nothing was refunded (UTC); null otherwise. |
+| `status` | string | yes | open: waiting for payment (payment page open, or the bank is processing the debit). captured: paid; the plan changed and an invoice was issued. unapplied: paid, but your plan had changed meanwhile, so nothing was bought; the refund is on its way. refunded: that payment was refunded in full. failed: the payment failed. expired: the payment page closed unpaid. Extensible: treat unknown states as not paid. |
 | `tax_minor` | integer (int64) | yes | GST, minor units. (min 0) |
 | `taxable_minor` | integer (int64) | yes | Fee before tax, minor units (whole rupees). (min 100) |
 | `total_minor` | integer (int64) | yes | Amount paid, minor units. (min 100) |
@@ -356,28 +407,58 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 | `charge.from_plan` | string or null | yes | Upgrades: the plan paid up from; null otherwise. (One of `growth`, `scale`, `<nil>`) |
 | `charge.id` | string | yes | Charge ID. |
 | `charge.invoice_id` | string or null | yes | The GST tax invoice for the payment (GET /v1/billing/documents/{id}); null until captured. |
-| `charge.kind` | string | yes | purchase: a plan bought from Free. upgrade: the pro-rata difference to a larger plan for the rest of the period. renewal: the next period, debited automatically on the renewal date. Extensible: ignore unknown kinds. |
+| `charge.kind` | string | yes | purchase: a plan bought from Free (it also turns on autopay when the plan renews by autopay). upgrade: a move to a dearer plan, which starts when paid for its full price less the unused part of the period before. renewal: the next period, debited by autopay on the renewal date or paid by you. Extensible: ignore unknown kinds. |
 | `charge.last_failure_code` | string or null | yes | The bank's or gateway's code for the last failure; null if none. |
-| `charge.mandate_id` | string or null | yes | Renewals: the mandate debited; null otherwise. |
+| `charge.mandate_id` | string or null | yes | The autopay mandate this payment turned on, or the one a renewal debited; null otherwise. |
 | `charge.open_until` | string (date-time) | yes | While open: when it expires (checkout) or fails (debit) without a payment (UTC). |
 | `charge.period_end` | string (date-time) or null | yes | End of the service period paid for (UTC). |
 | `charge.period_start` | string (date-time) or null | yes | Start of the service period paid for (UTC); a purchase's is set when paid. |
 | `charge.plan` | string | yes | Plan paid for. (One of `growth`, `scale`) |
-| `charge.status` | string | yes | open: waiting for payment (checkout open, or the bank is processing the debit). captured: paid; the plan changed and an invoice was issued. unapplied: paid, but your plan had changed meanwhile, so nothing was bought; NudgeStack refunds it. failed: the debit failed. expired: the checkout closed unpaid. Extensible: treat unknown states as not paid. |
+| `charge.refunded_at` | string (date-time) or null | yes | When a payment that bought nothing was refunded (UTC); null otherwise. |
+| `charge.status` | string | yes | open: waiting for payment (payment page open, or the bank is processing the debit). captured: paid; the plan changed and an invoice was issued. unapplied: paid, but your plan had changed meanwhile, so nothing was bought; the refund is on its way. refunded: that payment was refunded in full. failed: the payment failed. expired: the payment page closed unpaid. Extensible: treat unknown states as not paid. |
 | `charge.tax_minor` | integer (int64) | yes | GST, minor units. (min 0) |
 | `charge.taxable_minor` | integer (int64) | yes | Fee before tax, minor units (whole rupees). (min 100) |
 | `charge.total_minor` | integer (int64) | yes | Amount paid, minor units. (min 100) |
 | `checkout` | object | yes | Open this payment page to pay. |
-| `checkout.amount_minor` | integer (int64) | yes | Amount the page asks for, minor units: the fee, or the mandate approval (₹1 refunded for UPI and card, 0 for eMandate). (min 0) |
+| `checkout.amount_minor` | integer (int64) | yes | Amount the page asks for, minor units: the fee incl. GST, or ₹1 (refunded) to turn autopay on without a payment. (min 100) |
 | `checkout.currency` | string | yes | ISO 4217 currency. |
-| `checkout.customer_id` | string or null | yes | Mandates: the gateway customer (customer_id); null for one-time payments. |
+| `checkout.customer_id` | string or null | yes | Autopay: the gateway customer (customer_id); null for one-time payments. |
 | `checkout.expires_at` | string (date-time) | yes | The checkout closes then (UTC); start again after it. |
 | `checkout.key_id` | string | yes | Public key to open the gateway's checkout with (key). |
-| `checkout.method` | string or null | yes | Mandates: the method to show; null for one-time payments (any method). (One of `upi`, `card`, `emandate`, `<nil>`) |
+| `checkout.method` | string or null | yes | Autopay: the method to show; null for one-time payments. (One of `upi`, `card`, `<nil>`) |
+| `checkout.methods` | array of string | yes | Payment methods to offer on the page (upi, card, netbanking). |
 | `checkout.order_id` | string | yes | Gateway order to pay (order_id). |
 | `checkout.provider` | string | yes | Payment gateway whose page to open. |
-| `checkout.recurring` | boolean | yes | true: open the checkout with recurring set (a mandate approval). |
+| `checkout.recurring` | boolean | yes | true: the payment also turns on autopay; open the checkout with recurring set. |
 | `checkout.script_url` | string (uri) | yes | The gateway's browser checkout script to load. |
+
+### CheckChargeOutputBody
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `attempt` | string | yes | The last attempt on the payment page while it is unsettled. none: nothing under way. started: the customer began and is not known to have finished; they may have left. submitted: the customer finished and the bank has not confirmed yet; do not ask them to pay again. failed: refused, see failure_reason. Extensible: treat unknown states as none. |
+| `charge` | object | yes | The payment as it stands now. |
+| `charge.billing_period` | string | yes | Billing period paid for. (One of `monthly`, `annual`) |
+| `charge.captured_at` | string (date-time) or null | yes | When the payment was captured (UTC); null until then. |
+| `charge.created_at` | string (date-time) | yes | When the charge started (UTC). |
+| `charge.currency` | string | yes | ISO 4217 currency. |
+| `charge.failed_attempts` | integer (int32) | yes | Payment attempts that failed. (min 0) |
+| `charge.from_plan` | string or null | yes | Upgrades: the plan paid up from; null otherwise. (One of `growth`, `scale`, `<nil>`) |
+| `charge.id` | string | yes | Charge ID. |
+| `charge.invoice_id` | string or null | yes | The GST tax invoice for the payment (GET /v1/billing/documents/{id}); null until captured. |
+| `charge.kind` | string | yes | purchase: a plan bought from Free (it also turns on autopay when the plan renews by autopay). upgrade: a move to a dearer plan, which starts when paid for its full price less the unused part of the period before. renewal: the next period, debited by autopay on the renewal date or paid by you. Extensible: ignore unknown kinds. |
+| `charge.last_failure_code` | string or null | yes | The bank's or gateway's code for the last failure; null if none. |
+| `charge.mandate_id` | string or null | yes | The autopay mandate this payment turned on, or the one a renewal debited; null otherwise. |
+| `charge.open_until` | string (date-time) | yes | While open: when it expires (checkout) or fails (debit) without a payment (UTC). |
+| `charge.period_end` | string (date-time) or null | yes | End of the service period paid for (UTC). |
+| `charge.period_start` | string (date-time) or null | yes | Start of the service period paid for (UTC); a purchase's is set when paid. |
+| `charge.plan` | string | yes | Plan paid for. (One of `growth`, `scale`) |
+| `charge.refunded_at` | string (date-time) or null | yes | When a payment that bought nothing was refunded (UTC); null otherwise. |
+| `charge.status` | string | yes | open: waiting for payment (payment page open, or the bank is processing the debit). captured: paid; the plan changed and an invoice was issued. unapplied: paid, but your plan had changed meanwhile, so nothing was bought; the refund is on its way. refunded: that payment was refunded in full. failed: the payment failed. expired: the payment page closed unpaid. Extensible: treat unknown states as not paid. |
+| `charge.tax_minor` | integer (int64) | yes | GST, minor units. (min 0) |
+| `charge.taxable_minor` | integer (int64) | yes | Fee before tax, minor units (whole rupees). (min 100) |
+| `charge.total_minor` | integer (int64) | yes | Amount paid, minor units. (min 100) |
+| `failure_reason` | string or null | yes | Why the attempt failed, in the bank's or gateway's words, for the customer; null otherwise. |
 
 ### DocumentView
 
@@ -412,44 +493,64 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `card_expires_at` | string (date-time) or null | yes | Cards: when the card stops working (UTC); null otherwise. |
+| `card_expires_at` | string (date-time) or null | yes | Always null: of a card only the last 4 digits and its network are kept. Do not use. |
 | `confirmed_at` | string (date-time) or null | yes | When the bank confirmed it (UTC); null until then. |
 | `created_at` | string (date-time) | yes | When the approval started (UTC). |
 | `currency` | string | yes | ISO 4217 currency. |
-| `display` | string or null | yes | The payment instrument without secrets; null until known. |
-| `ended_at` | string (date-time) or null | yes | When it became rejected, revoked or abandoned (UTC); null while usable. |
+| `display` | string or null | yes | The payment instrument, recognisable but partly hidden: the UPI ID, or the card network and last 4 digits; null until the bank confirms. |
+| `ended_at` | string (date-time) or null | yes | When it became rejected, revoked, abandoned or cancelled (UTC); null while usable. |
 | `id` | string | yes | Mandate ID. |
-| `max_amount_minor` | integer (int64) | yes | Largest single debit approved, in minor units: ₹15,000 for UPI and card (debits within it need no approval each time), ₹50,000 for eMandate. (min 100) |
-| `method` | string | yes | upi: UPI Autopay. card: a debit or credit card. emandate: eMandate (e-NACH) by netbanking, debit card or Aadhaar; the only method for annual plans. Extensible: show unknown methods by display. |
-| `status` | string | yes | created: approval page not finished. pending: approved, the bank confirms (eMandate: up to a working day). active: renewals debit it. paused: paused by you in your UPI app or bank; renewals fail until resumed. rejected: the bank refused it. revoked: cancelled by you at your bank or UPI app. abandoned: the approval page closed unfinished. Extensible: treat unknown states as not usable. |
+| `max_amount_minor` | integer (int64) | yes | Largest single debit approved, in minor units: ₹15,000, the most banks allow without asking you each time. Each renewal debits only the plan fee. (min 100) |
+| `method` | string | yes | upi: UPI Autopay. card: a debit or credit card. Extensible: show unknown methods by display. |
+| `status` | string | yes | created: payment page not finished. pending: approved, the bank confirms (usually within minutes). active: monthly renewals debit it. paused: paused by you in your UPI app or bank; renewals are not debited until resumed. rejected: the bank refused it. revoked: cancelled by you in your UPI app or bank. abandoned: the payment page closed unfinished. cancelled: ended by NudgeStack once no plan needed it (cancelled plan, annual plan, or replaced). Extensible: treat unknown states as not usable. |
 | `status_reason` | string or null | yes | Why the approval failed or ended, as the bank or gateway said; null otherwise. |
 
 ### MandateCheckoutBody
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `checkout` | object | yes | Open this payment page so the customer approves automatic debits. |
-| `checkout.amount_minor` | integer (int64) | yes | Amount the page asks for, minor units: the fee, or the mandate approval (₹1 refunded for UPI and card, 0 for eMandate). (min 0) |
+| `checkout` | object | yes | Open this payment page to turn autopay on. |
+| `checkout.amount_minor` | integer (int64) | yes | Amount the page asks for, minor units: the fee incl. GST, or ₹1 (refunded) to turn autopay on without a payment. (min 100) |
 | `checkout.currency` | string | yes | ISO 4217 currency. |
-| `checkout.customer_id` | string or null | yes | Mandates: the gateway customer (customer_id); null for one-time payments. |
+| `checkout.customer_id` | string or null | yes | Autopay: the gateway customer (customer_id); null for one-time payments. |
 | `checkout.expires_at` | string (date-time) | yes | The checkout closes then (UTC); start again after it. |
 | `checkout.key_id` | string | yes | Public key to open the gateway's checkout with (key). |
-| `checkout.method` | string or null | yes | Mandates: the method to show; null for one-time payments (any method). (One of `upi`, `card`, `emandate`, `<nil>`) |
+| `checkout.method` | string or null | yes | Autopay: the method to show; null for one-time payments. (One of `upi`, `card`, `<nil>`) |
+| `checkout.methods` | array of string | yes | Payment methods to offer on the page (upi, card, netbanking). |
 | `checkout.order_id` | string | yes | Gateway order to pay (order_id). |
 | `checkout.provider` | string | yes | Payment gateway whose page to open. |
-| `checkout.recurring` | boolean | yes | true: open the checkout with recurring set (a mandate approval). |
+| `checkout.recurring` | boolean | yes | true: the payment also turns on autopay; open the checkout with recurring set. |
 | `checkout.script_url` | string (uri) | yes | The gateway's browser checkout script to load. |
 | `mandate` | object | yes | The mandate, created. |
-| `mandate.card_expires_at` | string (date-time) or null | yes | Cards: when the card stops working (UTC); null otherwise. |
+| `mandate.card_expires_at` | string (date-time) or null | yes | Always null: of a card only the last 4 digits and its network are kept. Do not use. |
 | `mandate.confirmed_at` | string (date-time) or null | yes | When the bank confirmed it (UTC); null until then. |
 | `mandate.created_at` | string (date-time) | yes | When the approval started (UTC). |
 | `mandate.currency` | string | yes | ISO 4217 currency. |
-| `mandate.display` | string or null | yes | The payment instrument without secrets; null until known. |
-| `mandate.ended_at` | string (date-time) or null | yes | When it became rejected, revoked or abandoned (UTC); null while usable. |
+| `mandate.display` | string or null | yes | The payment instrument, recognisable but partly hidden: the UPI ID, or the card network and last 4 digits; null until the bank confirms. |
+| `mandate.ended_at` | string (date-time) or null | yes | When it became rejected, revoked, abandoned or cancelled (UTC); null while usable. |
 | `mandate.id` | string | yes | Mandate ID. |
-| `mandate.max_amount_minor` | integer (int64) | yes | Largest single debit approved, in minor units: ₹15,000 for UPI and card (debits within it need no approval each time), ₹50,000 for eMandate. (min 100) |
-| `mandate.method` | string | yes | upi: UPI Autopay. card: a debit or credit card. emandate: eMandate (e-NACH) by netbanking, debit card or Aadhaar; the only method for annual plans. Extensible: show unknown methods by display. |
-| `mandate.status` | string | yes | created: approval page not finished. pending: approved, the bank confirms (eMandate: up to a working day). active: renewals debit it. paused: paused by you in your UPI app or bank; renewals fail until resumed. rejected: the bank refused it. revoked: cancelled by you at your bank or UPI app. abandoned: the approval page closed unfinished. Extensible: treat unknown states as not usable. |
+| `mandate.max_amount_minor` | integer (int64) | yes | Largest single debit approved, in minor units: ₹15,000, the most banks allow without asking you each time. Each renewal debits only the plan fee. (min 100) |
+| `mandate.method` | string | yes | upi: UPI Autopay. card: a debit or credit card. Extensible: show unknown methods by display. |
+| `mandate.status` | string | yes | created: payment page not finished. pending: approved, the bank confirms (usually within minutes). active: monthly renewals debit it. paused: paused by you in your UPI app or bank; renewals are not debited until resumed. rejected: the bank refused it. revoked: cancelled by you in your UPI app or bank. abandoned: the payment page closed unfinished. cancelled: ended by NudgeStack once no plan needed it (cancelled plan, annual plan, or replaced). Extensible: treat unknown states as not usable. |
+| `mandate.status_reason` | string or null | yes | Why the approval failed or ended, as the bank or gateway said; null otherwise. |
+
+### CheckMandateOutputBody
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `attempt` | string | yes | The last attempt on the payment page while it is unsettled. none: nothing under way. started: the customer began and is not known to have finished; they may have left. submitted: the customer finished and the bank has not confirmed yet; do not ask them to pay again. failed: refused, see failure_reason. Extensible: treat unknown states as none. |
+| `failure_reason` | string or null | yes | Why the attempt failed, in the bank's or gateway's words, for the customer; null otherwise. |
+| `mandate` | object | yes | The mandate as it stands now. |
+| `mandate.card_expires_at` | string (date-time) or null | yes | Always null: of a card only the last 4 digits and its network are kept. Do not use. |
+| `mandate.confirmed_at` | string (date-time) or null | yes | When the bank confirmed it (UTC); null until then. |
+| `mandate.created_at` | string (date-time) | yes | When the approval started (UTC). |
+| `mandate.currency` | string | yes | ISO 4217 currency. |
+| `mandate.display` | string or null | yes | The payment instrument, recognisable but partly hidden: the UPI ID, or the card network and last 4 digits; null until the bank confirms. |
+| `mandate.ended_at` | string (date-time) or null | yes | When it became rejected, revoked, abandoned or cancelled (UTC); null while usable. |
+| `mandate.id` | string | yes | Mandate ID. |
+| `mandate.max_amount_minor` | integer (int64) | yes | Largest single debit approved, in minor units: ₹15,000, the most banks allow without asking you each time. Each renewal debits only the plan fee. (min 100) |
+| `mandate.method` | string | yes | upi: UPI Autopay. card: a debit or credit card. Extensible: show unknown methods by display. |
+| `mandate.status` | string | yes | created: payment page not finished. pending: approved, the bank confirms (usually within minutes). active: monthly renewals debit it. paused: paused by you in your UPI app or bank; renewals are not debited until resumed. rejected: the bank refused it. revoked: cancelled by you in your UPI app or bank. abandoned: the payment page closed unfinished. cancelled: ended by NudgeStack once no plan needed it (cancelled plan, annual plan, or replaced). Extensible: treat unknown states as not usable. |
 | `mandate.status_reason` | string or null | yes | Why the approval failed or ended, as the bank or gateway said; null otherwise. |
 
 ### PlanView
@@ -458,6 +559,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 |---|---|---|---|
 | `billing_period` | string | yes | How often the plan renews. Free runs monthly periods. (One of `monthly`, `annual`) |
 | `currency` | string | yes | ISO 4217 currency of every amount. |
+| `free_ends_at` | string (date-time) | yes | When the Free plan ends for your Business (UTC), 2 months after it was created, or when it first paid for a plan, whichever came first. Later than this without a paid plan, sending stops; customer messages still arrive. |
 | `limits` | object | yes | Quotas in force this period. |
 | `limits.included_messages` | integer (int64) | yes | Messages Meta charges for that the plan includes each month, on monthly and annual plans alike. Sending stops when they are used up, on every plan (no overage). Meta's free messages (e.g. service replies within its free allowance) and messages customers send are not counted. (min 1) |
 | `limits.max_members` | integer (int64) | yes | Active members the Business may have. (min 1) |
@@ -465,7 +567,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 | `limits.retention_days` | integer (int64) | yes | Longest time chats, media and related records are kept. (One of `30`, `90`, `180`, `365`) |
 | `limits.storage_bytes` | integer (int64) | yes | Files the Business stores (uploads, media), in bytes. (min 1) |
 | `name` | string | yes | Display name. |
-| `period_end` | string (date-time) | yes | End of the current period (UTC): usage resets then. A paid plan continues only once its next fee is captured; otherwise the Business moves to Free at this time. |
+| `period_end` | string (date-time) | yes | End of the current period (UTC): usage resets then. A paid plan continues only once its next fee is captured; otherwise it ends at this time and sending stops. |
 | `period_start` | string (date-time) | yes | Start of the current period (UTC). |
 | `plan` | string | yes | Plan ID. (One of `free`, `growth`, `scale`, `custom`) |
 | `retention_floor_days` | integer (int64) or null | yes | After a move to a plan with shorter retention, records are kept this many days until retention_floor_until; null otherwise. (One of `30`, `90`, `180`, `365`, `<nil>`) |
@@ -486,11 +588,33 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 | `state_code` | string | yes | GST state code of your address (e.g. 27 Maharashtra, 29 Karnataka): the place of supply, which decides CGST + SGST or IGST. (One of `01`, `02`, `03`, `04`, `05`, `06`, `07`, `08`, `09`, `10`, `11`, `12`, `13`, `14`, `15`, `16`, `17`, `18`, `19`, `20`, `21`, `22`, `23`, `24`, `26`, `27`, `29`, `30`, `31`, `32`, `33`, `34`, `35`, `36`, `37`, `38`, `97`) |
 | `updated_at` | string (date-time) | yes | Last change (UTC). |
 
+### QuoteView
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `autopay` | boolean | yes | true: the payment also turns on autopay, so payment_method is required to start it. |
+| `currency` | string | yes | ISO 4217 currency. |
+| `kind` | string | yes | What the payment would be (see ChargeView). |
+| `proration` | ProrationView or null | yes | Upgrades: how the price is made up, in whole rupees, at least 1 rupee; null otherwise. |
+| `proration.days_in_month` | number (double) | yes | Days in that month. (min 0) |
+| `proration.days_left` | number (double) | yes | Days left in the current month of your plan, to one decimal; the price uses the exact time. (min 0) |
+| `proration.fee_minor` | integer (int64) | yes | Full price of the new plan for a whole period before tax, minor units. (min 0) |
+| `proration.included_messages` | integer (int64) | yes | Billable messages included in that month. (min 0) |
+| `proration.limited_by` | string | yes | What is unused of the current month: the smaller share of the days left and the messages left. Extensible. |
+| `proration.messages_left` | integer (int64) | yes | Included billable messages left in that month. (min 0) |
+| `proration.months_after` | integer (int64) | yes | Annual plans: whole months left after the current one, taken off in full. (min 0) |
+| `proration.next_paid_minor` | integer (int64) | yes | Part of unused_minor for a next period that is paid already, minor units. (min 0) |
+| `proration.period_end` | string (date-time) | yes | End of the new period if you pay now (UTC). |
+| `proration.unused_minor` | integer (int64) | yes | Taken off it: the unused part of what you paid for the current period, minor units. taxable_minor is fee_minor less this. (min 0) |
+| `tax_minor` | integer (int64) | yes | GST, minor units. (min 0) |
+| `taxable_minor` | integer (int64) | yes | Fee before tax, minor units (whole rupees). (min 100) |
+| `total_minor` | integer (int64) | yes | Amount to pay, minor units. (min 100) |
+
 ### RenewalView
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `awaiting_payment_until` | string (date-time) or null | yes | While awaiting_payment: when the plan moves to Free without the payment (UTC); null otherwise. |
+| `awaiting_payment_until` | string (date-time) or null | yes | While awaiting_payment: when the plan ends without the payment (UTC); null otherwise. |
 | `billing_period` | string or null | yes | Billing period that renews; null when nothing renews. (One of `monthly`, `annual`, `<nil>`) |
 | `debit` | ChargeView or null | yes | The renewal debit in progress; null if none. |
 | `debit.billing_period` | string | yes | Billing period paid for. (One of `monthly`, `annual`) |
@@ -501,37 +625,74 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 | `debit.from_plan` | string or null | yes | Upgrades: the plan paid up from; null otherwise. (One of `growth`, `scale`, `<nil>`) |
 | `debit.id` | string | yes | Charge ID. |
 | `debit.invoice_id` | string or null | yes | The GST tax invoice for the payment (GET /v1/billing/documents/{id}); null until captured. |
-| `debit.kind` | string | yes | purchase: a plan bought from Free. upgrade: the pro-rata difference to a larger plan for the rest of the period. renewal: the next period, debited automatically on the renewal date. Extensible: ignore unknown kinds. |
+| `debit.kind` | string | yes | purchase: a plan bought from Free (it also turns on autopay when the plan renews by autopay). upgrade: a move to a dearer plan, which starts when paid for its full price less the unused part of the period before. renewal: the next period, debited by autopay on the renewal date or paid by you. Extensible: ignore unknown kinds. |
 | `debit.last_failure_code` | string or null | yes | The bank's or gateway's code for the last failure; null if none. |
-| `debit.mandate_id` | string or null | yes | Renewals: the mandate debited; null otherwise. |
+| `debit.mandate_id` | string or null | yes | The autopay mandate this payment turned on, or the one a renewal debited; null otherwise. |
 | `debit.open_until` | string (date-time) | yes | While open: when it expires (checkout) or fails (debit) without a payment (UTC). |
 | `debit.period_end` | string (date-time) or null | yes | End of the service period paid for (UTC). |
 | `debit.period_start` | string (date-time) or null | yes | Start of the service period paid for (UTC); a purchase's is set when paid. |
 | `debit.plan` | string | yes | Plan paid for. (One of `growth`, `scale`) |
-| `debit.status` | string | yes | open: waiting for payment (checkout open, or the bank is processing the debit). captured: paid; the plan changed and an invoice was issued. unapplied: paid, but your plan had changed meanwhile, so nothing was bought; NudgeStack refunds it. failed: the debit failed. expired: the checkout closed unpaid. Extensible: treat unknown states as not paid. |
+| `debit.refunded_at` | string (date-time) or null | yes | When a payment that bought nothing was refunded (UTC); null otherwise. |
+| `debit.status` | string | yes | open: waiting for payment (payment page open, or the bank is processing the debit). captured: paid; the plan changed and an invoice was issued. unapplied: paid, but your plan had changed meanwhile, so nothing was bought; the refund is on its way. refunded: that payment was refunded in full. failed: the payment failed. expired: the payment page closed unpaid. Extensible: treat unknown states as not paid. |
 | `debit.tax_minor` | integer (int64) | yes | GST, minor units. (min 0) |
 | `debit.taxable_minor` | integer (int64) | yes | Fee before tax, minor units (whole rupees). (min 100) |
 | `debit.total_minor` | integer (int64) | yes | Amount paid, minor units. (min 100) |
-| `mandate` | MandateView or null | yes | The mandate renewals debit; null if none. |
-| `mandate.card_expires_at` | string (date-time) or null | yes | Cards: when the card stops working (UTC); null otherwise. |
+| `mandate` | MandateView or null | yes | The autopay mandate monthly renewals debit; null if none. |
+| `mandate.card_expires_at` | string (date-time) or null | yes | Always null: of a card only the last 4 digits and its network are kept. Do not use. |
 | `mandate.confirmed_at` | string (date-time) or null | yes | When the bank confirmed it (UTC); null until then. |
 | `mandate.created_at` | string (date-time) | yes | When the approval started (UTC). |
 | `mandate.currency` | string | yes | ISO 4217 currency. |
-| `mandate.display` | string or null | yes | The payment instrument without secrets; null until known. |
-| `mandate.ended_at` | string (date-time) or null | yes | When it became rejected, revoked or abandoned (UTC); null while usable. |
+| `mandate.display` | string or null | yes | The payment instrument, recognisable but partly hidden: the UPI ID, or the card network and last 4 digits; null until the bank confirms. |
+| `mandate.ended_at` | string (date-time) or null | yes | When it became rejected, revoked, abandoned or cancelled (UTC); null while usable. |
 | `mandate.id` | string | yes | Mandate ID. |
-| `mandate.max_amount_minor` | integer (int64) | yes | Largest single debit approved, in minor units: ₹15,000 for UPI and card (debits within it need no approval each time), ₹50,000 for eMandate. (min 100) |
-| `mandate.method` | string | yes | upi: UPI Autopay. card: a debit or credit card. emandate: eMandate (e-NACH) by netbanking, debit card or Aadhaar; the only method for annual plans. Extensible: show unknown methods by display. |
-| `mandate.status` | string | yes | created: approval page not finished. pending: approved, the bank confirms (eMandate: up to a working day). active: renewals debit it. paused: paused by you in your UPI app or bank; renewals fail until resumed. rejected: the bank refused it. revoked: cancelled by you at your bank or UPI app. abandoned: the approval page closed unfinished. Extensible: treat unknown states as not usable. |
+| `mandate.max_amount_minor` | integer (int64) | yes | Largest single debit approved, in minor units: ₹15,000, the most banks allow without asking you each time. Each renewal debits only the plan fee. (min 100) |
+| `mandate.method` | string | yes | upi: UPI Autopay. card: a debit or credit card. Extensible: show unknown methods by display. |
+| `mandate.status` | string | yes | created: payment page not finished. pending: approved, the bank confirms (usually within minutes). active: monthly renewals debit it. paused: paused by you in your UPI app or bank; renewals are not debited until resumed. rejected: the bank refused it. revoked: cancelled by you in your UPI app or bank. abandoned: the payment page closed unfinished. cancelled: ended by NudgeStack once no plan needed it (cancelled plan, annual plan, or replaced). Extensible: treat unknown states as not usable. |
 | `mandate.status_reason` | string or null | yes | Why the approval failed or ended, as the bank or gateway said; null otherwise. |
-| `payment_status` | string | yes | paid: the current period is paid (or free). awaiting_payment: the renewal debit is still with the bank; the plan runs until awaiting_payment_until, then moves to Free unless paid. Extensible. |
+| `mandate_in_setup` | MandateView or null | yes | Autopay being turned on or moved to another method: created while its page is open, pending while the bank confirms; null if none, or if a payment was started after it was left. Never set together with open_payment. The mandate above keeps paying until this one is active. POST /v1/billing/mandates/{mandate_id}/check asks the gateway now. |
+| `mandate_in_setup.card_expires_at` | string (date-time) or null | yes | Always null: of a card only the last 4 digits and its network are kept. Do not use. |
+| `mandate_in_setup.confirmed_at` | string (date-time) or null | yes | When the bank confirmed it (UTC); null until then. |
+| `mandate_in_setup.created_at` | string (date-time) | yes | When the approval started (UTC). |
+| `mandate_in_setup.currency` | string | yes | ISO 4217 currency. |
+| `mandate_in_setup.display` | string or null | yes | The payment instrument, recognisable but partly hidden: the UPI ID, or the card network and last 4 digits; null until the bank confirms. |
+| `mandate_in_setup.ended_at` | string (date-time) or null | yes | When it became rejected, revoked, abandoned or cancelled (UTC); null while usable. |
+| `mandate_in_setup.id` | string | yes | Mandate ID. |
+| `mandate_in_setup.max_amount_minor` | integer (int64) | yes | Largest single debit approved, in minor units: ₹15,000, the most banks allow without asking you each time. Each renewal debits only the plan fee. (min 100) |
+| `mandate_in_setup.method` | string | yes | upi: UPI Autopay. card: a debit or credit card. Extensible: show unknown methods by display. |
+| `mandate_in_setup.status` | string | yes | created: payment page not finished. pending: approved, the bank confirms (usually within minutes). active: monthly renewals debit it. paused: paused by you in your UPI app or bank; renewals are not debited until resumed. rejected: the bank refused it. revoked: cancelled by you in your UPI app or bank. abandoned: the payment page closed unfinished. cancelled: ended by NudgeStack once no plan needed it (cancelled plan, annual plan, or replaced). Extensible: treat unknown states as not usable. |
+| `mandate_in_setup.status_reason` | string or null | yes | Why the approval failed or ended, as the bank or gateway said; null otherwise. |
+| `open_payment` | ChargeView or null | yes | A payment started whose page is still open (until open_until), whether the customer left it, is paying or the bank is confirming; null if none, or if autopay was set up after it was left. POST /v1/billing/charges/{charge_id}/check asks the gateway now. |
+| `open_payment.billing_period` | string | yes | Billing period paid for. (One of `monthly`, `annual`) |
+| `open_payment.captured_at` | string (date-time) or null | yes | When the payment was captured (UTC); null until then. |
+| `open_payment.created_at` | string (date-time) | yes | When the charge started (UTC). |
+| `open_payment.currency` | string | yes | ISO 4217 currency. |
+| `open_payment.failed_attempts` | integer (int32) | yes | Payment attempts that failed. (min 0) |
+| `open_payment.from_plan` | string or null | yes | Upgrades: the plan paid up from; null otherwise. (One of `growth`, `scale`, `<nil>`) |
+| `open_payment.id` | string | yes | Charge ID. |
+| `open_payment.invoice_id` | string or null | yes | The GST tax invoice for the payment (GET /v1/billing/documents/{id}); null until captured. |
+| `open_payment.kind` | string | yes | purchase: a plan bought from Free (it also turns on autopay when the plan renews by autopay). upgrade: a move to a dearer plan, which starts when paid for its full price less the unused part of the period before. renewal: the next period, debited by autopay on the renewal date or paid by you. Extensible: ignore unknown kinds. |
+| `open_payment.last_failure_code` | string or null | yes | The bank's or gateway's code for the last failure; null if none. |
+| `open_payment.mandate_id` | string or null | yes | The autopay mandate this payment turned on, or the one a renewal debited; null otherwise. |
+| `open_payment.open_until` | string (date-time) | yes | While open: when it expires (checkout) or fails (debit) without a payment (UTC). |
+| `open_payment.period_end` | string (date-time) or null | yes | End of the service period paid for (UTC). |
+| `open_payment.period_start` | string (date-time) or null | yes | Start of the service period paid for (UTC); a purchase's is set when paid. |
+| `open_payment.plan` | string | yes | Plan paid for. (One of `growth`, `scale`) |
+| `open_payment.refunded_at` | string (date-time) or null | yes | When a payment that bought nothing was refunded (UTC); null otherwise. |
+| `open_payment.status` | string | yes | open: waiting for payment (payment page open, or the bank is processing the debit). captured: paid; the plan changed and an invoice was issued. unapplied: paid, but your plan had changed meanwhile, so nothing was bought; the refund is on its way. refunded: that payment was refunded in full. failed: the payment failed. expired: the payment page closed unpaid. Extensible: treat unknown states as not paid. |
+| `open_payment.tax_minor` | integer (int64) | yes | GST, minor units. (min 0) |
+| `open_payment.taxable_minor` | integer (int64) | yes | Fee before tax, minor units (whole rupees). (min 100) |
+| `open_payment.total_minor` | integer (int64) | yes | Amount paid, minor units. (min 100) |
+| `pay_from` | string (date-time) or null | yes | renews_by payment or autopay_off: when the renewal can be paid (UTC); null otherwise. |
+| `payment_status` | string | yes | paid: the current period is paid (or free). awaiting_payment: the renewal debit is still with the bank; the plan runs until awaiting_payment_until, then ends unless paid. Extensible. |
 | `plan` | string or null | yes | Plan that renews; null when nothing renews (Free, Custom, cancelled). (One of `growth`, `scale`, `<nil>`) |
-| `renewal_date` | string (date) or null | yes | Date of the automatic debit (India time): the same day of the month as your purchase. Your bank notifies you the day before. Null when nothing renews. |
-| `renews` | boolean | yes | true: the plan renews automatically on renewal_date. false: cancelled, the period runs out and the Business moves to Free (no refund). |
+| `renewal_date` | string (date) or null | yes | Renewal date (India time): the same day of the month as your purchase. Autopay debits on it; your bank notifies you the day before. Null when nothing renews. |
+| `renewal_paid` | boolean | yes | true: the next period is paid already. |
+| `renews` | boolean | yes | true: the plan renews on renewal_date. false: cancelled, the period runs out and the plan ends (no refund): Free until its free_ends_at (GET /v1/billing/plan), and after that sending stops. |
 | `renews_at` | string (date-time) or null | yes | When the new period starts (UTC); null when nothing renews. |
+| `renews_by` | string or null | yes | How the renewal is paid. autopay: debited on renewal_date, nothing to do. payment: you pay it (a price above the autopay limit: autopay_periods in GET /v1/plans), from pay_from; reminders are emailed. autopay_off: a renewal autopay would pay, but autopay was paused, cancelled or rejected at your bank; turn it back on (POST /v1/billing/mandates) or pay the renewal now (POST /v1/billing/charges). Null when nothing renews. Extensible. |
 | `tax_minor` | integer (int64) or null | yes | GST of the next renewal, minor units. (min 0) |
 | `taxable_minor` | integer (int64) or null | yes | Fee of the next renewal before tax, minor units; null when nothing renews or billing details are missing. (min 0) |
-| `total_minor` | integer (int64) or null | yes | Amount of the next debit, minor units. (min 0) |
+| `total_minor` | integer (int64) or null | yes | Amount of the next renewal incl. GST, minor units. (min 0) |
 
 ### UsageView
 
@@ -543,6 +704,6 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 | `included_messages` | integer (int64) | yes | Messages the plan includes per month. (min 1) |
 | `period_end` | string (date-time) | yes | End of the current usage month (UTC): the message count resets then. |
 | `period_start` | string (date-time) | yes | Start of the current usage month (UTC): the billing period on monthly plans, one month of it on annual plans. |
-| `state` | string | yes | ok: sending allowed. quota_exhausted: the included messages are used up, so sends answer 429 message_quota_exhausted until period_end or a move to a larger plan. Extensible: treat an unknown state as stopped. |
+| `state` | string | yes | ok: sending allowed. quota_exhausted: the included messages are used up, so sends answer 429 message_quota_exhausted until period_end or a move to a larger plan. plan_required: the Free plan ended (free_ends_at of GET /v1/billing/plan), so sends answer 409 plan_required until a plan is bought. Extensible: treat an unknown state as stopped. |
 | `stored_bytes` | integer (int64) | yes | Files stored (uploads, customer media, form files), in bytes, counted against the plan's storage_bytes. (min 0) |
 
