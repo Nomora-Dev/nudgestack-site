@@ -1,0 +1,865 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Send WhatsApp messages to all your customers | NudgeStack</title><meta name="description" content="Send offers, reminders and updates on WhatsApp to one person or thousands. Tell AI what to say, choose who gets it and see who read, replied and bought."><link rel="canonical" href="https://nudgestack.co.in/features/send-messages"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="robots" content="noindex"><style>@font-face{font-family:Kalam;font-style:normal;font-display:swap;font-weight:700;src:url(/_astro/kalam-latin-700-normal.D2H-9ISU.woff2)format("woff2"),url(/_astro/kalam-latin-700-normal.7TSuSrjP.woff)format("woff")}section[data-astro-cid-45ssvnq2]{padding-block:120px}.next[data-astro-cid-45ssvnq2]{padding-top:0}.next[data-astro-cid-45ssvnq2] ul[data-astro-cid-45ssvnq2]{grid-template-columns:repeat(3,1fr);gap:16px;margin-top:36px;display:grid}.next[data-astro-cid-45ssvnq2] a[data-astro-cid-45ssvnq2]{background:var(--h);height:100%;min-height:210px;transition:transform .3s var(--ease);border-radius:26px 26px 26px 6px;flex-direction:column;padding:26px;display:flex}.next[data-astro-cid-45ssvnq2] a[data-astro-cid-45ssvnq2]:hover{transform:translateY(-5px)}.next[data-astro-cid-45ssvnq2] b[data-astro-cid-45ssvnq2]{letter-spacing:-.02em;margin-top:auto;padding-top:34px;font-size:27px;line-height:1.15}.next[data-astro-cid-45ssvnq2] span[data-astro-cid-45ssvnq2]{margin-top:6px}@media (width<=940px){section[data-astro-cid-45ssvnq2]{padding-block:80px}.next[data-astro-cid-45ssvnq2] ul[data-astro-cid-45ssvnq2]{grid-template-columns:minmax(0,1fr)}.next[data-astro-cid-45ssvnq2] a[data-astro-cid-45ssvnq2]{min-height:0}}
+section[data-astro-cid-hemr5th4]{padding-block:120px}.faq[data-astro-cid-hemr5th4]{grid-template-columns:1fr 1.7fr;gap:40px;display:grid}details[data-astro-cid-hemr5th4]{border-top:1px solid var(--line)}details[data-astro-cid-hemr5th4]:last-child{border-bottom:1px solid var(--line)}summary[data-astro-cid-hemr5th4]{cursor:pointer;justify-content:space-between;align-items:center;gap:20px;padding:20px 0;font-size:21px;font-weight:620;line-height:1.3;list-style:none;display:flex}summary[data-astro-cid-hemr5th4]::-webkit-details-marker{display:none}summary[data-astro-cid-hemr5th4] svg{transition:transform .3s var(--ease)}details[data-astro-cid-hemr5th4][open] summary[data-astro-cid-hemr5th4] svg{transform:rotate(45deg)}details[data-astro-cid-hemr5th4] p[data-astro-cid-hemr5th4]{color:var(--soft);padding:0 48px 24px 0}@media (width<=940px){section[data-astro-cid-hemr5th4]{padding-block:80px}.faq[data-astro-cid-hemr5th4]{grid-template-columns:minmax(0,1fr)}}
+.pic[data-astro-cid-ffrpw54f]{width:100%;height:auto;display:block}
+</style><link rel="stylesheet" href="/_astro/Base.E8oVGPVg.css"><link rel="stylesheet" href="/_astro/send-messages.DxHSqMux.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="top" data-astro-cid-nen7h5rs><div class="wrap bar" data-astro-cid-nen7h5rs><a class="logo" href="/" aria-label="NudgeStack home" data-astro-cid-nen7h5rs><svg viewBox="224 260 584 504" width="34" height="29" aria-hidden="true"><g transform="translate(-8 48)"><path d="M276 212H492A44 44 0 0 1 536 256V476A44 44 0 0 1 492 520H352L232 596V256A44 44 0 0 1 276 212Z" fill="#f46b40"></path><path d="M552 368H764A44 44 0 0 1 808 412V716L688 648H552A44 44 0 0 1 508 604V412A44 44 0 0 1 552 368Z" fill="#172238"></path></g></svg>NudgeStack</a><nav class="main" aria-label="Main" data-astro-cid-nen7h5rs><button class="feat" aria-expanded="false" aria-controls="menu" data-astro-cid-nen7h5rs>Features<svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="18"
+  height="18"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-chevron-down"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M6 9l6 6l6 -6" />
+</svg></button><a href="/pricing" data-astro-cid-nen7h5rs>Pricing</a><a href="/ai" data-astro-cid-nen7h5rs>Nudge AI</a><button class="feat" aria-expanded="false" aria-controls="resources" data-astro-cid-nen7h5rs>Resources<svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="18"
+  height="18"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-chevron-down"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M6 9l6 6l6 -6" />
+</svg></button></nav><a class="login" href="https://app.nudgestack.co.in" data-astro-cid-nen7h5rs>Log in</a><a class="btn small" href="https://app.nudgestack.co.in" data-astro-cid-nen7h5rs>Start free</a><button class="burger" aria-expanded="false" aria-controls="menu" aria-label="Menu" data-astro-cid-nen7h5rs><span class="o" data-astro-cid-nen7h5rs><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-menu-2"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M4 6l16 0" />
+  <path d="M4 12l16 0" />
+  <path d="M4 18l16 0" />
+</svg></span><span class="c" data-astro-cid-nen7h5rs><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-x"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M18 6l-12 12" />
+  <path d="M6 6l12 12" />
+</svg></span></button></div><div id="menu" class="menu" hidden data-astro-cid-nen7h5rs><div class="wrap inner" data-astro-cid-nen7h5rs><div class="find" data-astro-cid-nen7h5rs><div class="group" role="group" aria-label="By goal" data-astro-cid-nen7h5rs><p data-astro-cid-nen7h5rs>By goal</p><div class="opts" data-astro-cid-nen7h5rs><button class="opt" data-tag="find" aria-pressed="false" data-astro-cid-nen7h5rs>Find new customers</button><button class="opt" data-tag="sell" aria-pressed="false" data-astro-cid-nen7h5rs>Sell more</button><button class="opt" data-tag="serve" aria-pressed="false" data-astro-cid-nen7h5rs>Serve customers better</button><button class="opt" data-tag="keep" aria-pressed="false" data-astro-cid-nen7h5rs>Keep customers coming back</button><button class="opt" data-tag="trust" aria-pressed="false" data-astro-cid-nen7h5rs>Build trust</button></div></div><div class="group" role="group" aria-label="By team" data-astro-cid-nen7h5rs><p data-astro-cid-nen7h5rs>By team</p><div class="opts" data-astro-cid-nen7h5rs><button class="opt" data-tag="marketing" aria-pressed="false" data-astro-cid-nen7h5rs>Marketing</button><button class="opt" data-tag="sales" aria-pressed="false" data-astro-cid-nen7h5rs>Sales</button><button class="opt" data-tag="support" aria-pressed="false" data-astro-cid-nen7h5rs>Support</button><button class="opt" data-tag="product" aria-pressed="false" data-astro-cid-nen7h5rs>Product and technology</button></div></div><div class="group" role="group" aria-label="By channel" data-astro-cid-nen7h5rs><p data-astro-cid-nen7h5rs>By channel</p><div class="opts" data-astro-cid-nen7h5rs><button class="opt" data-tag="whatsapp" aria-pressed="false" data-astro-cid-nen7h5rs><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="20"
+  height="20"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-brand-whatsapp"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M3 21l1.65 -3.8a9 9 0 1 1 3.4 2.9l-5.05 .9" />
+  <path d="M9 10a.5 .5 0 0 0 1 0v-1a.5 .5 0 0 0 -1 0v1a5 5 0 0 0 5 5h1a.5 .5 0 0 0 0 -1h-1a.5 .5 0 0 0 0 1" />
+</svg>WhatsApp</button></div></div></div><div class="pages" data-astro-cid-nen7h5rs><ul data-astro-cid-nen7h5rs><li data-tags="find marketing whatsapp" data-astro-cid-nen7h5rs><a href="/features/bring-in-customers" data-astro-cid-nen7h5rs><span class="ic" style="--h:#ffc53d" data-astro-cid-nen7h5rs><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="26"
+  height="26"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-qrcode"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M4 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4" />
+  <path d="M7 17l0 .01" />
+  <path d="M14 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4" />
+  <path d="M7 7l0 .01" />
+  <path d="M4 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4" />
+  <path d="M17 7l0 .01" />
+  <path d="M14 14l3 0" />
+  <path d="M20 14l0 .01" />
+  <path d="M14 14l0 3" />
+  <path d="M14 20l3 0" />
+  <path d="M17 17l3 0" />
+  <path d="M20 17l0 3" />
+</svg></span><span data-astro-cid-nen7h5rs><b data-astro-cid-nen7h5rs>Bring in new customers</b><small data-astro-cid-nen7h5rs>Turn ads, links and QR codes into WhatsApp chats</small></span></a></li><li data-tags="sell keep marketing support product whatsapp" data-astro-cid-nen7h5rs><a href="/features/send-messages" aria-current="page" data-astro-cid-nen7h5rs><span class="ic" style="--h:#7fb2ff" data-astro-cid-nen7h5rs><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="26"
+  height="26"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-send"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M10 14l11 -11" />
+  <path d="M21 3l-6.5 18a.55 .55 0 0 1 -1 0l-3.5 -7l-7 -3.5a.55 .55 0 0 1 0 -1l18 -6.5" />
+</svg></span><span data-astro-cid-nen7h5rs><b data-astro-cid-nen7h5rs>Send messages</b><small data-astro-cid-nen7h5rs>Offers, reminders and updates, to one person or thousands</small></span></a></li><li data-tags="serve keep sales support whatsapp" data-astro-cid-nen7h5rs><a href="/features/chat-with-customers" data-astro-cid-nen7h5rs><span class="ic" style="--h:#7ed6ae" data-astro-cid-nen7h5rs><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="26"
+  height="26"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-messages"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M21 14l-3 -3h-7a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1h9a1 1 0 0 1 1 1v10" />
+  <path d="M14 15v2a1 1 0 0 1 -1 1h-7l-3 3v-10a1 1 0 0 1 1 -1h2" />
+</svg></span><span data-astro-cid-nen7h5rs><b data-astro-cid-nen7h5rs>Chat with customers</b><small data-astro-cid-nen7h5rs>Your whole team answers WhatsApp chats from one inbox</small></span></a></li><li data-tags="find serve sales whatsapp" data-astro-cid-nen7h5rs><a href="/features/collect-information" data-astro-cid-nen7h5rs><span class="ic" style="--h:#c9b3ff" data-astro-cid-nen7h5rs><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="26"
+  height="26"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-forms"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M12 3a3 3 0 0 0 -3 3v12a3 3 0 0 0 3 3" />
+  <path d="M6 3a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3" />
+  <path d="M13 7h7a1 1 0 0 1 1 1v8a1 1 0 0 1 -1 1h-7" />
+  <path d="M5 7h-1a1 1 0 0 0 -1 1v8a1 1 0 0 0 1 1h1" />
+  <path d="M17 12h.01" />
+  <path d="M13 12h.01" />
+</svg></span><span data-astro-cid-nen7h5rs><b data-astro-cid-nen7h5rs>Collect information</b><small data-astro-cid-nen7h5rs>Customers fill in a short form inside the chat</small></span></a></li><li data-tags="sell sales whatsapp" data-astro-cid-nen7h5rs><a href="/features/take-orders" data-astro-cid-nen7h5rs><span class="ic" style="--h:#ff8a62" data-astro-cid-nen7h5rs><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="26"
+  height="26"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-shopping-bag"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M6.331 8h11.339a2 2 0 0 1 1.977 2.304l-1.255 8.152a3 3 0 0 1 -2.966 2.544h-6.852a3 3 0 0 1 -2.965 -2.544l-1.255 -8.152a2 2 0 0 1 1.977 -2.304" />
+  <path d="M9 11v-5a3 3 0 0 1 6 0v5" />
+</svg></span><span data-astro-cid-nen7h5rs><b data-astro-cid-nen7h5rs>Take orders</b><small data-astro-cid-nen7h5rs>Customers choose products and order in the chat</small></span></a></li><li data-tags="sell sales whatsapp" data-astro-cid-nen7h5rs><a href="/features/collect-payments" data-astro-cid-nen7h5rs><span class="ic" style="--h:#8fd3e8" data-astro-cid-nen7h5rs><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="26"
+  height="26"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-currency-rupee"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M18 5h-11h3a4 4 0 0 1 0 8h-3l6 6" />
+  <path d="M7 9l11 0" />
+</svg></span><span data-astro-cid-nen7h5rs><b data-astro-cid-nen7h5rs>Collect payments</b><small data-astro-cid-nen7h5rs>Send a payment request and get paid in the chat</small></span></a></li><li data-tags="trust product whatsapp" data-astro-cid-nen7h5rs><a href="/features/verify-customers" data-astro-cid-nen7h5rs><span class="ic" style="--h:#ffb3c7" data-astro-cid-nen7h5rs><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="26"
+  height="26"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-shield-check"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M11.46 20.846a12 12 0 0 1 -7.96 -14.846a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3a12 12 0 0 1 -.09 7.06" />
+  <path d="M15 19l2 2l4 -4" />
+</svg></span><span data-astro-cid-nen7h5rs><b data-astro-cid-nen7h5rs>Verify customers</b><small data-astro-cid-nen7h5rs>Send a code on WhatsApp to confirm a phone number</small></span></a></li></ul><p class="note" aria-live="polite" data-astro-cid-nen7h5rs><span class="count" data-astro-cid-nen7h5rs>All seven features, on every plan.</span> <button class="reset" hidden data-astro-cid-nen7h5rs>Show all</button></p></div><div class="rest" data-astro-cid-nen7h5rs><a href="/pricing" data-astro-cid-nen7h5rs>Pricing</a><a href="/ai" data-astro-cid-nen7h5rs>Nudge AI</a><p data-astro-cid-nen7h5rs>Resources</p><a class="sub" href="/blog/" data-astro-cid-nen7h5rs>Blog</a><a class="sub" href="https://nudgestack.co.in/api/" data-astro-cid-nen7h5rs>API documentation</a><a class="sub" href="https://www.npmjs.com/package/@nudgestack/node" data-astro-cid-nen7h5rs>Node.js library</a><a class="sub" href="https://nudgestack.co.in/errors/" data-astro-cid-nen7h5rs>Error codes</a><a class="sub" href="/docs/agents/skill" data-astro-cid-nen7h5rs>Skill for coding agents</a><a class="sub" href="/docs/agents/" data-astro-cid-nen7h5rs>AI set-up guides</a><a class="sub" href="/contact" data-astro-cid-nen7h5rs>Contact us</a><a href="https://app.nudgestack.co.in" data-astro-cid-nen7h5rs>Log in</a></div></div></div><div id="resources" class="menu" hidden data-astro-cid-nen7h5rs><div class="wrap res" data-astro-cid-nen7h5rs><div data-astro-cid-nen7h5rs><p data-astro-cid-nen7h5rs>Learn</p><ul data-astro-cid-nen7h5rs><li data-astro-cid-nen7h5rs><a href="/blog/" data-astro-cid-nen7h5rs><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="26"
+  height="26"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-news"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M16 6h3a1 1 0 0 1 1 1v11a2 2 0 0 1 -4 0v-13a1 1 0 0 0 -1 -1h-10a1 1 0 0 0 -1 1v12a3 3 0 0 0 3 3h11" />
+  <path d="M8 8l4 0" />
+  <path d="M8 12l4 0" />
+  <path d="M8 16l4 0" />
+</svg><span data-astro-cid-nen7h5rs><b data-astro-cid-nen7h5rs>Blog</b><small data-astro-cid-nen7h5rs>WhatsApp for business, explained</small></span></a></li><li data-astro-cid-nen7h5rs><a href="/blog/whatsapp-business-api-pricing-india" data-astro-cid-nen7h5rs><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="26"
+  height="26"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-file-text"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M14 3v4a1 1 0 0 0 1 1h4" />
+  <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" />
+  <path d="M9 9l1 0" />
+  <path d="M9 13l6 0" />
+  <path d="M9 17l6 0" />
+</svg><span data-astro-cid-nen7h5rs><b data-astro-cid-nen7h5rs>WhatsApp prices in India: what a business really pays</b><small data-astro-cid-nen7h5rs>Newest article</small></span></a></li></ul></div><div data-astro-cid-nen7h5rs><p data-astro-cid-nen7h5rs>Developers</p><ul data-astro-cid-nen7h5rs><li data-astro-cid-nen7h5rs><a href="https://nudgestack.co.in/api/" data-astro-cid-nen7h5rs><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="26"
+  height="26"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-book-2"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M19 4v16h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12" />
+  <path d="M19 16h-12a2 2 0 0 0 -2 2" />
+  <path d="M9 8h6" />
+</svg><span data-astro-cid-nen7h5rs><b data-astro-cid-nen7h5rs>API documentation</b><small data-astro-cid-nen7h5rs>Every request, with examples</small></span></a></li><li data-astro-cid-nen7h5rs><a href="https://www.npmjs.com/package/@nudgestack/node" data-astro-cid-nen7h5rs><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="26"
+  height="26"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-package"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5" />
+  <path d="M12 12l8 -4.5" />
+  <path d="M12 12l0 9" />
+  <path d="M12 12l-8 -4.5" />
+  <path d="M16 5.25l-8 4.5" />
+</svg><span data-astro-cid-nen7h5rs><b data-astro-cid-nen7h5rs>Node.js library</b><small data-astro-cid-nen7h5rs>Ready-made code on npm</small></span></a></li><li data-astro-cid-nen7h5rs><a href="https://nudgestack.co.in/errors/" data-astro-cid-nen7h5rs><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="26"
+  height="26"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-alert-triangle"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M12 9v4" />
+  <path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0" />
+  <path d="M12 16h.01" />
+</svg><span data-astro-cid-nen7h5rs><b data-astro-cid-nen7h5rs>Error codes</b><small data-astro-cid-nen7h5rs>What each one means and how to fix it</small></span></a></li><li data-astro-cid-nen7h5rs><a href="/docs/agents/skill" data-astro-cid-nen7h5rs><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="26"
+  height="26"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-terminal-2"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M8 9l3 3l-3 3" />
+  <path d="M13 15l3 0" />
+  <path d="M3 6a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2l0 -12" />
+</svg><span data-astro-cid-nen7h5rs><b data-astro-cid-nen7h5rs>Skill for coding agents</b><small data-astro-cid-nen7h5rs>Teaches your coding agent to use NudgeStack</small></span></a></li></ul></div><div data-astro-cid-nen7h5rs><p data-astro-cid-nen7h5rs>Help</p><ul data-astro-cid-nen7h5rs><li data-astro-cid-nen7h5rs><a href="/docs/agents/" data-astro-cid-nen7h5rs><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="26"
+  height="26"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-plug-connected"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M7 12l5 5l-1.5 1.5a3.536 3.536 0 1 1 -5 -5l1.5 -1.5" />
+  <path d="M17 12l-5 -5l1.5 -1.5a3.536 3.536 0 1 1 5 5l-1.5 1.5" />
+  <path d="M3 21l2.5 -2.5" />
+  <path d="M18.5 5.5l2.5 -2.5" />
+  <path d="M10 11l-2 2" />
+  <path d="M13 14l-2 2" />
+</svg><span data-astro-cid-nen7h5rs><b data-astro-cid-nen7h5rs>AI set-up guides</b><small data-astro-cid-nen7h5rs>Connect your AI step by step</small></span></a></li><li data-astro-cid-nen7h5rs><a href="/contact" data-astro-cid-nen7h5rs><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="26"
+  height="26"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-message-question"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M8 9h8" />
+  <path d="M8 13h6" />
+  <path d="M14 18h-1l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v4.5" />
+  <path d="M19 22v.01" />
+  <path d="M19 19a2.003 2.003 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483" />
+</svg><span data-astro-cid-nen7h5rs><b data-astro-cid-nen7h5rs>Contact us</b><small data-astro-cid-nen7h5rs>Talk to a person</small></span></a></li></ul></div></div></div></header><script type="module">var e=document.querySelector(`.top`),t=document.querySelector(`#menu`),[n,r]=e.querySelectorAll(`.feat`),i=document.querySelector(`#resources`),a=e.querySelector(`.burger`),o=[...t.querySelectorAll(`.opt`)],s=[...t.querySelectorAll(`[data-tags]`)],c=t.querySelector(`.count`),l=t.querySelector(`.reset`),u=[`No`,`One`,`Two`,`Three`,`Four`,`Five`,`Six`,`Seven`],d=``,f=e=>{for(let t of s)t.classList.toggle(`off`,!!e&&!t.dataset.tags.split(` `).includes(e))},p=e=>{d=e,f(e),l.hidden=!e;for(let t of o)t.setAttribute(`aria-pressed`,String(t.dataset.tag===e));let t=s.filter(e=>!e.classList.contains(`off`)).length;c.textContent=e?`${u[t]} ${t===1?`feature`:`features`} for “${o.find(t=>t.dataset.tag===e).textContent.trim()}”.`:`All seven features, on every plan.`};for(let e of o)e.addEventListener(`click`,()=>p(d===e.dataset.tag?``:e.dataset.tag)),e.addEventListener(`pointerenter`,t=>t.pointerType===`mouse`&&f(e.dataset.tag)),e.addEventListener(`pointerleave`,()=>f(d));l.addEventListener(`click`,()=>{p(``),o[0].focus()});var m=e=>{i.hidden=!e,r.setAttribute(`aria-expanded`,String(e))},h=e=>{e&&m(!1),t.hidden=!e;for(let t of[n,a])t.setAttribute(`aria-expanded`,String(e));document.documentElement.style.overflow=e&&innerWidth<=900?`hidden`:``,e||p(``)},g=()=>{h(!1),m(!1)};for(let e of[n,a])e.addEventListener(`click`,()=>h(t.hidden));r.addEventListener(`click`,()=>{let e=i.hidden;h(!1),m(e)}),addEventListener(`keydown`,e=>{if(e.key!==`Escape`)return;let o=i.hidden?t.hidden?null:innerWidth<=900?a:n:r;o&&(g(),o.focus())}),document.addEventListener(`click`,t=>{e.contains(t.target)||g()}),e.addEventListener(`focusout`,t=>{let n=t.relatedTarget;n&&!e.contains(n)&&g()});</script><main id="main"><div class="hero" data-astro-cid-zhg2fnte><div class="wrap grid" data-astro-cid-zhg2fnte><div class="say" data-astro-cid-zhg2fnte><h1 data-astro-cid-zhg2fnte>Reach every customer on WhatsApp</h1><p data-astro-cid-zhg2fnte>Send offers, reminders and updates to one person or thousands. Just say what you want to send.</p><div class="row" data-astro-cid-zhg2fnte><a class="btn" href="https://app.nudgestack.co.in" data-astro-cid-zhg2fnte>Start free</a><a class="btn alt" href="#ideas" data-astro-cid-zhg2fnte>See what others send</a></div></div><div class="demo" data-astro-cid-zhg2fnte><div class="rig" id="rig" data-astro-cid-zhg2fnte><div class="phone" data-astro-cid-zhg2fnte><div class="chat" data-chat="photo" data-astro-cid-zhg2fnte><p class="top" data-astro-cid-zhg2fnte><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="22"
+  height="22"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-chevron-left"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M15 6l-6 6l6 6" />
+</svg><span style="background:#22577a" data-astro-cid-zhg2fnte>S</span><b data-astro-cid-zhg2fnte>Skyway Airlines</b></p><div class="bub" data-astro-cid-zhg2fnte><div class="head" data-astro-cid-zhg2fnte><svg class="pic" viewBox="0 0 320 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true" data-astro-cid-ffrpw54f><path fill="#ffb98a" d="M0 0h320v190H0z" data-astro-cid-ffrpw54f></path><path fill="#ff9166" d="M0 0h320v70H0z" data-astro-cid-ffrpw54f></path><circle cx="246" cy="78" r="30" fill="#fff0c9" data-astro-cid-ffrpw54f></circle><path fill="#fff" opacity=".85" d="M0 150q40-34 84-14 30-30 74-10 40-26 78 2 46-18 84 12v50H0z" data-astro-cid-ffrpw54f></path><g transform="translate(62 40) rotate(-10 90 40)" data-astro-cid-ffrpw54f><path fill="#fff" d="M8 44c30-14 112-24 152-20 16 2 22 12 6 17-30 9-96 20-132 20-20 0-34-10-26-17z" data-astro-cid-ffrpw54f></path><path fill="#22577a" d="m10 44-14-32h16l22 27zM86 45 60 92h18l46-52zM92 28 78 4h13l28 21z" data-astro-cid-ffrpw54f></path><path d="M108 32h40" stroke="#22577a" stroke-width="4" stroke-dasharray="4 5" data-astro-cid-ffrpw54f></path></g></svg></div><p data-astro-cid-zhg2fnte>Hi Meera, check-in is open for your flight to Singapore. Seat 14A is yours.</p><i data-astro-cid-zhg2fnte>Check in</i><i data-astro-cid-zhg2fnte>Change seat</i></div><p class="m me" data-astro-cid-zhg2fnte>Check in</p></div><div class="chat" data-chat="video" hidden data-astro-cid-zhg2fnte><p class="top" data-astro-cid-zhg2fnte><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="22"
+  height="22"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-chevron-left"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M15 6l-6 6l6 6" />
+</svg><span style="background:#6b55c9" data-astro-cid-zhg2fnte>T</span><b data-astro-cid-zhg2fnte>Tidewell</b></p><div class="bub" data-astro-cid-zhg2fnte><div class="head" data-astro-cid-zhg2fnte><svg class="pic" viewBox="0 0 320 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true" data-astro-cid-ffrpw54f><path fill="#d9d0ff" d="M0 0h320v190H0z" data-astro-cid-ffrpw54f></path><rect x="52" y="26" width="216" height="164" rx="12" fill="#fff" data-astro-cid-ffrpw54f></rect><path fill="#172238" d="M52 38a12 12 0 0 1 12-12h192a12 12 0 0 1 12 12v10H52z" data-astro-cid-ffrpw54f></path><path fill="#efeaff" d="M52 48h50v142H52z" data-astro-cid-ffrpw54f></path><path d="M64 66h26M64 82h20M64 98h24" stroke="#a593ec" stroke-width="6" stroke-linecap="round" data-astro-cid-ffrpw54f></path><path fill="#7ed6ae" d="M122 130h18v44h-18z" data-astro-cid-ffrpw54f></path><path fill="#ffc53d" d="M150 108h18v66h-18z" data-astro-cid-ffrpw54f></path><path fill="#7fb2ff" d="M178 118h18v56h-18z" data-astro-cid-ffrpw54f></path><path fill="#ff8a62" d="M206 84h18v90h-18z" data-astro-cid-ffrpw54f></path><circle cx="160" cy="100" r="29" fill="#172238" data-astro-cid-ffrpw54f></circle><path fill="#fff" d="m151 85 25 15-25 15z" data-astro-cid-ffrpw54f></path></svg></div><p data-astro-cid-zhg2fnte>Hi Meera, the new Tidewell is here. See what your team can do with it.</p><i data-astro-cid-zhg2fnte>Try it now</i><i data-astro-cid-zhg2fnte>Book a demo</i></div><p class="m me" data-astro-cid-zhg2fnte>Book a demo</p></div><div class="chat" data-chat="file" hidden data-astro-cid-zhg2fnte><p class="top" data-astro-cid-zhg2fnte><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="22"
+  height="22"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-chevron-left"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M15 6l-6 6l6 6" />
+</svg><span style="background:#0f7a54" data-astro-cid-zhg2fnte>H</span><b data-astro-cid-zhg2fnte>Harbour Payroll</b></p><div class="bub" data-astro-cid-zhg2fnte><div class="head doc" data-astro-cid-zhg2fnte><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="64"
+  height="64"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-file-text"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M14 3v4a1 1 0 0 0 1 1h4" />
+  <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" />
+  <path d="M9 9l1 0" />
+  <path d="M9 13l6 0" />
+  <path d="M9 17l6 0" />
+</svg><b data-astro-cid-zhg2fnte>Payslip December.pdf</b></div><p data-astro-cid-zhg2fnte>Hi Meera, your December payslip is ready. Your bonus is in it too.</p><i data-astro-cid-zhg2fnte>See tax details</i><i data-astro-cid-zhg2fnte>Ask a question</i></div><p class="m me" data-astro-cid-zhg2fnte>See tax details</p></div><div class="chat" data-chat="offer" hidden data-astro-cid-zhg2fnte><p class="top" data-astro-cid-zhg2fnte><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="22"
+  height="22"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-chevron-left"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M15 6l-6 6l6 6" />
+</svg><span style="background:#d9573c" data-astro-cid-zhg2fnte>R</span><b data-astro-cid-zhg2fnte>Rangoli</b></p><div class="bub" data-astro-cid-zhg2fnte><div class="head" data-astro-cid-zhg2fnte><svg class="pic" viewBox="0 0 320 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true" data-astro-cid-ffrpw54f><path fill="#bfe0d6" d="M0 0h320v190H0z" data-astro-cid-ffrpw54f></path><path fill="#a5d0c4" d="M0 158h320v32H0z" data-astro-cid-ffrpw54f></path><path d="M60 26h200" stroke="#8a5a3c" stroke-width="6" stroke-linecap="round" data-astro-cid-ffrpw54f></path><g transform="translate(104 26)" data-astro-cid-ffrpw54f><path d="M0-6v10M0 4l-22 12M0 4l22 12" stroke="#44506a" stroke-width="3" fill="none" data-astro-cid-ffrpw54f></path><path fill="#22577a" d="M-17 13Q0 24 17 13l25 13-9 34-12-4 6 82h-54l6-82-12 4-9-34z" data-astro-cid-ffrpw54f></path><path d="M0 19v40" stroke="#fff3d6" stroke-width="4" data-astro-cid-ffrpw54f></path><path d="M-26 130h52M-25 122h50" stroke="#fff3d6" stroke-width="3" data-astro-cid-ffrpw54f></path><circle cy="30" r="2.500" fill="#22577a" data-astro-cid-ffrpw54f></circle><circle cy="42" r="2.500" fill="#22577a" data-astro-cid-ffrpw54f></circle></g><g transform="translate(216 26)" data-astro-cid-ffrpw54f><path d="M0-6v10M0 4l-22 12M0 4l22 12" stroke="#44506a" stroke-width="3" fill="none" data-astro-cid-ffrpw54f></path><path fill="#d9573c" d="M-17 13Q0 24 17 13l25 13-9 34-12-4 6 82h-54l6-82-12 4-9-34z" data-astro-cid-ffrpw54f></path><path d="M0 19v40" stroke="#ffd9a0" stroke-width="4" data-astro-cid-ffrpw54f></path><path d="M-26 130h52M-25 122h50" stroke="#ffd9a0" stroke-width="3" data-astro-cid-ffrpw54f></path><circle cy="30" r="2.500" fill="#d9573c" data-astro-cid-ffrpw54f></circle><circle cy="42" r="2.500" fill="#d9573c" data-astro-cid-ffrpw54f></circle></g></svg></div><p data-astro-cid-zhg2fnte>Hi Meera, members shop the new collection a day early. Use EARLY20.</p><i data-astro-cid-zhg2fnte>Shop now</i><i data-astro-cid-zhg2fnte>Copy code</i></div><p class="m me" data-astro-cid-zhg2fnte>Shop now</p></div></div><p class="note a" data-astro-cid-zhg2fnte><span data-astro-cid-zhg2fnte>Photo, video or file</span><svg viewBox="0 0 90 40" width="90" height="40" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-astro-cid-zhg2fnte><path pathLength="1" d="M4 12c18 18 46 24 76 14" data-astro-cid-zhg2fnte></path><path pathLength="1" d="M66 16c6 3 10 6 15 9-6 3-10 7-13 12" data-astro-cid-zhg2fnte></path></svg></p><p class="note b" data-astro-cid-zhg2fnte><span data-astro-cid-zhg2fnte>Their name and details</span><svg viewBox="0 0 90 40" width="90" height="40" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-astro-cid-zhg2fnte><path pathLength="1" d="M4 12c18 18 46 24 76 14" data-astro-cid-zhg2fnte></path><path pathLength="1" d="M66 16c6 3 10 6 15 9-6 3-10 7-13 12" data-astro-cid-zhg2fnte></path></svg></p><p class="note c" data-astro-cid-zhg2fnte><span data-astro-cid-zhg2fnte>Buttons to tap</span><svg viewBox="0 0 90 40" width="90" height="40" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-astro-cid-zhg2fnte><path pathLength="1" d="M4 12c18 18 46 24 76 14" data-astro-cid-zhg2fnte></path><path pathLength="1" d="M66 16c6 3 10 6 15 9-6 3-10 7-13 12" data-astro-cid-zhg2fnte></path></svg></p><div class="chips kindof" role="group" aria-label="Kind of message" data-astro-cid-zhg2fnte><button data-try="photo" aria-pressed="true" data-astro-cid-zhg2fnte><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="20"
+  height="20"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-photo"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M15 8h.01" />
+  <path d="M3 6a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-12" />
+  <path d="M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5" />
+  <path d="M14 14l1 -1c.928 -.893 2.072 -.893 3 0l3 3" />
+</svg>Photo</button><button data-try="video" aria-pressed="false" data-astro-cid-zhg2fnte><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="20"
+  height="20"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-player-play"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M7 4v16l13 -8l-13 -8" />
+</svg>Video</button><button data-try="file" aria-pressed="false" data-astro-cid-zhg2fnte><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="20"
+  height="20"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-file-text"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M14 3v4a1 1 0 0 0 1 1h4" />
+  <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" />
+  <path d="M9 9l1 0" />
+  <path d="M9 13l6 0" />
+  <path d="M9 17l6 0" />
+</svg>File</button><button data-try="offer" aria-pressed="false" data-astro-cid-zhg2fnte><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="20"
+  height="20"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-tag"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M6.5 7.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
+  <path d="M3 6v5.172a2 2 0 0 0 .586 1.414l7.71 7.71a2.41 2.41 0 0 0 3.408 0l5.592 -5.592a2.41 2.41 0 0 0 0 -3.408l-7.71 -7.71a2 2 0 0 0 -1.414 -.586h-5.172a3 3 0 0 0 -3 3" />
+</svg>Offer</button></div></div></div></div></div><section class="ideas" id="ideas" data-astro-cid-zhg2fnte><div class="wrap" data-astro-cid-zhg2fnte><h2 data-astro-cid-zhg2fnte>What would you send?</h2><p class="sub" data-astro-cid-zhg2fnte>Messages people are glad to get, from businesses that send them every day.</p><div class="chips big" role="group" aria-label="Show messages that" data-astro-cid-zhg2fnte><button data-kind="all" aria-pressed="true" data-astro-cid-zhg2fnte>Everything</button><button data-kind="sell" aria-pressed="false" data-astro-cid-zhg2fnte>Sell</button><button data-kind="remind" aria-pressed="false" data-astro-cid-zhg2fnte>Remind</button><button data-kind="update" aria-pressed="false" data-astro-cid-zhg2fnte>Update</button><button data-kind="invite" aria-pressed="false" data-astro-cid-zhg2fnte>Invite</button></div><ul class="wall" tabindex="0" aria-label="Sample messages" data-astro-cid-zhg2fnte><li data-k="remind" data-astro-cid-zhg2fnte><h3 data-astro-cid-zhg2fnte>Bank</h3><div class="bub" data-astro-cid-zhg2fnte><svg class="pic" viewBox="0 0 320 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true" data-astro-cid-ffrpw54f><path fill="#cfe0ff" d="M0 0h320v190H0z" data-astro-cid-ffrpw54f></path><g transform="rotate(-9 160 95)" data-astro-cid-ffrpw54f><rect x="66" y="42" width="190" height="116" rx="13" fill="#7fb2ff" data-astro-cid-ffrpw54f></rect><rect x="58" y="34" width="190" height="116" rx="13" fill="#172238" data-astro-cid-ffrpw54f></rect><rect x="78" y="62" width="32" height="24" rx="5" fill="#ffc53d" data-astro-cid-ffrpw54f></rect><path d="M78 110h34M122 110h34M166 110h24" stroke="#fff" stroke-width="6" stroke-linecap="round" data-astro-cid-ffrpw54f></path><circle cx="208" cy="58" r="12" fill="#ff8a62" data-astro-cid-ffrpw54f></circle><circle cx="222" cy="58" r="12" fill="#ffc53d" opacity=".85" data-astro-cid-ffrpw54f></circle></g></svg><p data-astro-cid-zhg2fnte>Your card payment of ₹24,500 is due on 5 January.</p><i data-astro-cid-zhg2fnte>Pay now</i><i data-astro-cid-zhg2fnte>See statement</i></div></li><li data-k="update" data-astro-cid-zhg2fnte><h3 data-astro-cid-zhg2fnte>Airline</h3><div class="bub" data-astro-cid-zhg2fnte><svg class="pic" viewBox="0 0 320 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true" data-astro-cid-ffrpw54f><path fill="#ffb98a" d="M0 0h320v190H0z" data-astro-cid-ffrpw54f></path><path fill="#ff9166" d="M0 0h320v70H0z" data-astro-cid-ffrpw54f></path><circle cx="246" cy="78" r="30" fill="#fff0c9" data-astro-cid-ffrpw54f></circle><path fill="#fff" opacity=".85" d="M0 150q40-34 84-14 30-30 74-10 40-26 78 2 46-18 84 12v50H0z" data-astro-cid-ffrpw54f></path><g transform="translate(62 40) rotate(-10 90 40)" data-astro-cid-ffrpw54f><path fill="#fff" d="M8 44c30-14 112-24 152-20 16 2 22 12 6 17-30 9-96 20-132 20-20 0-34-10-26-17z" data-astro-cid-ffrpw54f></path><path fill="#22577a" d="m10 44-14-32h16l22 27zM86 45 60 92h18l46-52zM92 28 78 4h13l28 21z" data-astro-cid-ffrpw54f></path><path d="M108 32h40" stroke="#22577a" stroke-width="4" stroke-dasharray="4 5" data-astro-cid-ffrpw54f></path></g></svg><p data-astro-cid-zhg2fnte>Check-in is open for Singapore. Seat 14A is yours.</p><i data-astro-cid-zhg2fnte>Check in</i><i data-astro-cid-zhg2fnte>Change seat</i></div></li><li data-k="remind" data-astro-cid-zhg2fnte><h3 data-astro-cid-zhg2fnte>Startup</h3><div class="bub" data-astro-cid-zhg2fnte><svg class="pic" viewBox="0 0 320 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true" data-astro-cid-ffrpw54f><path fill="#d9d0ff" d="M0 0h320v190H0z" data-astro-cid-ffrpw54f></path><rect x="52" y="26" width="216" height="164" rx="12" fill="#fff" data-astro-cid-ffrpw54f></rect><path fill="#172238" d="M52 38a12 12 0 0 1 12-12h192a12 12 0 0 1 12 12v10H52z" data-astro-cid-ffrpw54f></path><path fill="#efeaff" d="M52 48h50v142H52z" data-astro-cid-ffrpw54f></path><path d="M64 66h26M64 82h20M64 98h24" stroke="#a593ec" stroke-width="6" stroke-linecap="round" data-astro-cid-ffrpw54f></path><path fill="#7ed6ae" d="M122 130h18v44h-18z" data-astro-cid-ffrpw54f></path><path fill="#ffc53d" d="M150 108h18v66h-18z" data-astro-cid-ffrpw54f></path><path fill="#7fb2ff" d="M178 118h18v56h-18z" data-astro-cid-ffrpw54f></path><path fill="#ff8a62" d="M206 84h18v90h-18z" data-astro-cid-ffrpw54f></path><circle cx="160" cy="100" r="29" fill="#172238" data-astro-cid-ffrpw54f></circle><path fill="#fff" d="m151 85 25 15-25 15z" data-astro-cid-ffrpw54f></path></svg><p data-astro-cid-zhg2fnte>Your trial ends in three days. Keep everything you’ve built.</p><i data-astro-cid-zhg2fnte>Choose a plan</i><i data-astro-cid-zhg2fnte>Talk to us</i></div></li><li data-k="update" data-astro-cid-zhg2fnte><h3 data-astro-cid-zhg2fnte>Courier company</h3><div class="bub" data-astro-cid-zhg2fnte><svg class="pic" viewBox="0 0 320 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true" data-astro-cid-ffrpw54f><path fill="#cdeedd" d="M0 0h320v190H0z" data-astro-cid-ffrpw54f></path><path fill="#a9dcc3" d="M0 150h320v40H0z" data-astro-cid-ffrpw54f></path><path fill="#22577a" d="M206 22h84v128h-84z" data-astro-cid-ffrpw54f></path><path fill="#2f7199" d="M218 36h60v46h-60zM218 94h60v44h-60z" data-astro-cid-ffrpw54f></path><circle cx="216" cy="90" r="4" fill="#ffc53d" data-astro-cid-ffrpw54f></circle><path fill="#8a5a3c" d="M196 150h104v8H196z" data-astro-cid-ffrpw54f></path><path fill="#e0a56b" d="M62 78h112v80H62z" data-astro-cid-ffrpw54f></path><path fill="#c98b50" d="M62 78h112v16H62z" data-astro-cid-ffrpw54f></path><path fill="#fff3d6" d="M108 78h20v36l-10-7-10 7z" data-astro-cid-ffrpw54f></path><path fill="#fff" d="M134 126h30v20h-30z" data-astro-cid-ffrpw54f></path><path d="M139 133h20M139 139h13" stroke="#8a5a3c" stroke-width="2.500" data-astro-cid-ffrpw54f></path></svg><p data-astro-cid-zhg2fnte>Your parcel arrives today between 2 and 4 pm. Will you be home?</p><i data-astro-cid-zhg2fnte>Yes</i><i data-astro-cid-zhg2fnte>Leave it with a neighbour</i></div></li><li data-k="sell" data-astro-cid-zhg2fnte><h3 data-astro-cid-zhg2fnte>Fashion brand</h3><div class="bub" data-astro-cid-zhg2fnte><svg class="pic" viewBox="0 0 320 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true" data-astro-cid-ffrpw54f><path fill="#bfe0d6" d="M0 0h320v190H0z" data-astro-cid-ffrpw54f></path><path fill="#a5d0c4" d="M0 158h320v32H0z" data-astro-cid-ffrpw54f></path><path d="M60 26h200" stroke="#8a5a3c" stroke-width="6" stroke-linecap="round" data-astro-cid-ffrpw54f></path><g transform="translate(104 26)" data-astro-cid-ffrpw54f><path d="M0-6v10M0 4l-22 12M0 4l22 12" stroke="#44506a" stroke-width="3" fill="none" data-astro-cid-ffrpw54f></path><path fill="#22577a" d="M-17 13Q0 24 17 13l25 13-9 34-12-4 6 82h-54l6-82-12 4-9-34z" data-astro-cid-ffrpw54f></path><path d="M0 19v40" stroke="#fff3d6" stroke-width="4" data-astro-cid-ffrpw54f></path><path d="M-26 130h52M-25 122h50" stroke="#fff3d6" stroke-width="3" data-astro-cid-ffrpw54f></path><circle cy="30" r="2.500" fill="#22577a" data-astro-cid-ffrpw54f></circle><circle cy="42" r="2.500" fill="#22577a" data-astro-cid-ffrpw54f></circle></g><g transform="translate(216 26)" data-astro-cid-ffrpw54f><path d="M0-6v10M0 4l-22 12M0 4l22 12" stroke="#44506a" stroke-width="3" fill="none" data-astro-cid-ffrpw54f></path><path fill="#d9573c" d="M-17 13Q0 24 17 13l25 13-9 34-12-4 6 82h-54l6-82-12 4-9-34z" data-astro-cid-ffrpw54f></path><path d="M0 19v40" stroke="#ffd9a0" stroke-width="4" data-astro-cid-ffrpw54f></path><path d="M-26 130h52M-25 122h50" stroke="#ffd9a0" stroke-width="3" data-astro-cid-ffrpw54f></path><circle cy="30" r="2.500" fill="#d9573c" data-astro-cid-ffrpw54f></circle><circle cy="42" r="2.500" fill="#d9573c" data-astro-cid-ffrpw54f></circle></g></svg><p data-astro-cid-zhg2fnte>The new collection is here. Members see it first.</p><i data-astro-cid-zhg2fnte>Shop now</i></div></li><li data-k="invite" data-astro-cid-zhg2fnte><h3 data-astro-cid-zhg2fnte>Property developer</h3><div class="bub" data-astro-cid-zhg2fnte><svg class="pic" viewBox="0 0 320 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true" data-astro-cid-ffrpw54f><path fill="#bfe3f2" d="M0 0h320v190H0z" data-astro-cid-ffrpw54f></path><path fill="#8cc79a" d="M0 158h320v32H0z" data-astro-cid-ffrpw54f></path><path fill="#fff" d="M78 58h70v104H78z" data-astro-cid-ffrpw54f></path><path fill="#d9573c" d="M160 28h82v134h-82z" data-astro-cid-ffrpw54f></path><path d="M90 74h46M90 94h46M90 114h46M90 134h46" stroke="#22577a" stroke-width="8" stroke-dasharray="11 6" data-astro-cid-ffrpw54f></path><path d="M174 46h56M174 68h56M174 90h56M174 112h56M174 134h56" stroke="#ffd9a0" stroke-width="10" stroke-dasharray="13 8" data-astro-cid-ffrpw54f></path><circle cx="54" cy="142" r="18" fill="#2f6b57" data-astro-cid-ffrpw54f></circle><circle cx="270" cy="140" r="21" fill="#2f6b57" data-astro-cid-ffrpw54f></circle><path d="M54 142v24M270 140v26" stroke="#8a5a3c" stroke-width="5" data-astro-cid-ffrpw54f></path></svg><p data-astro-cid-zhg2fnte>The sample flat opens this Sunday. Pick a time that suits you.</p><i data-astro-cid-zhg2fnte>Choose a time</i></div></li><li data-k="sell" data-astro-cid-zhg2fnte><h3 data-astro-cid-zhg2fnte>Restaurant</h3><div class="bub" data-astro-cid-zhg2fnte><svg class="pic" viewBox="0 0 320 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true" data-astro-cid-ffrpw54f><path fill="#f7d9c4" d="M0 0h320v190H0z" data-astro-cid-ffrpw54f></path><path fill="#eac2a4" d="M0 150h320v40H0z" data-astro-cid-ffrpw54f></path><ellipse cx="160" cy="162" rx="92" ry="10" fill="#d3a27f" data-astro-cid-ffrpw54f></ellipse><path fill="#22577a" d="M72 84h176c0 46-34 76-60 76h-56c-26 0-60-30-60-76z" data-astro-cid-ffrpw54f></path><ellipse cx="160" cy="84" rx="88" ry="22" fill="#fff3d6" data-astro-cid-ffrpw54f></ellipse><ellipse cx="160" cy="84" rx="76" ry="16" fill="#e9a02c" data-astro-cid-ffrpw54f></ellipse><circle cx="130" cy="80" r="9" fill="#d9573c" data-astro-cid-ffrpw54f></circle><circle cx="184" cy="87" r="8" fill="#d9573c" data-astro-cid-ffrpw54f></circle><path fill="#2f6b57" d="M148 86q10-16 26-10-6 14-26 10zM110 90q4-12 16-8-2 12-16 8z" data-astro-cid-ffrpw54f></path><path d="M136 48c-7-9 7-14 0-24M164 46c-7-9 7-14 0-24M192 48c-7-9 7-14 0-24" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" data-astro-cid-ffrpw54f></path></svg><p data-astro-cid-zhg2fnte>The winter menu is out, and your usual table is free on Friday.</p><i data-astro-cid-zhg2fnte>Book my table</i><i data-astro-cid-zhg2fnte>See the menu</i></div></li><li data-k="invite" data-astro-cid-zhg2fnte><h3 data-astro-cid-zhg2fnte>Event company</h3><div class="bub" data-astro-cid-zhg2fnte><svg class="pic" viewBox="0 0 320 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true" data-astro-cid-ffrpw54f><path fill="#33295c" d="M0 0h320v190H0z" data-astro-cid-ffrpw54f></path><path fill="#ffc53d" opacity=".9" d="m70 0 60 150H10zM250 0l60 150H190z" data-astro-cid-ffrpw54f></path><path fill="#ff8a62" opacity=".75" d="m160 0 70 150H90z" data-astro-cid-ffrpw54f></path><path fill="#1b1538" d="M0 150h320v40H0z" data-astro-cid-ffrpw54f></path><circle cx="20" cy="160" r="17" fill="#0f0b24" data-astro-cid-ffrpw54f></circle><circle cx="62" cy="168" r="17" fill="#0f0b24" data-astro-cid-ffrpw54f></circle><circle cx="104" cy="160" r="17" fill="#0f0b24" data-astro-cid-ffrpw54f></circle><circle cx="146" cy="168" r="17" fill="#0f0b24" data-astro-cid-ffrpw54f></circle><circle cx="188" cy="160" r="17" fill="#0f0b24" data-astro-cid-ffrpw54f></circle><circle cx="230" cy="168" r="17" fill="#0f0b24" data-astro-cid-ffrpw54f></circle><circle cx="272" cy="160" r="17" fill="#0f0b24" data-astro-cid-ffrpw54f></circle><circle cx="308" cy="168" r="17" fill="#0f0b24" data-astro-cid-ffrpw54f></circle><path d="M160 88v58" stroke="#1b1538" stroke-width="6" data-astro-cid-ffrpw54f></path><circle cx="160" cy="82" r="10" fill="#1b1538" data-astro-cid-ffrpw54f></circle></svg><p data-astro-cid-zhg2fnte>Doors open at 7 on Saturday. Your two seats are saved.</p><i data-astro-cid-zhg2fnte>I’m coming</i><i data-astro-cid-zhg2fnte>Get directions</i></div></li></ul></div></section><section class="who" data-astro-cid-zhg2fnte><div class="wrap cols" data-astro-cid-zhg2fnte><div data-astro-cid-zhg2fnte><h2 data-astro-cid-zhg2fnte>Send it to the right people</h2><p class="sub" data-astro-cid-zhg2fnte>Say who you mean, in your own words. Tap one to see who’s in.</p><div class="asks" role="group" aria-label="Who should get it" data-astro-cid-zhg2fnte><button data-group="pune" aria-pressed="true" data-astro-cid-zhg2fnte>“Everyone in Pune”</button><button data-group="month" aria-pressed="false" data-astro-cid-zhg2fnte>“People who bought this month”</button><button data-group="quiet" aria-pressed="false" data-astro-cid-zhg2fnte>“Customers who’ve gone quiet”</button><button data-group="quietpune" aria-pressed="false" data-astro-cid-zhg2fnte>“Quiet customers in Pune”</button></div><p class="count" id="count" aria-live="polite" data-astro-cid-zhg2fnte><b data-astro-cid-zhg2fnte></b> <span data-astro-cid-zhg2fnte></span></p></div><ul class="crowd" data-astro-cid-zhg2fnte><li data-city="Pune" data-days="4" data-astro-cid-zhg2fnte><span class="face" style="background:#ffc53d" data-astro-cid-zhg2fnte>M</span><b data-astro-cid-zhg2fnte>Meera</b><small data-astro-cid-zhg2fnte>Pune</small><small data-astro-cid-zhg2fnte>Bought this week</small></li><li data-city="Mumbai" data-days="71" data-astro-cid-zhg2fnte><span class="face" style="background:#7ed6ae" data-astro-cid-zhg2fnte>A</span><b data-astro-cid-zhg2fnte>Arjun</b><small data-astro-cid-zhg2fnte>Mumbai</small><small data-astro-cid-zhg2fnte>Quiet for 2 months</small></li><li data-city="Pune" data-days="90" data-astro-cid-zhg2fnte><span class="face" style="background:#c9b3ff" data-astro-cid-zhg2fnte>F</span><b data-astro-cid-zhg2fnte>Fatima</b><small data-astro-cid-zhg2fnte>Pune</small><small data-astro-cid-zhg2fnte>Quiet for 3 months</small></li><li data-city="Pune" data-days="12" data-stop data-astro-cid-zhg2fnte><span class="face" style="background:#ffb3c7" data-astro-cid-zhg2fnte>D<em data-astro-cid-zhg2fnte><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="18"
+  height="18"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-ban"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
+  <path d="M5.7 5.7l12.6 12.6" />
+</svg></em></span><b data-astro-cid-zhg2fnte>Dev</b><small data-astro-cid-zhg2fnte>Pune</small><small data-astro-cid-zhg2fnte>Asked for no offers</small></li><li data-city="Chennai" data-days="9" data-astro-cid-zhg2fnte><span class="face" style="background:#8fd3e8" data-astro-cid-zhg2fnte>K</span><b data-astro-cid-zhg2fnte>Kavya</b><small data-astro-cid-zhg2fnte>Chennai</small><small data-astro-cid-zhg2fnte>Bought this month</small></li><li data-city="Kochi" data-days="66" data-astro-cid-zhg2fnte><span class="face" style="background:#ff8a62" data-astro-cid-zhg2fnte>J</span><b data-astro-cid-zhg2fnte>Joseph</b><small data-astro-cid-zhg2fnte>Kochi</small><small data-astro-cid-zhg2fnte>Quiet for 2 months</small></li><li data-city="Pune" data-days="21" data-astro-cid-zhg2fnte><span class="face" style="background:#ffc53d" data-astro-cid-zhg2fnte>I</span><b data-astro-cid-zhg2fnte>Isha</b><small data-astro-cid-zhg2fnte>Pune</small><small data-astro-cid-zhg2fnte>Bought this month</small></li><li data-city="Delhi" data-days="3" data-astro-cid-zhg2fnte><span class="face" style="background:#7ed6ae" data-astro-cid-zhg2fnte>R</span><b data-astro-cid-zhg2fnte>Rohan</b><small data-astro-cid-zhg2fnte>Delhi</small><small data-astro-cid-zhg2fnte>Bought this week</small></li><li data-city="Mumbai" data-days="15" data-astro-cid-zhg2fnte><span class="face" style="background:#c9b3ff" data-astro-cid-zhg2fnte>N</span><b data-astro-cid-zhg2fnte>Neha</b><small data-astro-cid-zhg2fnte>Mumbai</small><small data-astro-cid-zhg2fnte>Bought this month</small></li><li data-city="Pune" data-days="80" data-astro-cid-zhg2fnte><span class="face" style="background:#ffb3c7" data-astro-cid-zhg2fnte>S</span><b data-astro-cid-zhg2fnte>Sameer</b><small data-astro-cid-zhg2fnte>Pune</small><small data-astro-cid-zhg2fnte>Quiet for 2 months</small></li><li data-city="Chennai" data-days="104" data-astro-cid-zhg2fnte><span class="face" style="background:#8fd3e8" data-astro-cid-zhg2fnte>L</span><b data-astro-cid-zhg2fnte>Leela</b><small data-astro-cid-zhg2fnte>Chennai</small><small data-astro-cid-zhg2fnte>Quiet for 3 months</small></li><li data-city="Delhi" data-days="26" data-astro-cid-zhg2fnte><span class="face" style="background:#ff8a62" data-astro-cid-zhg2fnte>V</span><b data-astro-cid-zhg2fnte>Vikram</b><small data-astro-cid-zhg2fnte>Delhi</small><small data-astro-cid-zhg2fnte>Bought this month</small></li></ul></div></section><section class="after" data-astro-cid-zhg2fnte><div class="wrap cols" data-astro-cid-zhg2fnte><div data-astro-cid-zhg2fnte><h2 data-astro-cid-zhg2fnte>See what came back, then follow up</h2><p class="sub" data-astro-cid-zhg2fnte>Every message shows who read it, who replied and who bought. Tap a bar for the next step.</p><div class="next" aria-live="polite" data-astro-cid-zhg2fnte><div data-next="sent" hidden data-astro-cid-zhg2fnte><p data-astro-cid-zhg2fnte>90 people haven’t opened it yet.</p><b data-astro-cid-zhg2fnte><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="22"
+  height="22"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-arrow-back-up"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M9 14l-4 -4l4 -4" />
+  <path d="M5 10h11a4 4 0 1 1 0 8h-1" />
+</svg>Send it again on Sunday morning</b></div><div data-next="read" data-astro-cid-zhg2fnte><p data-astro-cid-zhg2fnte>314 people read it but didn’t reply.</p><b data-astro-cid-zhg2fnte><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="22"
+  height="22"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-arrow-back-up"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M9 14l-4 -4l4 -4" />
+  <path d="M5 10h11a4 4 0 1 1 0 8h-1" />
+</svg>Ask if they have a question</b></div><div data-next="replied" hidden data-astro-cid-zhg2fnte><p data-astro-cid-zhg2fnte>96 chats are waiting in your team inbox.</p><b data-astro-cid-zhg2fnte><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="22"
+  height="22"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-arrow-back-up"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M9 14l-4 -4l4 -4" />
+  <path d="M5 10h11a4 4 0 1 1 0 8h-1" />
+</svg>Carry on the conversation</b></div><div data-next="bought" hidden data-astro-cid-zhg2fnte><p data-astro-cid-zhg2fnte>41 people placed an order.</p><b data-astro-cid-zhg2fnte><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="22"
+  height="22"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-arrow-back-up"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M9 14l-4 -4l4 -4" />
+  <path d="M5 10h11a4 4 0 1 1 0 8h-1" />
+</svg>Say thank you</b></div></div></div><div class="bars" role="group" aria-label="Example result of one message" data-astro-cid-zhg2fnte><button data-bar="sent" aria-pressed="false" data-astro-cid-zhg2fnte><span data-astro-cid-zhg2fnte><b data-astro-cid-zhg2fnte>500</b>Got the message</span><i style="--w:100%" data-astro-cid-zhg2fnte></i></button><button data-bar="read" aria-pressed="true" data-astro-cid-zhg2fnte><span data-astro-cid-zhg2fnte><b data-astro-cid-zhg2fnte>410</b>Read it</span><i style="--w:82%" data-astro-cid-zhg2fnte></i></button><button data-bar="replied" aria-pressed="false" data-astro-cid-zhg2fnte><span data-astro-cid-zhg2fnte><b data-astro-cid-zhg2fnte>96</b>Replied</span><i style="--w:19.2%" data-astro-cid-zhg2fnte></i></button><button data-bar="bought" aria-pressed="false" data-astro-cid-zhg2fnte><span data-astro-cid-zhg2fnte><b data-astro-cid-zhg2fnte>41</b>Bought</span><i style="--w:8.2%" data-astro-cid-zhg2fnte></i></button><p data-astro-cid-zhg2fnte>Example of one message sent to 500 people</p></div></div></section><section class="wrap also" data-astro-cid-zhg2fnte><h2 data-astro-cid-zhg2fnte>You stay in control</h2><ul data-astro-cid-zhg2fnte><li data-astro-cid-zhg2fnte><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="30"
+  height="30"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-clock"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
+  <path d="M12 7v5l3 3" />
+</svg><div data-astro-cid-zhg2fnte><h3 data-astro-cid-zhg2fnte>Send now or later</h3><p data-astro-cid-zhg2fnte>Pick the day and time, and it goes out by itself.</p></div></li><li data-astro-cid-zhg2fnte><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="30"
+  height="30"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-device-mobile"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M6 5a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-14" />
+  <path d="M11 4h2" />
+  <path d="M12 17v.01" />
+</svg><div data-astro-cid-zhg2fnte><h3 data-astro-cid-zhg2fnte>Try it on your own phone</h3><p data-astro-cid-zhg2fnte>See exactly what customers will see before they do.</p></div></li><li data-astro-cid-zhg2fnte><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="30"
+  height="30"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-moon-stars"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008" />
+  <path d="M17 4a2 2 0 0 0 2 2a2 2 0 0 0 -2 2a2 2 0 0 0 -2 -2a2 2 0 0 0 2 -2" />
+  <path d="M19 11h2m-1 -1v2" />
+</svg><div data-astro-cid-zhg2fnte><h3 data-astro-cid-zhg2fnte>Nothing at midnight</h3><p data-astro-cid-zhg2fnte>Set your hours. Messages wait until morning.</p></div></li><li data-astro-cid-zhg2fnte><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="30"
+  height="30"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-user-check"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" />
+  <path d="M6 21v-2a4 4 0 0 1 4 -4h4" />
+  <path d="M15 19l2 2l4 -4" />
+</svg><div data-astro-cid-zhg2fnte><h3 data-astro-cid-zhg2fnte>Never too many</h3><p data-astro-cid-zhg2fnte>Someone who just got an offer is skipped this time.</p></div></li><li data-astro-cid-zhg2fnte><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="30"
+  height="30"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-player-pause"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M6 6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -12" />
+  <path d="M14 6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -12" />
+</svg><div data-astro-cid-zhg2fnte><h3 data-astro-cid-zhg2fnte>Stop halfway</h3><p data-astro-cid-zhg2fnte>Spotted a mistake? Pause it, or call it off.</p></div></li><li data-astro-cid-zhg2fnte><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="30"
+  height="30"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-copy"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666" />
+  <path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1" />
+</svg><div data-astro-cid-zhg2fnte><h3 data-astro-cid-zhg2fnte>Use a good one again</h3><p data-astro-cid-zhg2fnte>Copy a message that worked and change what’s new.</p></div></li></ul></section><section class="begin" data-astro-cid-zhg2fnte><div class="wrap cols" data-astro-cid-zhg2fnte><div data-astro-cid-zhg2fnte><h2 data-astro-cid-zhg2fnte>Bring your list as it is. AI tidies it up.</h2><p class="sub" data-astro-cid-zhg2fnte>Half-filled spreadsheet, names in capitals, the same person twice? Share it anyway. AI sorts it, and you check it before anything is sent.</p><a class="btn" href="https://app.nudgestack.co.in" data-astro-cid-zhg2fnte>Start free</a></div><div class="tidy" data-astro-cid-zhg2fnte><div class="sheet" data-astro-cid-zhg2fnte><p data-astro-cid-zhg2fnte><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="20"
+  height="20"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-table"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M3 5a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14" />
+  <path d="M3 10h18" />
+  <path d="M10 3v18" />
+</svg>customers final (2)</p><div data-astro-cid-zhg2fnte><span data-astro-cid-zhg2fnte>meera k.</span><span data-astro-cid-zhg2fnte>98200 xxxxx</span><span data-astro-cid-zhg2fnte>pune</span></div><div data-astro-cid-zhg2fnte><span data-astro-cid-zhg2fnte>ARJUN</span><span data-astro-cid-zhg2fnte>+91 99300 xxxxx</span><span data-astro-cid-zhg2fnte>Bombay</span></div><div data-astro-cid-zhg2fnte><span data-astro-cid-zhg2fnte>Fatima  s</span><span data-astro-cid-zhg2fnte>098220 xxxxx</span><span data-astro-cid-zhg2fnte>Pune </span></div><div data-astro-cid-zhg2fnte><span data-astro-cid-zhg2fnte>meera kulkarni</span><span data-astro-cid-zhg2fnte>98200 xxxxx</span><span data-astro-cid-zhg2fnte>?</span></div></div><div class="done" data-astro-cid-zhg2fnte><p data-astro-cid-zhg2fnte><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="22"
+  height="22"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-sparkles"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6" />
+</svg>3 customers, 1 repeat removed</p><div data-astro-cid-zhg2fnte><span class="face" style="background:#ffc53d" data-astro-cid-zhg2fnte>M</span><b data-astro-cid-zhg2fnte>Meera Kulkarni</b><small data-astro-cid-zhg2fnte>Pune</small></div><div data-astro-cid-zhg2fnte><span class="face" style="background:#7ed6ae" data-astro-cid-zhg2fnte>A</span><b data-astro-cid-zhg2fnte>Arjun</b><small data-astro-cid-zhg2fnte>Mumbai</small></div><div data-astro-cid-zhg2fnte><span class="face" style="background:#c9b3ff" data-astro-cid-zhg2fnte>F</span><b data-astro-cid-zhg2fnte>Fatima S.</b><small data-astro-cid-zhg2fnte>Pune</small></div></div></div></div><p class="wrap cost" data-astro-cid-zhg2fnte>Sending messages is part of every plan, including Free. Meta charges for messages, and we add nothing on top. <a class="link" href="/pricing" data-astro-cid-zhg2fnte>See pricing</a></p></section><section class="wrap faq" data-astro-cid-hemr5th4><h2 data-astro-cid-hemr5th4>Questions</h2><div data-astro-cid-hemr5th4><details data-astro-cid-hemr5th4><summary data-astro-cid-hemr5th4>Can I message anyone?<svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-plus"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M12 5l0 14" />
+  <path d="M5 12l14 0" />
+</svg></summary><p data-astro-cid-hemr5th4>Only people who agreed to hear from you. That’s WhatsApp’s rule, and it also keeps your number in good standing.</p></details><details data-astro-cid-hemr5th4><summary data-astro-cid-hemr5th4>What if someone asks me to stop?<svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-plus"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M12 5l0 14" />
+  <path d="M5 12l14 0" />
+</svg></summary><p data-astro-cid-hemr5th4>They stop getting offers from you, automatically. You can still send things they need, such as an order update.</p></details><details data-astro-cid-hemr5th4><summary data-astro-cid-hemr5th4>What does a message cost?<svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-plus"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M12 5l0 14" />
+  <path d="M5 12l14 0" />
+</svg></summary><p data-astro-cid-hemr5th4>Meta, the company behind WhatsApp, charges for each delivered message. The price depends on the kind of message and the country. We pass that on as it is and add nothing.</p></details><details data-astro-cid-hemr5th4><summary data-astro-cid-hemr5th4>Does WhatsApp check my message first?<svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-plus"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M12 5l0 14" />
+  <path d="M5 12l14 0" />
+</svg></summary><p data-astro-cid-hemr5th4>Yes. When you reach out first, WhatsApp reviews the wording before you can use it, which can take up to a day. After that you can send it as often as you need.</p></details><details data-astro-cid-hemr5th4><summary data-astro-cid-hemr5th4>How many people can I reach?<svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-plus"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M12 5l0 14" />
+  <path d="M5 12l14 0" />
+</svg></summary><p data-astro-cid-hemr5th4>WhatsApp gives a new business a daily limit and raises it as customers respond well to your messages.</p></details><details data-astro-cid-hemr5th4><summary data-astro-cid-hemr5th4>Where do replies go?<svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-plus"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M12 5l0 14" />
+  <path d="M5 12l14 0" />
+</svg></summary><p data-astro-cid-hemr5th4>To your team inbox, where anyone on your team can answer.</p></details></div></section><section class="next" data-astro-cid-45ssvnq2><div class="wrap" data-astro-cid-45ssvnq2><h2 data-astro-cid-45ssvnq2>Goes well with</h2><ul data-astro-cid-45ssvnq2><li data-astro-cid-45ssvnq2><a href="/features/bring-in-customers" style="--h:#ffc53d" data-astro-cid-45ssvnq2><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="40"
+  height="40"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-qrcode"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M4 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4" />
+  <path d="M7 17l0 .01" />
+  <path d="M14 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4" />
+  <path d="M7 7l0 .01" />
+  <path d="M4 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4" />
+  <path d="M17 7l0 .01" />
+  <path d="M14 14l3 0" />
+  <path d="M20 14l0 .01" />
+  <path d="M14 14l0 3" />
+  <path d="M14 20l3 0" />
+  <path d="M17 17l3 0" />
+  <path d="M20 17l0 3" />
+</svg><b data-astro-cid-45ssvnq2>Bring in new customers</b><span data-astro-cid-45ssvnq2>Turn ads, links and QR codes into WhatsApp chats</span></a></li><li data-astro-cid-45ssvnq2><a href="/features/chat-with-customers" style="--h:#7ed6ae" data-astro-cid-45ssvnq2><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="40"
+  height="40"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-messages"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M21 14l-3 -3h-7a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1h9a1 1 0 0 1 1 1v10" />
+  <path d="M14 15v2a1 1 0 0 1 -1 1h-7l-3 3v-10a1 1 0 0 1 1 -1h2" />
+</svg><b data-astro-cid-45ssvnq2>Chat with customers</b><span data-astro-cid-45ssvnq2>Your whole team answers WhatsApp chats from one inbox</span></a></li><li data-astro-cid-45ssvnq2><a href="/features/take-orders" style="--h:#ff8a62" data-astro-cid-45ssvnq2><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="40"
+  height="40"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-shopping-bag"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M6.331 8h11.339a2 2 0 0 1 1.977 2.304l-1.255 8.152a3 3 0 0 1 -2.966 2.544h-6.852a3 3 0 0 1 -2.965 -2.544l-1.255 -8.152a2 2 0 0 1 1.977 -2.304" />
+  <path d="M9 11v-5a3 3 0 0 1 6 0v5" />
+</svg><b data-astro-cid-45ssvnq2>Take orders</b><span data-astro-cid-45ssvnq2>Customers choose products and order in the chat</span></a></li></ul></div></section></main><footer data-astro-cid-jo6i4kqk><div class="wrap" data-astro-cid-jo6i4kqk><div class="g" data-astro-cid-jo6i4kqk><div class="who" data-astro-cid-jo6i4kqk><a class="logo" href="/" data-astro-cid-jo6i4kqk><svg viewBox="224 260 584 504" width="34" height="29" aria-hidden="true"><g transform="translate(-8 48)"><path d="M276 212H492A44 44 0 0 1 536 256V476A44 44 0 0 1 492 520H352L232 596V256A44 44 0 0 1 276 212Z" fill="#f46b40"></path><path d="M552 368H764A44 44 0 0 1 808 412V716L688 648H552A44 44 0 0 1 508 604V412A44 44 0 0 1 552 368Z" fill="#fff"></path></g></svg>NudgeStack</a><p data-astro-cid-jo6i4kqk>Bengaluru, India<br data-astro-cid-jo6i4kqk><a href="mailto:hello@nudgestack.co.in" data-astro-cid-jo6i4kqk>hello@nudgestack.co.in</a></p><div class="social" data-astro-cid-jo6i4kqk><a href="https://www.linkedin.com/company/whitechalklabs" aria-label="LinkedIn" data-astro-cid-jo6i4kqk><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-brand-linkedin"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M8 11v5" />
+  <path d="M8 8v.01" />
+  <path d="M12 16v-5" />
+  <path d="M16 16v-3a2 2 0 1 0 -4 0" />
+  <path d="M3 7a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4l0 -10" />
+</svg></a><a href="https://www.instagram.com" aria-label="Instagram" data-astro-cid-jo6i4kqk><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-brand-instagram"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M3 7a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4l0 -10" />
+  <path d="M8.5 12a3.5 3.5 0 1 0 7 0a3.5 3.5 0 0 0 -7 0" />
+  <path d="M17 7v.01" />
+</svg></a><a href="https://www.youtube.com" aria-label="YouTube" data-astro-cid-jo6i4kqk><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-brand-youtube"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M2 8a4 4 0 0 1 4 -4h12a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-12a4 4 0 0 1 -4 -4v-8" />
+  <path d="M10 9l5 3l-5 3l0 -6" />
+</svg></a></div></div><nav aria-label="Features" data-astro-cid-jo6i4kqk><h2 data-astro-cid-jo6i4kqk>Features</h2><ul data-astro-cid-jo6i4kqk><li data-astro-cid-jo6i4kqk><a href="/features/bring-in-customers" data-astro-cid-jo6i4kqk>Bring in new customers</a></li><li data-astro-cid-jo6i4kqk><a href="/features/send-messages" data-astro-cid-jo6i4kqk>Send messages</a></li><li data-astro-cid-jo6i4kqk><a href="/features/chat-with-customers" data-astro-cid-jo6i4kqk>Chat with customers</a></li><li data-astro-cid-jo6i4kqk><a href="/features/collect-information" data-astro-cid-jo6i4kqk>Collect information</a></li><li data-astro-cid-jo6i4kqk><a href="/features/take-orders" data-astro-cid-jo6i4kqk>Take orders</a></li><li data-astro-cid-jo6i4kqk><a href="/features/collect-payments" data-astro-cid-jo6i4kqk>Collect payments</a></li><li data-astro-cid-jo6i4kqk><a href="/features/verify-customers" data-astro-cid-jo6i4kqk>Verify customers</a></li></ul></nav><nav aria-label="More" data-astro-cid-jo6i4kqk><h2 data-astro-cid-jo6i4kqk>NudgeStack</h2><ul data-astro-cid-jo6i4kqk><li data-astro-cid-jo6i4kqk><a href="/pricing" data-astro-cid-jo6i4kqk>Pricing</a></li><li data-astro-cid-jo6i4kqk><a href="/ai" data-astro-cid-jo6i4kqk>Nudge AI</a></li><li data-astro-cid-jo6i4kqk><a href="/blog/" data-astro-cid-jo6i4kqk>Blog</a></li><li data-astro-cid-jo6i4kqk><a href="https://nudgestack.co.in/api/" data-astro-cid-jo6i4kqk>API documentation</a></li><li data-astro-cid-jo6i4kqk><a href="/contact" data-astro-cid-jo6i4kqk>Contact</a></li><li data-astro-cid-jo6i4kqk><a href="/careers" data-astro-cid-jo6i4kqk>Careers</a></li></ul></nav><nav aria-label="Legal" data-astro-cid-jo6i4kqk><h2 data-astro-cid-jo6i4kqk>Legal</h2><ul data-astro-cid-jo6i4kqk><li data-astro-cid-jo6i4kqk><a href="/privacy" data-astro-cid-jo6i4kqk>Privacy</a></li><li data-astro-cid-jo6i4kqk><a href="/terms" data-astro-cid-jo6i4kqk>Terms</a></li><li data-astro-cid-jo6i4kqk><a href="/dpa" data-astro-cid-jo6i4kqk>Data processing</a></li><li data-astro-cid-jo6i4kqk><a href="/data-deletion" data-astro-cid-jo6i4kqk>Delete your data</a></li></ul></nav></div><p class="legal" data-astro-cid-jo6i4kqk>© Ironleaf Technologies Private Limited 2026</p></div></footer></body></html><script type="module">var e=(e,t=document)=>t.querySelector(e),t=(e,t=document)=>[...t.querySelectorAll(e)],n=matchMedia(`(prefers-reduced-motion: reduce)`).matches,r=(e,t)=>{for(let n of e)n.setAttribute(`aria-pressed`,String(n===t))},i=(e,t,n=.5)=>new IntersectionObserver((e,n)=>{e[0].isIntersecting&&(n.disconnect(),t())},{threshold:n}).observe(e),a=t(`[data-try]`);for(let e of a)e.addEventListener(`click`,()=>{r(a,e);for(let n of t(`[data-chat]`))n.hidden=n.dataset.chat!==e.dataset.try});var o=t(`[data-kind]`);for(let n of o)n.addEventListener(`click`,()=>{r(o,n);for(let e of t(`.wall li`))e.hidden=n.dataset.kind!==`all`&&e.dataset.k!==n.dataset.kind;e(`.wall`).scrollTo({left:0})});var s=t(`[data-group]`),c=t(`.crowd li`),l={pune:e=>e===`Pune`,month:(e,t)=>t<31,quiet:(e,t)=>t>=60,quietpune:(e,t)=>e===`Pune`&&t>=60},u=t=>{r(s,t);let n=0,i=!1;for(let e of c){let r=l[t.dataset.group](e.dataset.city,Number(e.dataset.days)),a=`stop`in e.dataset;e.classList.toggle(`out`,!r||a),r&&a?i=!0:r&&n++}e(`#count b`).textContent=`${n} people will get it.`,e(`#count span`).textContent=i?`Dev asked for no offers, so Dev is left out.`:``};for(let e of s)e.addEventListener(`click`,()=>u(e));u(s[0]);var d=t(`[data-bar]`);for(let e of d)e.addEventListener(`click`,()=>{r(d,e);for(let n of t(`[data-next]`))n.hidden=n.dataset.next!==e.dataset.bar});n||i(e(`.bars`),()=>e(`.bars`).classList.add(`go2`),.3);</script>

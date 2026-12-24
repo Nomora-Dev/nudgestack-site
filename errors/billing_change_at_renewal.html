@@ -18,7 +18,7 @@ a{color:#c4471f}
 <main>
 <p><a href="./#billing_change_at_renewal">← Error catalogue</a></p>
 <h1><code>billing_change_at_renewal</code></h1>
-<p>Only a move to a larger plan on the same billing period is paid now. Change to another plan or period at renewal with PUT /v1/billing/renewal.</p>
+<p>Only a move to a plan with a higher full price is paid now. Move to a lower price at renewal with PUT /v1/billing/renewal.</p>
 <dl>
 <dt>HTTP status</dt><dd>409</dd>
 <dt>Kind</dt><dd><code>conflict</code> — Current state does not allow the action.</dd>

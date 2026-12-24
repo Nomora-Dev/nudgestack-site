@@ -38,17 +38,22 @@ Every error response is RFC 9457 `application/problem+json` with a stable `code`
 | `auto_reply_rule_exists` | 409 | `conflict` | Auto-reply rule exists | This Sender already has a rule of this kind (one welcome and one away rule per Sender); update that rule instead. |
 | `auto_reply_rule_limit_reached` | 409 | `limit` | Too many keyword rules | This Sender has the most keyword rules allowed; delete or combine rules first. |
 | `auto_reply_rule_not_found` | 404 | `not_found` | Auto-reply rule not found | No auto-reply rule with this ID exists in your Business. |
-| `billing_change_at_renewal` | 409 | `conflict` | Change at renewal | Only a move to a larger plan on the same billing period is paid now. Change to another plan or period at renewal with PUT /v1/billing/renewal. |
+| `billing_autopay_unavailable` | 409 | `conflict` | Autopay not available | Autopay pays the renewals of a paid plan within the autopay limit (autopay_periods in GET /v1/plans). Dearer renewals are paid one at a time. Buy a plan with POST /v1/billing/charges, or resume your renewal with PUT /v1/billing/renewal. |
+| `billing_change_at_renewal` | 409 | `conflict` | Change at renewal | Only a move to a plan with a higher full price is paid now. Move to a lower price at renewal with PUT /v1/billing/renewal. |
+| `billing_change_now` | 409 | `conflict` | Paid and started now | A move to a plan with a higher full price is not booked: it starts as soon as it is paid. Pay with POST /v1/billing/charges (GET /v1/billing/quote prices it). |
 | `billing_charge_not_found` | 404 | `not_found` | Charge not found | No charge with this ID belongs to your Business. |
 | `billing_custom_plan` | 409 | `conflict` | Custom plan | Your Business is on a Custom plan, set up with NudgeStack: talk to NudgeStack to change it. |
 | `billing_document_not_found` | 404 | `not_found` | Billing document not found | No invoice or credit note with this ID belongs to your Business. |
 | `billing_mandate_not_found` | 404 | `not_found` | Mandate not found | No mandate with this ID belongs to your Business. |
-| `billing_mandate_required` | 409 | `conflict` | Payment method needed | Approve automatic renewals first (POST /v1/billing/mandates), then pay. Annual plans need an eMandate (method emandate). |
-| `billing_mandate_unsuitable` | 409 | `conflict` | Payment method cannot pay this plan | Your active mandate cannot debit this plan's fee without your approval each time. Annual plans renew only on an eMandate: set one up with POST /v1/billing/mandates (method emandate). |
-| `billing_not_renewable` | 409 | `conflict` | Nothing renews | Your Business is on Free: buy a plan with POST /v1/billing/charges instead. |
-| `billing_payment_in_progress` | 409 | `conflict` | Payment in progress | A renewal debit is in progress with your bank. Try again once it completes (GET /v1/billing/renewal shows its state). |
+| `billing_next_period_paid` | 409 | `conflict` | Next period paid | Your next period is paid already. Change what follows once it starts (renews_at in GET /v1/billing/renewal), or move to a dearer plan now with POST /v1/billing/charges. |
+| `billing_not_renewable` | 409 | `conflict` | Nothing renews | Your Business has no paid plan: buy one with POST /v1/billing/charges instead. |
+| `billing_payment_in_progress` | 409 | `conflict` | Payment in progress | A renewal payment is in progress with your bank. Try again once it completes (GET /v1/billing/renewal shows its state). |
+| `billing_plan_too_small` | 409 | `conflict` | Plan too small | You have more WhatsApp numbers or members than this plan allows. Remove some first. |
 | `billing_profile_not_found` | 404 | `not_found` | No billing details | Your Business has no billing details yet. Set them with PUT /v1/billing/profile (the legal name, address and GSTIN printed on your invoices). |
 | `billing_profile_required` | 409 | `conflict` | Billing details needed | Set your billing details (PUT /v1/billing/profile) before paying: every payment gets a GST tax invoice made out to them. |
+| `billing_renewal_cancelled` | 409 | `conflict` | Plan cancelled | Your plan is cancelled and ends at the end of its period. Resume it first with PUT /v1/billing/renewal (renews true). |
+| `billing_renewal_not_due` | 409 | `conflict` | Renewal not payable now | This renewal cannot be paid now: it is paid already, or it opens closer to the renewal date (GET /v1/billing/renewal shows pay_from). |
+| `billing_renews_automatically` | 409 | `conflict` | Renews by autopay | Autopay pays this renewal on the renewal date: nothing to pay now. GET /v1/billing/renewal shows the date and amount. |
 | `billing_state_changed` | 409 | `conflict` | Plan changed meanwhile | Your plan or payments changed while this request ran. Read your plan again and retry. |
 | `block_not_allowed` | 409 | `conflict` | Block not allowed now | WhatsApp lets you block or unblock a customer only within 24 hours of their newest message. |
 | `business_not_found` | 404 | `not_found` | Business not found | No Business with this ID exists. |
@@ -221,6 +226,7 @@ Every error response is RFC 9457 `application/problem+json` with a stable `code`
 | `payments_unavailable` | 503 | `unavailable` | Payments unavailable | NudgeStack cannot take payments right now. Try again later or contact NudgeStack. |
 | `permission_denied` | 403 | `authorization` | Permission denied | The authenticated caller may not perform this operation. Some operations (managing API keys, members and invitations) are available to portal users only, not to API keys. |
 | `plan_member_limit_reached` | 409 | `limit` | Plan's member limit reached | Your plan allows no more members. Remove one or move to a larger plan. |
+| `plan_required` | 409 | `limit` | Choose a plan to keep sending | Your Business's time on the Free plan is over and it has no paid plan, so NudgeStack stopped sending. Nothing was sent. Messages from your customers still arrive. Sending resumes as soon as you buy a plan on the Billing page. |
 | `plan_sender_limit_reached` | 409 | `limit` | Plan's WhatsApp number limit reached | Your plan allows no more Senders (WhatsApp numbers). Remove one or move to a larger plan. |
 | `plan_storage_limit_reached` | 409 | `limit` | Plan's storage limit reached | Files your Business stores reached your plan's storage limit. Files your customers send are still kept; older ones are deleted with your chat retention. Move to a larger plan to upload more. |
 | `platform_admin_bootstrap_closed` | 409 | `conflict` | Bootstrap closed | Adding a platform admin without --actor is only allowed while no platform admin exists. |

@@ -1,6 +1,6 @@
 # Agent Skill for coding agents
 
-The NudgeStack skill teaches a coding agent how to build a NudgeStack integration: which feature fits which job, keeping keys on the server, idempotency keys, the 24-hour reply window, approval requests (HTTP 202), webhook signature checks and error codes. Version 1.0.0, matching the Node SDK (`@nudgestack/node`).
+The NudgeStack skill teaches a coding agent how to build a NudgeStack integration: which feature fits which job, keeping keys on the server, idempotency keys, the 24-hour reply window, approval requests (HTTP 202), webhook signature checks and error codes. Version 1.1.0, matching the Node SDK (`@nudgestack/node`).
 
 - Download: [nudgestack.zip](https://nudgestack.co.in/skills/nudgestack.zip)
 - Read it: [SKILL.md](https://nudgestack.co.in/skills/nudgestack/SKILL.md)
