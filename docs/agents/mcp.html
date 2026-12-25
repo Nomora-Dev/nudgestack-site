@@ -396,6 +396,7 @@
 <h2 id="using-the-tools">Using the tools</h2>
 <ul>
 <li>Start with <code>credential_get</code>: which Business you act for, your scopes, sends left today, and whether bulk or permanent actions wait for approval.</li>
+<li>The tool list shows large arguments (template languages, campaign recipients, interactive messages) as an outline. <code>tool_details</code> returns one tool’s full input format with examples, and its result format with <code>include_result: true</code>.</li>
 <li>IDs carry a prefix (<code>snd_</code> Sender, <code>tpl_</code> template, <code>cnv_</code> conversation, <code>ctc_</code> contact, <code>msg_</code> message, <code>cmp_</code> campaign, <code>apr_</code> approval request). Phone numbers are E.164 (<code>+919876543210</code>); times are UTC.</li>
 <li>Results are concise by default; pass <code>response_format: "detailed"</code> for every field. Long lists are cut with a hint to narrow them.</li>
 <li>Writes take an optional <code>idempotency_key</code>. Reuse the same key when retrying the same intended action; use a new key for a new action. Without a key, repeating a call can send again.</li>
@@ -1622,7 +1623,7 @@
 </tr>
 </tbody>
 </table></div>
-<p>Webhook endpoints, payments and the Acquire features are not tools yet: use the REST API or the SDK.</p>
+<p><code>tool_details</code> works with any permission. Webhook endpoints, refunds and other developer or money-out operations are not tools: use the REST API, the SDK or the portal.</p>
 <p class="foot">For AI tools: <a href="/docs/agents/mcp.md">this page as plain text</a>, and <a href="https://nudgestack.co.in/llms.txt">every page in one list</a>.</p></article></div></main><footer data-astro-cid-jo6i4kqk><div class="wrap" data-astro-cid-jo6i4kqk><div class="g" data-astro-cid-jo6i4kqk><div class="who" data-astro-cid-jo6i4kqk><a class="logo" href="/" data-astro-cid-jo6i4kqk><svg viewBox="224 260 584 504" width="34" height="29" aria-hidden="true"><g transform="translate(-8 48)"><path d="M276 212H492A44 44 0 0 1 536 256V476A44 44 0 0 1 492 520H352L232 596V256A44 44 0 0 1 276 212Z" fill="#f46b40"></path><path d="M552 368H764A44 44 0 0 1 808 412V716L688 648H552A44 44 0 0 1 508 604V412A44 44 0 0 1 552 368Z" fill="#fff"></path></g></svg>NudgeStack</a><p data-astro-cid-jo6i4kqk>Bengaluru, India<br data-astro-cid-jo6i4kqk><a href="mailto:hello@nudgestack.co.in" data-astro-cid-jo6i4kqk>hello@nudgestack.co.in</a></p><div class="social" data-astro-cid-jo6i4kqk><a href="https://www.linkedin.com/company/whitechalklabs" aria-label="LinkedIn" data-astro-cid-jo6i4kqk><svg aria-hidden="true"
   xmlns="http://www.w3.org/2000/svg"
   width="24"
