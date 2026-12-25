@@ -174,7 +174,6 @@ Every error response is RFC 9457 `application/problem+json` with a stable `code`
 | `last_active_member` | 409 | `conflict` | Last active member | Every Business must keep at least one active member. Invite and add another member before this one leaves or is removed. |
 | `last_platform_admin` | 409 | `conflict` | Last platform admin | The last active platform admin cannot be disabled; add another first. |
 | `last_sign_in_method` | 409 | `conflict` | Password needed first | Add a password before removing Google sign-in, so you can still sign in. |
-| `leak_report_signature_invalid` | 401 | `authentication` | Signature invalid | The report is not signed with a current GitHub secret scanning key. |
 | `login_attempt_invalid` | 400 | `validation` | Login attempt invalid | The login could not be completed: it expired, was already used, was started in another browser, or the identity provider's response was rejected. Start the login again. |
 | `login_cancelled` | 400 | `validation` | Login cancelled | The identity provider reported that login was cancelled or denied. Start the login again. |
 | `malformed_request` | 400 | `validation` | Malformed request | The request could not be parsed (e.g. invalid JSON). Fix the request syntax before retrying. |

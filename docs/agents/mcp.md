@@ -22,6 +22,7 @@ For AI app developers: OAuth 2.1 with PKCE (`S256`). Discovery: protected resour
 ## Using the tools
 
 - Start with `credential_get`: which Business you act for, your scopes, sends left today, and whether bulk or permanent actions wait for approval.
+- The tool list shows large arguments (template languages, campaign recipients, interactive messages) as an outline. `tool_details` returns one tool's full input format with examples, and its result format with `include_result: true`.
 - IDs carry a prefix (`snd_` Sender, `tpl_` template, `cnv_` conversation, `ctc_` contact, `msg_` message, `cmp_` campaign, `apr_` approval request). Phone numbers are E.164 (`+919876543210`); times are UTC.
 - Results are concise by default; pass `response_format: "detailed"` for every field. Long lists are cut with a hint to narrow them.
 - Writes take an optional `idempotency_key`. Reuse the same key when retrying the same intended action; use a new key for a new action. Without a key, repeating a call can send again.
@@ -208,4 +209,4 @@ Class: R read · W write · A write that may wait for a person's approval. Each 
 | `auto_reply_settings_get` | Get auto-reply settings | `auto_replies:read` | R | [Auto-replies](https://nudgestack.co.in/docs/api/auto-replies.md) |
 | `auto_reply_settings_update` | Set auto-reply settings | `auto_replies:write` | W | [Auto-replies](https://nudgestack.co.in/docs/api/auto-replies.md) |
 
-Webhook endpoints, payments and the Acquire features are not tools yet: use the REST API or the SDK.
+`tool_details` works with any permission. Webhook endpoints, refunds and other developer or money-out operations are not tools: use the REST API, the SDK or the portal.
