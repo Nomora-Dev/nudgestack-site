@@ -4,7 +4,7 @@ NudgeStack API reference, generated from the OpenAPI document (https://nudgestac
 
 ## List QR codes and short links
 
-`GET /v1/chat-links` · operation `listChatLinks` · scope `full` · agent class R (read)
+`GET /v1/chat-links` · operation `listChatLinks` · scope `sources:read` · agent class R (read) · MCP tool `chat_link_list`
 
 Lists a Sender's chat links, newest first, with chat counts and cursor pagination.
 
@@ -23,7 +23,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## Create a QR code and short link
 
-`POST /v1/chat-links` · operation `createChatLink` · scope `full` · agent class W (write)
+`POST /v1/chat-links` · operation `createChatLink` · scope `sources:write` · agent class W (write) · MCP tool `chat_link_create`
 
 Creates a WhatsApp short link and its QR code on a Sender. Opening the link or scanning the code starts a chat with your number, with prefilled_message ready-typed: print it on posters, table cards or packaging, or share the link. Download the QR code in any format and size with getChatLinkQRImage. WhatsApp gives no scan counts, so a customer message equal to prefilled_message (case and spacing ignored) counts as a chat through this link: it becomes an arrival with source_type link. If WhatsApp does not answer in time the link is returned with status creating and settles within minutes (get it again).
 
@@ -51,7 +51,7 @@ Minimal example (required fields only):
 
 ## Get a QR code and short link
 
-`GET /v1/chat-links/{chat_link_id}` · operation `getChatLink` · scope `full` · agent class R (read)
+`GET /v1/chat-links/{chat_link_id}` · operation `getChatLink` · scope `sources:read` · agent class R (read) · MCP tool `chat_link_get`
 
 Returns a chat link with its chat count.
 
@@ -67,7 +67,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## Rename a link or change its message
 
-`PATCH /v1/chat-links/{chat_link_id}` · operation `updateChatLink` · scope `full` · agent class W (write)
+`PATCH /v1/chat-links/{chat_link_id}` · operation `updateChatLink` · scope `sources:write` · agent class W (write) · MCP tool `chat_link_update`
 
 Changes an active link's name and / or ready-typed message. A new message is changed on WhatsApp first: the link and the printed QR code stay the same, customers see the new text, and chats are counted by the new text from then on. If WhatsApp fails temporarily, send the same change again.
 
@@ -90,11 +90,11 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## Delete a QR code and short link
 
-`DELETE /v1/chat-links/{chat_link_id}` · operation `deleteChatLink` · scope `full` · agent class W (write)
+`DELETE /v1/chat-links/{chat_link_id}` · operation `deleteChatLink` · scope `sources:write` · agent class A (write; may wait for a person's approval) · MCP tool `chat_link_delete`
 
 Deletes an active link on WhatsApp (final): customers who open it or scan the printed code are told it expired. Its chat count and arrivals stay. Deleting a deleted link returns it unchanged.
 
-Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `chat_link_not_found`, `chat_link_state_conflict`, `chat_links_channel_access_denied`, `chat_links_channel_error`, `chat_links_channel_rejected`, `chat_links_sender_unavailable`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
+Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `authentication_required`, `business_required`, `chat_link_not_found`, `chat_link_state_conflict`, `chat_links_channel_access_denied`, `chat_links_channel_error`, `chat_links_channel_rejected`, `chat_links_sender_unavailable`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
 
 **Parameters**
 
@@ -104,9 +104,11 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 **Response 200**: [`ChatLinkView`](#chatlinkview).
 
+**Response 202**: [`ApprovalRequestView`](#approvalrequestview).
+
 ## Download a link's QR code
 
-`GET /v1/chat-links/{chat_link_id}/qr-image` · operation `getChatLinkQRImage` · scope `full` · agent class R (read)
+`GET /v1/chat-links/{chat_link_id}/qr-image` · operation `getChatLinkQRImage` · scope `sources:read` · agent class R (read) · MCP tool `chat_link_qr`
 
 Returns an active link's QR code (base64 in data) in the format and size you ask for. The code encodes the link's url, so it never changes when you edit the message: print it once. Draw it again whenever you need another size.
 
@@ -141,6 +143,59 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 | `status` | string | yes | creating: WhatsApp has not confirmed it yet (resolved within minutes). active: works. failed: WhatsApp did not create it (see failure_reason; final). deleted: you deleted it; the link now tells customers it expired (final). (One of `creating`, `active`, `failed`, `deleted`) |
 | `updated_at` | string (date-time) | yes | Last change (UTC). |
 | `url` | string or null | yes | The short link to share (wa.me); the QR code encodes it. Null until active. |
+
+### ApprovalRequestView
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `created_at` | string (date-time) | yes | When it was asked (UTC). |
+| `decided_at` | string (date-time) or null | yes | When a person approved or rejected it; null otherwise. |
+| `decided_by_membership_id` | string or null | yes | Member who decided; null otherwise. |
+| `error` | ApprovalErrorView or null | yes | Why it failed; null unless status is failed. |
+| `error.code` | string | yes | Stable error code, as the operation itself would return it (see the error catalogue), or approval_execution_gave_up. |
+| `error.detail` | string | yes | What went wrong. |
+| `expires_at` | string (date-time) | yes | A pending request expires at this time (UTC) unless decided. |
+| `finished_at` | string (date-time) or null | yes | When it reached a final status; null while pending or approved. |
+| `id` | string | yes | Approval request ID. |
+| `note` | string or null | yes | The decider's note, e.g. why it was rejected; null when none. |
+| `operation_id` | string | yes | The operation that waits. Extensible: handle unknown operations. |
+| `portal_url` | string (uri) | yes | Portal page where a person approves or rejects it. Hand it to a person; an API key can never approve. |
+| `preview` | object | yes | Details for the approver, counted when the request was made. Everything is checked again when it runs. |
+| `preview.amount` | string or null | yes | Money the action asks for or gives back, in currency. If it would differ when it runs, the request fails and must be made again. |
+| `preview.campaign_id` | string or null | yes | Campaign involved (cmp_ ID). |
+| `preview.campaign_name` | string or null | yes | Its label. |
+| `preview.campaign_updated_at` | string (date-time) or null | yes | Last change of the draft campaign when approval was asked; if it changes before the approval, the request fails and must be made again. |
+| `preview.catalog_id` | string or null | yes | Product catalog involved. |
+| `preview.contact_id` | string or null | yes | Contact involved (ctc_ ID). |
+| `preview.contact_phone_masked` | string or null | yes | The contact's number with the middle digits hidden. |
+| `preview.currency` | string or null | yes | Currency of amount. |
+| `preview.deleted_product_count` | integer (int64) or null | yes | Products the action deletes. (min 0) |
+| `preview.file_name` | string or null | yes | File the action reads (contact import). |
+| `preview.invalid_count` | integer (int64) or null | yes | Rows refused by the checks (bad numbers, duplicates): never stored. (min 0) |
+| `preview.language` | string or null | yes | Template language the action uses. |
+| `preview.order_id` | string or null | yes | Order involved (ord_ ID). |
+| `preview.payment_request_id` | string or null | yes | Payment request involved (prq_ ID). |
+| `preview.product_count` | integer (int64) or null | yes | Products the action changes, those deleted included. (min 0) |
+| `preview.recipient_count` | integer (int64) or null | yes | End customers who would be messaged (checks passed, offers not stopped), as counted when the request was made. (min 0) |
+| `preview.reference` | string or null | yes | Your reference of the payment. |
+| `preview.row_count` | integer (int64) or null | yes | Data rows in that file, those in invalid_count included. (min 0) |
+| `preview.scheduled_at` | string (date-time) or null | yes | Campaign start; null = as soon as approved. |
+| `preview.sender_id` | string or null | yes | Sender that would send (snd_ ID). |
+| `preview.skipped_count` | integer (int64) or null | yes | Customers who stopped offers: stored as skipped, not messaged. (min 0) |
+| `preview.template_id` | string or null | yes | Template involved (tpl_ ID). |
+| `preview.template_name` | string or null | yes | Its name. |
+| `requested_by` | object | yes | Who asked. |
+| `requested_by.api_key_id` | string or null | yes | API key that made the request; it runs as this key once approved. Null for an AI app connection. |
+| `requested_by.name` | string | yes | The key's label, or the connected app's name. |
+| `requested_by.oauth_grant_id` | string or null | yes | AI app connection that made the request; it runs as this connection once approved. Null for an API key. |
+| `requested_by.type` | string | yes | Credential type: api_key, or oauth_grant (an AI app a member connected over OAuth). (One of `api_key`, `oauth_grant`) |
+| `requested_by.via` | string | yes | How it asked: rest (the HTTP API or SDK) or mcp (an AI app through the MCP server). (One of `rest`, `mcp`) |
+| `result` | ApprovalResultView or null | yes | Outcome of the run; null until it ran. |
+| `result.http_status` | integer (int64) | yes | HTTP status the operation answered. (min 200; max 599) |
+| `result.resource_id` | string or null | yes | ID of the resource the operation created or changed (template, campaign, contact); null when it names none. Read it with its own GET operation. |
+| `status` | string | yes | pending: waits for a person. approved: approved, running or retried after a temporary failure. rejected / expired: never ran. executed: ran successfully (see result). failed: ran and was refused, or gave up (see error). Final: rejected, expired, executed, failed. (One of `pending`, `approved`, `rejected`, `expired`, `executed`, `failed`) |
+| `summary` | string | yes | One sentence saying what will happen and to how many customers. |
+| `updated_at` | string (date-time) | yes | Last change (UTC). |
 
 ### QRImageView
 

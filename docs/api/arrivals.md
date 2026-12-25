@@ -4,7 +4,7 @@ NudgeStack API reference, generated from the OpenAPI document (https://nudgestac
 
 ## List arrivals
 
-`GET /v1/arrivals` · operation `listArrivals` · scope `full` · agent class R (read)
+`GET /v1/arrivals` · operation `listArrivals` · scope `sources:read` · agent class R (read) · MCP tool `arrival_list`
 
 Lists arrivals newest first, with cursor pagination: which customers came from which ad, post or link, and when. Filter by Sender, contact, conversation, source type, ad, the ad's reference parameter or time range. Each arrival names its contact and conversation, so this also finds the customers and chats of one source. A customer who clicks an ad again arrives again.
 
@@ -31,7 +31,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## Get an arrival
 
-`GET /v1/arrivals/{arrival_id}` · operation `getArrival` · scope `full` · agent class R (read)
+`GET /v1/arrivals/{arrival_id}` · operation `getArrival` · scope `sources:read` · agent class R (read) · MCP tool `arrival_get`
 
 Returns one arrival: a time an End customer reached your Sender through a known source, with the ad or post details WhatsApp reported.
 

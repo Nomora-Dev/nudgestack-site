@@ -4,7 +4,7 @@ NudgeStack API reference, generated from the OpenAPI document (https://nudgestac
 
 ## List reporting-only detections
 
-`GET /v1/conversion-detections` · operation `listConversionDetections` · scope `full` · agent class R (read)
+`GET /v1/conversion-detections` · operation `listConversionDetections` · scope `sources:read` · agent class R (read) · MCP tool `conversion_detection_list`
 
 List WhatsApp's lead and purchase detections linked to retained conversations. They are not forwarded and do not confirm sales.
 
@@ -23,7 +23,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## List conversion reports
 
-`GET /v1/conversions` · operation `listConversions` · scope `full` · agent class R (read)
+`GET /v1/conversions` · operation `listConversions` · scope `sources:read` · agent class R (read) · MCP tool `conversion_list`
 
 List reported conversions for the Business, newest first.
 
@@ -43,7 +43,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## Report an ad-attributed conversion
 
-`POST /v1/conversions` · operation `reportConversion` · scope `full` · agent class W (write)
+`POST /v1/conversions` · operation `reportConversion` · scope `sources:write` · agent class W (write) · MCP tool `conversion_report`
 
 Queue an event using a retained ad click in the conversation at or before the event. Report a verified NudgeStack purchase using only payment_request_id. To retry an explicit report, send the same event type, key, time and details. NudgeStack reuses its record.
 
@@ -65,7 +65,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## Read a conversion
 
-`GET /v1/conversions/{conversion_id}` · operation `getConversion` · scope `full` · agent class R (read)
+`GET /v1/conversions/{conversion_id}` · operation `getConversion` · scope `sources:read` · agent class R (read) · MCP tool `conversion_get`
 
 Read a report's delivery status, attempts and failure reason.
 
@@ -81,7 +81,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## Read Sender conversion settings
 
-`GET /v1/senders/{sender_id}/conversions` · operation `getConversionSettings` · scope `full` · agent class R (read)
+`GET /v1/senders/{sender_id}/conversions` · operation `getConversionSettings` · scope `sources:read` · agent class R (read) · MCP tool `conversion_settings_get`
 
 Read the dataset connection and this Sender's automatic purchase, cart and checkout reporting.
 
@@ -97,7 +97,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## Update Sender conversion settings
 
-`PATCH /v1/senders/{sender_id}/conversions` · operation `updateConversionSettings` · scope `full` · agent class W (write)
+`PATCH /v1/senders/{sender_id}/conversions` · operation `updateConversionSettings` · scope `sources:write` · agent class W (write) · MCP tool `conversion_settings_update`
 
 Turn automatic reporting on or off for this Sender: verified purchases (auto_purchase), customers' carts as AddToCart (auto_add_to_cart) and customers starting to pay as InitiateCheckout (auto_initiate_checkout). Each reports only events for customers who came from an ad, from the moment it is turned on: nothing earlier is backfilled. Turning one on needs the connected dataset; turning one off is always allowed. Fields left out keep their switch.
 
@@ -121,7 +121,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## Connect Conversions API
 
-`POST /v1/senders/{sender_id}/conversions/connect` · operation `connectConversions` · scope `full` · agent class W (write)
+`POST /v1/senders/{sender_id}/conversions/connect` · operation `connectConversions` · scope `sources:write` · agent class W (write) · MCP tool `conversion_connect`
 
 Connect the single channel dataset shared by Senders on this Messaging account. Repeating the operation returns its connection.
 

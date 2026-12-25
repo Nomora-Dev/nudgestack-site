@@ -4,7 +4,7 @@ NudgeStack API reference, generated from the OpenAPI document (https://nudgestac
 
 ## Upload a file to send
 
-`POST /v1/uploads` · operation `createUpload` · scope `conversations:write` · agent class W (write)
+`POST /v1/uploads` · operation `createUpload` · scope `conversations:write` · agent class W (write) · MCP tool `upload_create`
 
 Uploads one file to send in a reply (`media.upload_id`): a `multipart/form-data` body with one part, `file`, carrying the file's name and its `Content-Type`. WhatsApp's types and limits apply: JPEG and PNG images up to 5 MB; MP4 and 3GPP videos up to 16 MB; AAC, AMR, MP3, M4A and OGG audio up to 16 MB; TXT, PDF, Word, Excel and PowerPoint documents up to 100 MB; WebP stickers up to 100 KB (500 KB animated). The part's Content-Type picks the type (else the file extension) and the file's first bytes must match it. The upload is yours alone (the member or API key that made it) and is deleted at `expires_at` unless a reply sends it. No Idempotency-Key: a retried upload makes another one, and the unused one expires.
 

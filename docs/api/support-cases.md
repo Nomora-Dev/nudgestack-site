@@ -4,7 +4,7 @@ NudgeStack API reference, generated from the OpenAPI document (https://nudgestac
 
 ## Get an internal note
 
-`GET /v1/case-notes/{note_id}` · operation `getCaseNote` · scope `conversations:read` · agent class R (read)
+`GET /v1/case-notes/{note_id}` · operation `getCaseNote` · scope `conversations:read` · agent class R (read) · MCP tool `conversation_note_get`
 
 Returns one internal note.
 
@@ -20,7 +20,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## List support cases
 
-`GET /v1/cases` · operation `listCases` · scope `conversations:read` · agent class R (read)
+`GET /v1/cases` · operation `listCases` · scope `conversations:read` · agent class R (read) · MCP tool `case_list`
 
 Lists support cases for an inbox, with cursor pagination. A case is one piece of customer work on a conversation: it opens when a customer writes, a member claims it and only they reply, and it is resolved by a member or by timers once it goes quiet. The default order `waiting` is the queue: the customer waiting longest first. Each case carries the conversation's newest message, unread count and reply window. Subscribe to `case.*` Events to keep a list current.
 
@@ -43,7 +43,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## Count support cases
 
-`GET /v1/cases/counts` · operation `getCaseCounts` · scope `conversations:read` · agent class R (read)
+`GET /v1/cases/counts` · operation `getCaseCounts` · scope `conversations:read` · agent class R (read) · MCP tool `case_counts_get`
 
 Returns the inbox badges: cases in the queue, cases you hold and all cases in progress.
 
@@ -53,7 +53,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## Get a support case
 
-`GET /v1/cases/{case_id}` · operation `getCase` · scope `conversations:read` · agent class R (read)
+`GET /v1/cases/{case_id}` · operation `getCase` · scope `conversations:read` · agent class R (read) · MCP tool `case_get`
 
 Returns one support case with its conversation's newest message, unread count and reply window.
 
@@ -69,7 +69,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## List a support case's activity
 
-`GET /v1/cases/{case_id}/activity` · operation `listCaseActivity` · scope `conversations:read` · agent class R (read)
+`GET /v1/cases/{case_id}/activity` · operation `listCaseActivity` · scope `conversations:read` · agent class R (read) · MCP tool `case_activity_list`
 
 Lists what happened to a case, newest first, with cursor pagination: opened, claimed, handed over (with the note), resolved and so on.
 
@@ -87,7 +87,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## List a conversation's internal notes
 
-`GET /v1/conversations/{conversation_id}/notes` · operation `listConversationNotes` · scope `conversations:read` · agent class R (read)
+`GET /v1/conversations/{conversation_id}/notes` · operation `listConversationNotes` · scope `conversations:read` · agent class R (read) · MCP tool `conversation_note_list`
 
 Lists the internal notes on a conversation's cases, newest first, with cursor pagination; `case_id` narrows to one case. The inbox shows them between messages by time.
 

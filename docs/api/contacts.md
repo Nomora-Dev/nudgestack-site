@@ -4,7 +4,7 @@ NudgeStack API reference, generated from the OpenAPI document (https://nudgestac
 
 ## List contact fields
 
-`GET /v1/contact-fields` · operation `listContactFields` · scope `contacts:read` · agent class R (read)
+`GET /v1/contact-fields` · operation `listContactFields` · scope `contacts:read` · agent class R (read) · MCP tool `contact_field_list`
 
 Lists every custom contact field of your Business, by key.
 
@@ -14,7 +14,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## Create a contact field
 
-`POST /v1/contact-fields` · operation `createContactField` · scope `contacts:write` · agent class W (write)
+`POST /v1/contact-fields` · operation `createContactField` · scope `contacts:write` · agent class W (write) · MCP tool `contact_field_create`
 
 Defines a custom field your Business keeps on contacts, such as city or loyalty tier. Its key names the value in contacts' fields, in saveContacts and as a CSV column; key and type are fixed once created. At most 50 fields.
 
@@ -43,7 +43,7 @@ Minimal example (required fields only):
 
 ## Get a contact field
 
-`GET /v1/contact-fields/{field_id}` · operation `getContactField` · scope `contacts:read` · agent class R (read)
+`GET /v1/contact-fields/{field_id}` · operation `getContactField` · scope `contacts:read` · agent class R (read) · MCP tool `contact_field_get`
 
 Returns one custom contact field.
 
@@ -59,7 +59,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## Update a contact field
 
-`PATCH /v1/contact-fields/{field_id}` · operation `updateContactField` · scope `contacts:write` · agent class W (write)
+`PATCH /v1/contact-fields/{field_id}` · operation `updateContactField` · scope `contacts:write` · agent class W (write) · MCP tool `contact_field_update`
 
 Renames a custom field or changes a choice field's choices; omitted parts stay. Key and type cannot change.
 
@@ -82,7 +82,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## Delete a contact field
 
-`POST /v1/contact-fields/{field_id}/delete` · operation `deleteContactField` · scope `contacts:write` · agent class A (write; may wait for a person's approval)
+`POST /v1/contact-fields/{field_id}/delete` · operation `deleteContactField` · scope `contacts:write` · agent class A (write; may wait for a person's approval) · MCP tool `contact_field_delete`
 
 Deletes a custom field and every contact's value for it. Refused while a contact import that uses the field is still running, or while a contact segment filters on it. Cannot be undone.
 
@@ -100,7 +100,7 @@ Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `authent
 
 ## List contact imports
 
-`GET /v1/contact-imports` · operation `listContactImports` · scope `contacts:read` · agent class R (read)
+`GET /v1/contact-imports` · operation `listContactImports` · scope `contacts:read` · agent class R (read) · MCP tool `contact_import_list`
 
 Lists your contact imports, newest first, with cursor pagination.
 
@@ -117,17 +117,17 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## Import contacts from a CSV file
 
-`POST /v1/contact-imports` · operation `createContactImport` · scope `contacts:write` · agent class W (write)
+`POST /v1/contact-imports` · operation `createContactImport` · scope `contacts:write` · agent class A (write; may wait for a person's approval) · MCP tool `contact_import_create`
 
-Saves contacts from a CSV file (`multipart/form-data`, one part `file`, UTF-8, up to 100,000 rows). The first line names the columns: `phone_number` (E.164, required), and any of `name`, `tags` (separated by `;`), `consent_status` (`opted_in` or `opted_out`), `consent_source`, `consent_at` (YYYY-MM-DD or RFC 3339) and your custom field keys (listContactFields). An unknown column refuses the file. An empty cell changes nothing; a tag is added, never removed. Bad rows are skipped and listed in errors; more than 20% bad rows refuses the file. Rows are saved in the background: follow the import with getContactImport or the contact_import.completed Event. No Idempotency-Key: uploading the same file again saves the same details again (rows come back unchanged). Query `consent_confirmed=true` is required: it records that you confirm every contact in the file agreed to receive messages from your Business (WhatsApp requires opt-in before you message people). It does not mark anyone opted in: give `consent_status` per row for that.
+Saves contacts from a CSV file (`multipart/form-data`, one part `file`, UTF-8, up to 100,000 rows). The first line names the columns: `phone_number` (E.164, required), and any of `name`, `tags` (separated by `;`), `consent_status` (`opted_in` or `opted_out`), `consent_source`, `consent_at` (YYYY-MM-DD or RFC 3339) and your custom field keys (listContactFields). An unknown column refuses the file. An empty cell changes nothing; a tag is added, never removed. Bad rows are skipped and listed in errors; more than 20% bad rows refuses the file. Rows are saved in the background: follow the import with getContactImport or the contact_import.completed Event. No Idempotency-Key: uploading the same file again saves the same details again (rows come back unchanged). Query `consent_confirmed=true` is required: it records that you confirm every contact in the file agreed to receive messages from your Business (WhatsApp requires opt-in before you message people). When an agent key's request waits for approval it may be left out: the person approving confirms it. It does not mark anyone opted in: give `consent_status` per row for that.
 
-Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `contact_import_invalid`, `contact_import_limit_reached`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `request_too_large`, `unsupported_media_type`, `validation_failed`.
+Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `authentication_required`, `business_required`, `contact_import_invalid`, `contact_import_limit_reached`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `request_too_large`, `unsupported_media_type`, `validation_failed`.
 
 **Parameters**
 
 | Name | In | Type | Required | Description |
 |---|---|---|---|---|
-| `consent_confirmed` | query | boolean | yes | Must be true: you confirm every contact in the file agreed to receive messages from your Business. Record kept with the import. (One of `true`) |
+| `consent_confirmed` | query | boolean | no | Required unless a person approves the request, and only true is accepted: you confirm every contact in the file agreed to receive messages from your Business. Record kept with the import. (One of `true`) |
 
 **Request body**: `multipart/form-data`. See the operation description and OpenAPI schema for its parts.
 
@@ -135,7 +135,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## Get a contact import
 
-`GET /v1/contact-imports/{import_id}` · operation `getContactImport` · scope `contacts:read` · agent class R (read)
+`GET /v1/contact-imports/{import_id}` · operation `getContactImport` · scope `contacts:read` · agent class R (read) · MCP tool `contact_import_get`
 
 Returns one contact import with its progress and the problems found. Imports are kept for 30 days after they end.
 
@@ -151,7 +151,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## List contact segments
 
-`GET /v1/contact-segments` · operation `listContactSegments` · scope `contacts:read` · agent class R (read)
+`GET /v1/contact-segments` · operation `listContactSegments` · scope `contacts:read` · agent class R (read) · MCP tool `contact_segment_list`
 
 Lists your Business's segments, newest first. Counts are left out; get one segment for its count.
 
@@ -168,7 +168,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## Create a contact segment
 
-`POST /v1/contact-segments` · operation `createContactSegment` · scope `contacts:write` · agent class W (write)
+`POST /v1/contact-segments` · operation `createContactSegment` · scope `contacts:write` · agent class W (write) · MCP tool `contact_segment_create`
 
 Saves a named filter of contacts by tags, custom field values, marketing consent, when they last messaged and how they first arrived. Membership is worked out each time the segment is used, so it follows your contacts as they change. Target campaigns at segments (createCampaign audience) or list their contacts (listContacts segment_id). Try a definition first with countSegmentContacts. At most 20 conditions.
 
@@ -209,7 +209,7 @@ Minimal example (required fields only):
 
 ## Count contacts for a definition
 
-`POST /v1/contact-segments/count` · operation `countSegmentContacts` · scope `contacts:read` · agent class W (write)
+`POST /v1/contact-segments/count` · operation `countSegmentContacts` · scope `contacts:read` · agent class W (write) · MCP tool `contact_segment_count`
 
 Counts the contacts an unsaved segment definition matches now, to try a filter before saving it. Saves nothing.
 
@@ -248,7 +248,7 @@ Minimal example (required fields only):
 
 ## Get a contact segment
 
-`GET /v1/contact-segments/{segment_id}` · operation `getContactSegment` · scope `contacts:read` · agent class R (read)
+`GET /v1/contact-segments/{segment_id}` · operation `getContactSegment` · scope `contacts:read` · agent class R (read) · MCP tool `contact_segment_get`
 
 Returns one segment with how many contacts match it now.
 
@@ -264,7 +264,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## Update a contact segment
 
-`PATCH /v1/contact-segments/{segment_id}` · operation `updateContactSegment` · scope `contacts:write` · agent class W (write)
+`PATCH /v1/contact-segments/{segment_id}` · operation `updateContactSegment` · scope `contacts:write` · agent class W (write) · MCP tool `contact_segment_update`
 
 Renames a segment or replaces its definition; omitted parts stay. A campaign already sending keeps the contacts it chose when it started.
 
@@ -294,7 +294,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## Delete a contact segment
 
-`POST /v1/contact-segments/{segment_id}/delete` · operation `deleteContactSegment` · scope `contacts:write` · agent class W (write)
+`POST /v1/contact-segments/{segment_id}/delete` · operation `deleteContactSegment` · scope `contacts:write` · agent class W (write) · MCP tool `contact_segment_delete`
 
 Deletes a segment. Contacts are not touched. Refused while a draft or scheduled campaign targets it; campaigns that already started keep their recipients.
 
@@ -310,7 +310,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## List contact tags
 
-`GET /v1/contact-tags` · operation `listContactTags` · scope `contacts:read` · agent class R (read)
+`GET /v1/contact-tags` · operation `listContactTags` · scope `contacts:read` · agent class R (read) · MCP tool `contact_tag_list`
 
 Lists your contact tags, newest first, with how many contacts carry each. Tags are created when first used (saveContacts, updateContact, an import); filter contacts by one with listContacts tag_id.
 
@@ -327,7 +327,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## Delete a contact tag
 
-`POST /v1/contact-tags/{tag_id}/delete` · operation `deleteContactTag` · scope `contacts:write` · agent class A (write; may wait for a person's approval)
+`POST /v1/contact-tags/{tag_id}/delete` · operation `deleteContactTag` · scope `contacts:write` · agent class A (write; may wait for a person's approval) · MCP tool `contact_tag_delete`
 
 Takes a tag off every contact and deletes it. Refused while a contact segment filters on it, or a campaign that has not started targets it. Cannot be undone; using the name again creates a new, empty tag.
 
@@ -369,7 +369,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## Save contacts
 
-`POST /v1/contacts` · operation `saveContacts` · scope `contacts:write` · agent class W (write)
+`POST /v1/contacts` · operation `saveContacts` · scope `contacts:write` · agent class W (write) · MCP tool `contact_save`
 
 Creates or updates 1 to 1,000 contacts by phone number in one step: your name for the customer, custom field values, tags and your record of their marketing consent. A contact who already messaged you is found by number and becomes saved. Any invalid contact refuses the whole request, naming each problem; nothing is saved then. Saved contacts stay until you remove (removeContact) or erase (eraseContact) them. For larger lists, import a CSV file (createContactImport).
 
@@ -423,7 +423,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## Update a contact
 
-`PATCH /v1/contacts/{contact_id}` · operation `updateContact` · scope `contacts:write` · agent class W (write)
+`PATCH /v1/contacts/{contact_id}` · operation `updateContact` · scope `contacts:write` · agent class W (write) · MCP tool `contact_update`
 
 Changes one contact's name, custom field values, tags or consent record; omitted parts stay. Works for a contact who only messaged you too (it becomes saved), including one whose phone number WhatsApp hides behind a username.
 
@@ -455,7 +455,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 `POST /v1/contacts/{contact_id}/erase` · operation `eraseContact` · scope `contacts:erase` · agent class A (write; may wait for a person's approval) · MCP tool `contact_erase`
 
-Deletes the End customer's contact with all their conversations, messages and files, and the conversation Events about them (for a deletion request under data-protection law). Cannot be undone. A new message from the customer starts a new contact. Template messages you sent them follow their own retention.
+Deletes the End customer's contact with all their conversations, messages and files, the codes and template messages you sent them, and the Events about these (for a deletion request under data-protection law). Cannot be undone. A new message from the customer starts a new contact. A marketing opt-out stays, so they are not messaged again; payment requests and orders stay without the customer.
 
 Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `authentication_required`, `business_required`, `contact_not_found`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
 
@@ -471,7 +471,7 @@ Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `authent
 
 ## Remove a saved contact
 
-`POST /v1/contacts/{contact_id}/remove` · operation `removeContact` · scope `contacts:write` · agent class A (write; may wait for a person's approval)
+`POST /v1/contacts/{contact_id}/remove` · operation `removeContact` · scope `contacts:write` · agent class A (write; may wait for a person's approval) · MCP tool `contact_remove`
 
 Drops everything your Business saved about a contact: name, custom field values, tags and consent record. A contact who messaged you stays for its conversations (as before it was saved); otherwise it is deleted. Their WhatsApp choices (Stop offers) stay. To delete the conversations too, use eraseContact.
 
@@ -556,13 +556,24 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 | `operation_id` | string | yes | The operation that waits. Extensible: handle unknown operations. |
 | `portal_url` | string (uri) | yes | Portal page where a person approves or rejects it. Hand it to a person; an API key can never approve. |
 | `preview` | object | yes | Details for the approver, counted when the request was made. Everything is checked again when it runs. |
+| `preview.amount` | string or null | yes | Money the action asks for or gives back, in currency. If it would differ when it runs, the request fails and must be made again. |
 | `preview.campaign_id` | string or null | yes | Campaign involved (cmp_ ID). |
 | `preview.campaign_name` | string or null | yes | Its label. |
+| `preview.campaign_updated_at` | string (date-time) or null | yes | Last change of the draft campaign when approval was asked; if it changes before the approval, the request fails and must be made again. |
+| `preview.catalog_id` | string or null | yes | Product catalog involved. |
 | `preview.contact_id` | string or null | yes | Contact involved (ctc_ ID). |
 | `preview.contact_phone_masked` | string or null | yes | The contact's number with the middle digits hidden. |
+| `preview.currency` | string or null | yes | Currency of amount. |
+| `preview.deleted_product_count` | integer (int64) or null | yes | Products the action deletes. (min 0) |
+| `preview.file_name` | string or null | yes | File the action reads (contact import). |
 | `preview.invalid_count` | integer (int64) or null | yes | Rows refused by the checks (bad numbers, duplicates): never stored. (min 0) |
 | `preview.language` | string or null | yes | Template language the action uses. |
+| `preview.order_id` | string or null | yes | Order involved (ord_ ID). |
+| `preview.payment_request_id` | string or null | yes | Payment request involved (prq_ ID). |
+| `preview.product_count` | integer (int64) or null | yes | Products the action changes, those deleted included. (min 0) |
 | `preview.recipient_count` | integer (int64) or null | yes | End customers who would be messaged (checks passed, offers not stopped), as counted when the request was made. (min 0) |
+| `preview.reference` | string or null | yes | Your reference of the payment. |
+| `preview.row_count` | integer (int64) or null | yes | Data rows in that file, those in invalid_count included. (min 0) |
 | `preview.scheduled_at` | string (date-time) or null | yes | Campaign start; null = as soon as approved. |
 | `preview.sender_id` | string or null | yes | Sender that would send (snd_ ID). |
 | `preview.skipped_count` | integer (int64) or null | yes | Customers who stopped offers: stored as skipped, not messaged. (min 0) |

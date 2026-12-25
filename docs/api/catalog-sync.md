@@ -4,7 +4,7 @@ NudgeStack API reference, generated from the OpenAPI document (https://nudgestac
 
 ## List product batches
 
-`GET /v1/product-batches` · operation `listProductBatches` · scope `full` · agent class R (read)
+`GET /v1/product-batches` · operation `listProductBatches` · scope `products:read` · agent class R (read) · MCP tool `product_change_list`
 
 Lists your product batches, newest first, with optional filters and cursor pagination. Your products live in the Meta catalog connected to the Sender's WhatsApp account; NudgeStack keeps no copy and reads them live (listProducts). Send changes with createProductBatch: up to 1,000 creates, updates (only the fields you give change) and deletes in one batch. NudgeStack sends each catalog's batches to Meta one at a time, oldest first, so two changes to one product land in the order you sent them; Meta saves each product or refuses it with a reason (the batch's result). NudgeStack sets no product details: every brand, price, currency, origin and importer is yours. To connect a catalog: WhatsApp Manager, Account tools, Catalog; to share a catalog you own in another business portfolio: Commerce Manager, Settings, Partners. Before Meta approves NudgeStack's access to catalogs, only catalogs in NudgeStack's own test business can be changed (catalog_sync_not_allowed).
 
@@ -25,11 +25,11 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## Change catalog products
 
-`POST /v1/product-batches` · operation `createProductBatch` · scope `full` · agent class W (write)
+`POST /v1/product-batches` · operation `createProductBatch` · scope `products:write` · agent class A (write; may wait for a person's approval) · MCP tool `product_change`
 
 Accepts up to 1,000 product changes (create, update, delete) for the catalog connected to the Sender's WhatsApp account, and returns the batch (queued). NudgeStack checks every item first; any invalid item refuses the whole batch with each field named. Follow it with getProductBatch or the product_batch.finished / product_batch.failed Events. Your products live in the Meta catalog connected to the Sender's WhatsApp account; NudgeStack keeps no copy and reads them live (listProducts). Send changes with createProductBatch: up to 1,000 creates, updates (only the fields you give change) and deletes in one batch. NudgeStack sends each catalog's batches to Meta one at a time, oldest first, so two changes to one product land in the order you sent them; Meta saves each product or refuses it with a reason (the batch's result). NudgeStack sets no product details: every brand, price, currency, origin and importer is yours. To connect a catalog: WhatsApp Manager, Account tools, Catalog; to share a catalog you own in another business portfolio: Commerce Manager, Settings, Partners. Before Meta approves NudgeStack's access to catalogs, only catalogs in NudgeStack's own test business can be changed (catalog_sync_not_allowed).
 
-Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `catalog_not_connected`, `catalog_sync_not_allowed`, `commerce_channel_access_denied`, `commerce_channel_error`, `commerce_sender_unavailable`, `commerce_unavailable_on_phone_app`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `permission_denied`, `product_batches_queued`, `rate_limited`, `sender_not_found`, `validation_failed`.
+Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `authentication_required`, `business_required`, `catalog_not_connected`, `catalog_sync_not_allowed`, `commerce_channel_access_denied`, `commerce_channel_error`, `commerce_sender_unavailable`, `commerce_unavailable_on_phone_app`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `permission_denied`, `product_batches_queued`, `rate_limited`, `sender_not_found`, `validation_failed`.
 
 **Request body** (JSON)
 
@@ -88,7 +88,7 @@ Minimal example (required fields only):
 
 ## Get a product batch
 
-`GET /v1/product-batches/{product_batch_id}` · operation `getProductBatch` · scope `full` · agent class R (read)
+`GET /v1/product-batches/{product_batch_id}` · operation `getProductBatch` · scope `products:read` · agent class R (read) · MCP tool `product_change_get`
 
 Returns a product batch: its status and, once finished, what Meta saved and refused (stored state). Your products live in the Meta catalog connected to the Sender's WhatsApp account; NudgeStack keeps no copy and reads them live (listProducts). Send changes with createProductBatch: up to 1,000 creates, updates (only the fields you give change) and deletes in one batch. NudgeStack sends each catalog's batches to Meta one at a time, oldest first, so two changes to one product land in the order you sent them; Meta saves each product or refuses it with a reason (the batch's result). NudgeStack sets no product details: every brand, price, currency, origin and importer is yours. To connect a catalog: WhatsApp Manager, Account tools, Catalog; to share a catalog you own in another business portfolio: Commerce Manager, Settings, Partners. Before Meta approves NudgeStack's access to catalogs, only catalogs in NudgeStack's own test business can be changed (catalog_sync_not_allowed).
 
@@ -104,7 +104,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## List catalog products
 
-`GET /v1/senders/{sender_id}/products` · operation `listProducts` · scope `full` · agent class R (read)
+`GET /v1/senders/{sender_id}/products` · operation `listProducts` · scope `products:read` · agent class R (read) · MCP tool `catalog_product_list`
 
 Reads a page of products live from the catalog connected to the Sender's WhatsApp account, with Meta's review of each. A change from createProductBatch shows once its batch finishes. Your products live in the Meta catalog connected to the Sender's WhatsApp account; NudgeStack keeps no copy and reads them live (listProducts). Send changes with createProductBatch: up to 1,000 creates, updates (only the fields you give change) and deletes in one batch. NudgeStack sends each catalog's batches to Meta one at a time, oldest first, so two changes to one product land in the order you sent them; Meta saves each product or refuses it with a reason (the batch's result). NudgeStack sets no product details: every brand, price, currency, origin and importer is yours. To connect a catalog: WhatsApp Manager, Account tools, Catalog; to share a catalog you own in another business portfolio: Commerce Manager, Settings, Partners. Before Meta approves NudgeStack's access to catalogs, only catalogs in NudgeStack's own test business can be changed (catalog_sync_not_allowed).
 
@@ -123,7 +123,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## Get a catalog product
 
-`GET /v1/senders/{sender_id}/products/{product_id}` · operation `getProduct` · scope `full` · agent class R (read)
+`GET /v1/senders/{sender_id}/products/{product_id}` · operation `getProduct` · scope `products:read` · agent class R (read) · MCP tool `catalog_product_get`
 
 Reads one product live from the catalog connected to the Sender's WhatsApp account. Your products live in the Meta catalog connected to the Sender's WhatsApp account; NudgeStack keeps no copy and reads them live (listProducts). Send changes with createProductBatch: up to 1,000 creates, updates (only the fields you give change) and deletes in one batch. NudgeStack sends each catalog's batches to Meta one at a time, oldest first, so two changes to one product land in the order you sent them; Meta saves each product or refuses it with a reason (the batch's result). NudgeStack sets no product details: every brand, price, currency, origin and importer is yours. To connect a catalog: WhatsApp Manager, Account tools, Catalog; to share a catalog you own in another business portfolio: Commerce Manager, Settings, Partners. Before Meta approves NudgeStack's access to catalogs, only catalogs in NudgeStack's own test business can be changed (catalog_sync_not_allowed).
 

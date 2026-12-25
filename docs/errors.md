@@ -31,7 +31,9 @@ Every error response is RFC 9457 `application/problem+json` with a stable `code`
 | `approval_request_limit_reached` | 409 | `limit` | Too many requests waiting for approval | This API key already has the maximum number of requests waiting for a person to approve. Nothing was done. Wait until a person approves or rejects them in the portal (GET /v1/approval-requests?status=pending lists them), then retry. |
 | `approval_request_not_found` | 404 | `not_found` | Approval request not found | No approval request with this ID exists in your Business (an API key sees only the requests it made). |
 | `approval_request_not_pending` | 409 | `conflict` | Approval request already decided | The request is no longer waiting: it was approved, rejected or has expired. Read it to see its status and result. |
+| `approved_amount_changed` | 409 | `conflict` | Amount changed since approval | The amount is no longer the one a person approved, so nothing happened. Ask for approval again. |
 | `arrival_not_found` | 404 | `not_found` | Arrival not found | No arrival with this ID exists in your Business, or it was deleted (retention period or erasure). |
+| `audience_grew` | 409 | `conflict` | Audience grew since the approval | The campaign would now reach clearly more customers than the person approved, so nothing was sent. Send the request again: the person sees the new number. |
 | `audience_ref_not_found` | 422 | `validation` | Segment or tag not found | The audience names a contact segment or tag that does not exist in your Business. The error lists which; GET /v1/contact-segments and GET /v1/contact-tags list them. |
 | `auth_busy` | 503 | `unavailable` | Sign-in busy | Too many password sign-ins are being processed right now. Retry in a few seconds. |
 | `authentication_required` | 401 | `authentication` | Authentication required | The request has no valid credentials, or the session has expired or was revoked. Log in again (portal) or send `Authorization: Bearer <API key>`. |
@@ -49,8 +51,8 @@ Every error response is RFC 9457 `application/problem+json` with a stable `code`
 | `billing_not_renewable` | 409 | `conflict` | Nothing renews | Your Business has no paid plan: buy one with POST /v1/billing/charges instead. |
 | `billing_payment_in_progress` | 409 | `conflict` | Payment in progress | A renewal payment is in progress with your bank. Try again once it completes (GET /v1/billing/renewal shows its state). |
 | `billing_plan_too_small` | 409 | `conflict` | Plan too small | You have more WhatsApp numbers or members than this plan allows. Remove some first. |
-| `billing_profile_not_found` | 404 | `not_found` | No billing details | Your Business has no billing details yet. Set them with PUT /v1/billing/profile (the legal name, address and GSTIN printed on your invoices). |
-| `billing_profile_required` | 409 | `conflict` | Billing details needed | Set your billing details (PUT /v1/billing/profile) before paying: every payment gets a GST tax invoice made out to them. |
+| `billing_profile_not_found` | 404 | `not_found` | No billing details | Your Business has no billing details yet. Set them with PUT /v1/billing/profile (the legal name and address printed on your invoices). |
+| `billing_profile_required` | 409 | `conflict` | Billing details needed | Set your billing details (PUT /v1/billing/profile) before paying: every payment gets an invoice made out to them. |
 | `billing_renewal_cancelled` | 409 | `conflict` | Plan cancelled | Your plan is cancelled and ends at the end of its period. Resume it first with PUT /v1/billing/renewal (renews true). |
 | `billing_renewal_not_due` | 409 | `conflict` | Renewal not payable now | This renewal cannot be paid now: it is paid already, or it opens closer to the renewal date (GET /v1/billing/renewal shows pay_from). |
 | `billing_renews_automatically` | 409 | `conflict` | Renews by autopay | Autopay pays this renewal on the renewal date: nothing to pay now. GET /v1/billing/renewal shows the date and amount. |
@@ -58,6 +60,7 @@ Every error response is RFC 9457 `application/problem+json` with a stable `code`
 | `block_not_allowed` | 409 | `conflict` | Block not allowed now | WhatsApp lets you block or unblock a customer only within 24 hours of their newest message. |
 | `business_not_found` | 404 | `not_found` | Business not found | No Business with this ID exists. |
 | `business_required` | 409 | `conflict` | Business required | The operation needs a Business, but the user has none: create one (`POST /v1/businesses`) or accept an invitation. |
+| `campaign_changed` | 409 | `conflict` | Campaign changed since the approval was asked | The draft was edited after approval was asked, so the person approved an older version. Send the request again. |
 | `campaign_not_found` | 404 | `not_found` | Campaign not found | No campaign with this ID exists in your Business, or it was deleted after the retention period. |
 | `campaign_not_modifiable` | 409 | `conflict` | Campaign cannot be changed | The campaign's status does not allow this action (for example, it is completed or cancelled). GET /v1/campaigns/{campaign_id} shows its status. |
 | `campaign_test_not_available` | 409 | `conflict` | Test send not available | Buy-now campaigns cannot be tested: each message creates a real payment request. Send one message with POST /v1/messages instead. |
@@ -125,7 +128,13 @@ Every error response is RFC 9457 `application/problem+json` with a stable `code`
 | `email_delivery_failed` | 502 | `upstream` | Email not sent | The email could not be sent. Check the address and request the link again shortly. |
 | `email_link_invalid` | 400 | `validation` | Email link invalid | The email link expired, was already used, or was copied incompletely. Request a new link. |
 | `email_not_verified` | 403 | `authorization` | Email not verified | The Google account's email address is not verified. Verify it with Google, then log in again. |
+| `erase_business_not_found` | 404 | `not_found` | Business not found | No Business with this ID exists. |
+| `erase_user_has_business` | 409 | `conflict` | User still belongs to a Business | Remove the user from the Business first. If they are its only member, erase the Business: that closes their account too. |
+| `erase_user_not_found` | 404 | `not_found` | User not found | No user with this ID exists. |
 | `event_not_found` | 404 | `not_found` | Event not found | No Event with this ID exists in your Business, or it was deleted after the retention period. |
+| `file_mismatch` | 422 | `validation` | File differs from its declaration | The bytes received do not have the declared size or SHA-256. Start again from the tool call. |
+| `file_target_invalid` | 404 | `not_found` | Upload address not valid | This upload address is unknown, already used or expired. Start again from the tool call. |
+| `file_transfers_busy` | 503 | `unavailable` | Too many files arriving | The server is receiving as many files as it can. Try again shortly. |
 | `flow_blocked_by_integrity` | 409 | `conflict` | Blocked by WhatsApp | WhatsApp's integrity checks blocked this form or account; see the account's notices in WhatsApp Manager. |
 | `flow_limit_reached` | 409 | `limit` | Too many forms | This Sender has the most live forms allowed; retire (deprecate) or delete ones you no longer use. |
 | `flow_live_data_locked` | 409 | `conflict` | Live data cannot be added or removed | WhatsApp fixes a form's data endpoint when it is published: live data can be added or removed only on drafts. Changing the URL of a form that has live data always works. To change it on a published form, copy the form (clone), change the copy, publish it. |
@@ -165,6 +174,7 @@ Every error response is RFC 9457 `application/problem+json` with a stable `code`
 | `last_active_member` | 409 | `conflict` | Last active member | Every Business must keep at least one active member. Invite and add another member before this one leaves or is removed. |
 | `last_platform_admin` | 409 | `conflict` | Last platform admin | The last active platform admin cannot be disabled; add another first. |
 | `last_sign_in_method` | 409 | `conflict` | Password needed first | Add a password before removing Google sign-in, so you can still sign in. |
+| `leak_report_signature_invalid` | 401 | `authentication` | Signature invalid | The report is not signed with a current GitHub secret scanning key. |
 | `login_attempt_invalid` | 400 | `validation` | Login attempt invalid | The login could not be completed: it expired, was already used, was started in another browser, or the identity provider's response was rejected. Start the login again. |
 | `login_cancelled` | 400 | `validation` | Login cancelled | The identity provider reported that login was cancelled or denied. Start the login again. |
 | `malformed_request` | 400 | `validation` | Malformed request | The request could not be parsed (e.g. invalid JSON). Fix the request syntax before retrying. |

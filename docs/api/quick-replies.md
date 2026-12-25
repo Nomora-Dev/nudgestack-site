@@ -4,7 +4,7 @@ NudgeStack API reference, generated from the OpenAPI document (https://nudgestac
 
 ## List quick replies
 
-`GET /v1/quick-replies` · operation `listQuickReplies` · scope `conversations:read` · agent class R (read)
+`GET /v1/quick-replies` · operation `listQuickReplies` · scope `conversations:read` · agent class R (read) · MCP tool `quick_reply_list`
 
 Lists your Business's quick replies (saved answers the whole team shares), ordered by shortcut, with cursor pagination. `q` searches shortcut, title and text.
 
@@ -22,7 +22,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## Add a quick reply
 
-`POST /v1/quick-replies` · operation `createQuickReply` · scope `conversations:write` · agent class W (write)
+`POST /v1/quick-replies` · operation `createQuickReply` · scope `conversations:write` · agent class W (write) · MCP tool `quick_reply_create`
 
 Adds a saved answer the whole team can insert in the composer by typing "/" and its shortcut. `{{name}}` in the text becomes the customer's WhatsApp profile name (renderQuickReply); any other `{{…}}` is refused so a typo never reaches a customer.
 
@@ -49,7 +49,7 @@ Minimal example (required fields only):
 
 ## Get a quick reply
 
-`GET /v1/quick-replies/{quick_reply_id}` · operation `getQuickReply` · scope `conversations:read` · agent class R (read)
+`GET /v1/quick-replies/{quick_reply_id}` · operation `getQuickReply` · scope `conversations:read` · agent class R (read) · MCP tool `quick_reply_get`
 
 Returns one quick reply.
 
@@ -65,7 +65,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## Change a quick reply
 
-`PATCH /v1/quick-replies/{quick_reply_id}` · operation `updateQuickReply` · scope `conversations:write` · agent class W (write)
+`PATCH /v1/quick-replies/{quick_reply_id}` · operation `updateQuickReply` · scope `conversations:write` · agent class W (write) · MCP tool `quick_reply_update`
 
 Changes the fields given; the others stay. An empty `title` removes the title. A change that leaves everything as it was emits no Event.
 
@@ -89,7 +89,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## Delete a quick reply
 
-`DELETE /v1/quick-replies/{quick_reply_id}` · operation `deleteQuickReply` · scope `conversations:write` · agent class W (write)
+`DELETE /v1/quick-replies/{quick_reply_id}` · operation `deleteQuickReply` · scope `conversations:write` · agent class W (write) · MCP tool `quick_reply_delete`
 
 Deletes a quick reply for the whole team and returns it as it was. Messages already sent with it stay.
 
@@ -105,7 +105,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## Fill a quick reply for a conversation
 
-`GET /v1/quick-replies/{quick_reply_id}/rendered` · operation `renderQuickReply` · scope `conversations:read` · agent class R (read)
+`GET /v1/quick-replies/{quick_reply_id}/rendered` · operation `renderQuickReply` · scope `conversations:read` · agent class R (read) · MCP tool `quick_reply_render`
 
 Returns the quick reply's text with its variables filled for one conversation's customer, ready to send as a text reply. A variable with no value (a customer without a WhatsApp profile name) stays in the text and is listed in `unfilled_variables`.
 
