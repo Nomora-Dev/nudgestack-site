@@ -4,7 +4,7 @@ NudgeStack API reference, generated from the OpenAPI document (https://nudgestac
 
 ## List opt-ins
 
-`GET /v1/opt-ins` · operation `listOptIns` · scope `full` · agent class R (read)
+`GET /v1/opt-ins` · operation `listOptIns` · scope `sources:read` · agent class R (read) · MCP tool `opt_in_list`
 
 Lists customers who joined through signup links, newest first: when, which link, which promo code (proof of consent). Filter by link to build a campaign audience; campaigns skip customers who later chose "Stop offers". Opt-ins are kept until the customer's contact is erased.
 
@@ -27,7 +27,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## Get an opt-in
 
-`GET /v1/opt-ins/{opt_in_id}` · operation `getOptIn` · scope `full` · agent class R (read)
+`GET /v1/opt-ins/{opt_in_id}` · operation `getOptIn` · scope `sources:read` · agent class R (read) · MCP tool `opt_in_get`
 
 Returns one opt-in: when the customer joined, through which link, with which promo code.
 

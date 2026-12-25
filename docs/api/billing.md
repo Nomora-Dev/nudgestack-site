@@ -23,7 +23,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 `POST /v1/billing/charges` · operation `createBillingCharge` · scope `full` · agent class W (write)
 
-Starts a payment, in one checkout: buying Growth or Scale from Free, or after Free ended (a plan that renews by autopay turns it on in the same payment: send payment_method; the plan starts when paid, and the first payment ends Free for good; refused while you have more numbers or members than the plan allows), upgrading to a plan or billing period with a higher full price (it starts when paid, with a new period from that day; you pay its full price less the unused part of your current period, in whole rupees, and nothing is kept as a balance or paid back; a change booked for the renewal is dropped; a cancelled plan is resumed first; refused while you have more numbers or members than a plan with lower limits allows), or paying a renewal autopay does not cover (a price above the autopay limit, from pay_from in GET /v1/billing/renewal; or while autopay is off, which turns it back on). Open the returned checkout in a browser; the plan changes only when the payment is captured, and a GST tax invoice is emailed. Moves to a lower price apply at renewal: PUT /v1/billing/renewal. API keys need the full scope.
+Starts a payment, in one checkout: buying Growth or Scale from Free, or after Free ended (a plan that renews by autopay turns it on in the same payment: send payment_method; the plan starts when paid, and the first payment ends Free for good; refused while you have more numbers or members than the plan allows), upgrading to a plan or billing period with a higher full price (it starts when paid, with a new period from that day; you pay its full price less the unused part of your current period, in whole rupees, and nothing is kept as a balance or paid back; a change booked for the renewal is dropped; a cancelled plan is resumed first; refused while you have more numbers or members than a plan with lower limits allows), or paying a renewal autopay does not cover (a price above the autopay limit, from pay_from in GET /v1/billing/renewal; or while autopay is off, which turns it back on). Open the returned checkout in a browser; the plan changes only when the payment is captured, and an invoice is emailed. Moves to a lower price apply at renewal: PUT /v1/billing/renewal. API keys need the full scope.
 
 Error codes: `ambiguous_credentials`, `authentication_required`, `billing_change_at_renewal`, `billing_custom_plan`, `billing_payment_in_progress`, `billing_plan_too_small`, `billing_profile_required`, `billing_renewal_cancelled`, `billing_renewal_not_due`, `billing_renews_automatically`, `billing_state_changed`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `payments_unavailable`, `permission_denied`, `rate_limited`, `upstream_unavailable`, `validation_failed`.
 
@@ -114,7 +114,7 @@ Minimal example (required fields only):
 
 `GET /v1/billing/documents` · operation `listBillingDocuments` · scope `billing:read` · agent class R (read)
 
-GST tax invoices for your NudgeStack payments and credit notes against them, newest first. Kept 8 years (tax records), then deleted.
+Invoices for your NudgeStack payments and credit notes against them, newest first. Kept 8 years (tax records), then deleted.
 
 Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `invalid_cursor`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
 
@@ -250,7 +250,7 @@ Minimal example (required fields only):
 
 ## Get your plan
 
-`GET /v1/billing/plan` · operation `getBillingPlan` · scope `billing:read` · agent class R (read)
+`GET /v1/billing/plan` · operation `getBillingPlan` · scope `billing:read` · agent class R (read) · MCP tool `billing_plan_get`
 
 Your Business's plan, current period and quotas.
 
@@ -262,7 +262,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 `GET /v1/billing/profile` · operation `getBillingProfile` · scope `billing:read` · agent class R (read)
 
-The legal name, address and GSTIN your NudgeStack invoices are made out to, and where they are emailed.
+The legal name and address your NudgeStack invoices are made out to, and where they are emailed.
 
 Error codes: `ambiguous_credentials`, `authentication_required`, `billing_profile_not_found`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
 
@@ -272,7 +272,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `billing_profil
 
 `PUT /v1/billing/profile` · operation `setBillingProfile` · scope `full` · agent class W (write)
 
-Creates or replaces the details your NudgeStack GST tax invoices are made out to. Needed before your first payment. With a GSTIN the invoice lets you claim input tax credit; the GSTIN's format, check digit and state are verified (not its registration). Changes apply to later invoices only: issued ones never change. API keys need the full scope.
+Creates or replaces the details your NudgeStack invoices are made out to. Needed before your first payment. A GSTIN is optional; its format, check digit and state are verified (not its registration). Changes apply to later invoices only: issued ones never change. API keys need the full scope.
 
 Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
 
@@ -284,10 +284,10 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 | `address_line2` | string | no | Address, second line. (max length 100) |
 | `city` | string | yes | City. (min length 1; max length 100) |
 | `email` | string (email) | yes | Where invoices and credit notes are emailed. (min length 3; max length 254) |
-| `gstin` | string | no | Your GSTIN, if registered: printed on invoices so you can claim input tax credit. Its first two digits must equal state_code. Omit if unregistered. |
-| `legal_name` | string | yes | Legal name, as registered for GST if you have a GSTIN. (min length 1; max length 200) |
+| `gstin` | string | no | Your GSTIN, if registered. Its first two digits must equal state_code. Omit if unregistered. |
+| `legal_name` | string | yes | Legal name printed on your invoices. (min length 1; max length 200) |
 | `postal_code` | string | yes | PIN code. |
-| `state_code` | string | yes | GST state code of your address (e.g. 27 Maharashtra, 29 Karnataka): the place of supply, which decides CGST + SGST or IGST. (One of `01`, `02`, `03`, `04`, `05`, `06`, `07`, `08`, `09`, `10`, `11`, `12`, `13`, `14`, `15`, `16`, `17`, `18`, `19`, `20`, `21`, `22`, `23`, `24`, `26`, `27`, `29`, `30`, `31`, `32`, `33`, `34`, `35`, `36`, `37`, `38`, `97`) |
+| `state_code` | string | yes | GST state code of your address (e.g. 27 Maharashtra, 29 Karnataka): the place of supply. (One of `01`, `02`, `03`, `04`, `05`, `06`, `07`, `08`, `09`, `10`, `11`, `12`, `13`, `14`, `15`, `16`, `17`, `18`, `19`, `20`, `21`, `22`, `23`, `24`, `26`, `27`, `29`, `30`, `31`, `32`, `33`, `34`, `35`, `36`, `37`, `38`, `97`) |
 
 Minimal example (required fields only):
 
@@ -308,7 +308,7 @@ Minimal example (required fields only):
 
 `GET /v1/billing/quote` · operation `getBillingQuote` · scope `billing:read` · agent class R (read)
 
-What POST /v1/billing/charges with the same plan and billing period would cost now, incl. GST, and for upgrades how the price is made up. Starts nothing. Refused for the same reasons the payment would be.
+What POST /v1/billing/charges with the same plan and billing period would cost now, incl. any tax, and for upgrades how the price is made up. Starts nothing. Refused for the same reasons the payment would be.
 
 Error codes: `ambiguous_credentials`, `authentication_required`, `billing_change_at_renewal`, `billing_custom_plan`, `billing_payment_in_progress`, `billing_plan_too_small`, `billing_profile_required`, `billing_renewal_cancelled`, `billing_renewal_not_due`, `billing_renews_automatically`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
 
@@ -359,7 +359,7 @@ Minimal example (required fields only):
 
 ## Get your usage
 
-`GET /v1/billing/usage` · operation `getBillingUsage` · scope `billing:read` · agent class R (read)
+`GET /v1/billing/usage` · operation `getBillingUsage` · scope `billing:read` · agent class R (read) · MCP tool `billing_usage_get`
 
 Messages counted this usage month against your plan, whether sending is allowed, and the Senders, members and stored files counted against its other quotas (GET /v1/billing/plan). Only messages Meta charges for count; Meta reports the charge after delivery.
 
@@ -380,7 +380,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 | `failed_attempts` | integer (int32) | yes | Payment attempts that failed. (min 0) |
 | `from_plan` | string or null | yes | Upgrades: the plan paid up from; null otherwise. (One of `growth`, `scale`, `<nil>`) |
 | `id` | string | yes | Charge ID. |
-| `invoice_id` | string or null | yes | The GST tax invoice for the payment (GET /v1/billing/documents/{id}); null until captured. |
+| `invoice_id` | string or null | yes | The invoice for the payment (GET /v1/billing/documents/{id}); null until captured. |
 | `kind` | string | yes | purchase: a plan bought from Free (it also turns on autopay when the plan renews by autopay). upgrade: a move to a dearer plan, which starts when paid for its full price less the unused part of the period before. renewal: the next period, debited by autopay on the renewal date or paid by you. Extensible: ignore unknown kinds. |
 | `last_failure_code` | string or null | yes | The bank's or gateway's code for the last failure; null if none. |
 | `mandate_id` | string or null | yes | The autopay mandate this payment turned on, or the one a renewal debited; null otherwise. |
@@ -390,7 +390,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 | `plan` | string | yes | Plan paid for. (One of `growth`, `scale`) |
 | `refunded_at` | string (date-time) or null | yes | When a payment that bought nothing was refunded (UTC); null otherwise. |
 | `status` | string | yes | open: waiting for payment (payment page open, or the bank is processing the debit). captured: paid; the plan changed and an invoice was issued. unapplied: paid, but your plan had changed meanwhile, so nothing was bought; the refund is on its way. refunded: that payment was refunded in full. failed: the payment failed. expired: the payment page closed unpaid. Extensible: treat unknown states as not paid. |
-| `tax_minor` | integer (int64) | yes | GST, minor units. (min 0) |
+| `tax_minor` | integer (int64) | yes | Tax, minor units; 0 when none is charged. (min 0) |
 | `taxable_minor` | integer (int64) | yes | Fee before tax, minor units (whole rupees). (min 100) |
 | `total_minor` | integer (int64) | yes | Amount paid, minor units. (min 100) |
 
@@ -406,7 +406,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 | `charge.failed_attempts` | integer (int32) | yes | Payment attempts that failed. (min 0) |
 | `charge.from_plan` | string or null | yes | Upgrades: the plan paid up from; null otherwise. (One of `growth`, `scale`, `<nil>`) |
 | `charge.id` | string | yes | Charge ID. |
-| `charge.invoice_id` | string or null | yes | The GST tax invoice for the payment (GET /v1/billing/documents/{id}); null until captured. |
+| `charge.invoice_id` | string or null | yes | The invoice for the payment (GET /v1/billing/documents/{id}); null until captured. |
 | `charge.kind` | string | yes | purchase: a plan bought from Free (it also turns on autopay when the plan renews by autopay). upgrade: a move to a dearer plan, which starts when paid for its full price less the unused part of the period before. renewal: the next period, debited by autopay on the renewal date or paid by you. Extensible: ignore unknown kinds. |
 | `charge.last_failure_code` | string or null | yes | The bank's or gateway's code for the last failure; null if none. |
 | `charge.mandate_id` | string or null | yes | The autopay mandate this payment turned on, or the one a renewal debited; null otherwise. |
@@ -416,11 +416,11 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 | `charge.plan` | string | yes | Plan paid for. (One of `growth`, `scale`) |
 | `charge.refunded_at` | string (date-time) or null | yes | When a payment that bought nothing was refunded (UTC); null otherwise. |
 | `charge.status` | string | yes | open: waiting for payment (payment page open, or the bank is processing the debit). captured: paid; the plan changed and an invoice was issued. unapplied: paid, but your plan had changed meanwhile, so nothing was bought; the refund is on its way. refunded: that payment was refunded in full. failed: the payment failed. expired: the payment page closed unpaid. Extensible: treat unknown states as not paid. |
-| `charge.tax_minor` | integer (int64) | yes | GST, minor units. (min 0) |
+| `charge.tax_minor` | integer (int64) | yes | Tax, minor units; 0 when none is charged. (min 0) |
 | `charge.taxable_minor` | integer (int64) | yes | Fee before tax, minor units (whole rupees). (min 100) |
 | `charge.total_minor` | integer (int64) | yes | Amount paid, minor units. (min 100) |
 | `checkout` | object | yes | Open this payment page to pay. |
-| `checkout.amount_minor` | integer (int64) | yes | Amount the page asks for, minor units: the fee incl. GST, or ₹1 (refunded) to turn autopay on without a payment. (min 100) |
+| `checkout.amount_minor` | integer (int64) | yes | Amount the page asks for, minor units: the fee incl. any tax, or ₹1 (refunded) to turn autopay on without a payment. (min 100) |
 | `checkout.currency` | string | yes | ISO 4217 currency. |
 | `checkout.customer_id` | string or null | yes | Autopay: the gateway customer (customer_id); null for one-time payments. |
 | `checkout.expires_at` | string (date-time) | yes | The checkout closes then (UTC); start again after it. |
@@ -445,7 +445,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 | `charge.failed_attempts` | integer (int32) | yes | Payment attempts that failed. (min 0) |
 | `charge.from_plan` | string or null | yes | Upgrades: the plan paid up from; null otherwise. (One of `growth`, `scale`, `<nil>`) |
 | `charge.id` | string | yes | Charge ID. |
-| `charge.invoice_id` | string or null | yes | The GST tax invoice for the payment (GET /v1/billing/documents/{id}); null until captured. |
+| `charge.invoice_id` | string or null | yes | The invoice for the payment (GET /v1/billing/documents/{id}); null until captured. |
 | `charge.kind` | string | yes | purchase: a plan bought from Free (it also turns on autopay when the plan renews by autopay). upgrade: a move to a dearer plan, which starts when paid for its full price less the unused part of the period before. renewal: the next period, debited by autopay on the renewal date or paid by you. Extensible: ignore unknown kinds. |
 | `charge.last_failure_code` | string or null | yes | The bank's or gateway's code for the last failure; null if none. |
 | `charge.mandate_id` | string or null | yes | The autopay mandate this payment turned on, or the one a renewal debited; null otherwise. |
@@ -455,7 +455,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 | `charge.plan` | string | yes | Plan paid for. (One of `growth`, `scale`) |
 | `charge.refunded_at` | string (date-time) or null | yes | When a payment that bought nothing was refunded (UTC); null otherwise. |
 | `charge.status` | string | yes | open: waiting for payment (payment page open, or the bank is processing the debit). captured: paid; the plan changed and an invoice was issued. unapplied: paid, but your plan had changed meanwhile, so nothing was bought; the refund is on its way. refunded: that payment was refunded in full. failed: the payment failed. expired: the payment page closed unpaid. Extensible: treat unknown states as not paid. |
-| `charge.tax_minor` | integer (int64) | yes | GST, minor units. (min 0) |
+| `charge.tax_minor` | integer (int64) | yes | Tax, minor units; 0 when none is charged. (min 0) |
 | `charge.taxable_minor` | integer (int64) | yes | Fee before tax, minor units (whole rupees). (min 100) |
 | `charge.total_minor` | integer (int64) | yes | Amount paid, minor units. (min 100) |
 | `failure_reason` | string or null | yes | Why the attempt failed, in the bank's or gateway's words, for the customer; null otherwise. |
@@ -474,7 +474,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 | `id` | string | yes | Document ID. |
 | `igst_minor` | integer (int64) | yes | Integrated GST, minor units (other-state supply; else 0). (min 0) |
 | `issued_at` | string (date-time) | yes | When it was issued (UTC). |
-| `kind` | string | yes | invoice: a GST tax invoice for a payment. credit_note: reduces an earlier invoice (original_id). Extensible: ignore unknown kinds. |
+| `kind` | string | yes | invoice: for a payment. credit_note: reduces an earlier invoice (original_id). Extensible: ignore unknown kinds. |
 | `lines` | array of DocumentLineView | yes | Billed items. |
 | `lines[].description` | string | yes | What was billed. |
 | `lines[].period_end` | string (date-time) or null | yes | End of the service period (UTC); null when none. |
@@ -486,8 +486,8 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 | `place_of_supply` | string | yes | GST state code of the place of supply. |
 | `reason` | string or null | yes | Credit notes: why; null on invoices. |
 | `sgst_minor` | integer (int64) | yes | State GST, minor units (same-state supply; else 0). (min 0) |
-| `taxable_minor` | integer (int64) | yes | Taxable value, minor units. (min 1) |
-| `total_minor` | integer (int64) | yes | Taxable value plus tax, minor units. (min 1) |
+| `taxable_minor` | integer (int64) | yes | Value before tax, minor units. (min 1) |
+| `total_minor` | integer (int64) | yes | Value plus tax, minor units. (min 1) |
 
 ### MandateView
 
@@ -510,7 +510,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `checkout` | object | yes | Open this payment page to turn autopay on. |
-| `checkout.amount_minor` | integer (int64) | yes | Amount the page asks for, minor units: the fee incl. GST, or ₹1 (refunded) to turn autopay on without a payment. (min 100) |
+| `checkout.amount_minor` | integer (int64) | yes | Amount the page asks for, minor units: the fee incl. any tax, or ₹1 (refunded) to turn autopay on without a payment. (min 100) |
 | `checkout.currency` | string | yes | ISO 4217 currency. |
 | `checkout.customer_id` | string or null | yes | Autopay: the gateway customer (customer_id); null for one-time payments. |
 | `checkout.expires_at` | string (date-time) | yes | The checkout closes then (UTC); start again after it. |
@@ -582,10 +582,10 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 | `city` | string | yes | City. (min length 1; max length 100) |
 | `country` | string | yes | ISO 3166-1 country. India only for now. (One of `IN`) |
 | `email` | string (email) | yes | Where invoices and credit notes are emailed. (min length 3; max length 254) |
-| `gstin` | string | no | Your GSTIN, if registered: printed on invoices so you can claim input tax credit. Its first two digits must equal state_code. Omit if unregistered. |
-| `legal_name` | string | yes | Legal name, as registered for GST if you have a GSTIN. (min length 1; max length 200) |
+| `gstin` | string | no | Your GSTIN, if registered. Its first two digits must equal state_code. Omit if unregistered. |
+| `legal_name` | string | yes | Legal name printed on your invoices. (min length 1; max length 200) |
 | `postal_code` | string | yes | PIN code. |
-| `state_code` | string | yes | GST state code of your address (e.g. 27 Maharashtra, 29 Karnataka): the place of supply, which decides CGST + SGST or IGST. (One of `01`, `02`, `03`, `04`, `05`, `06`, `07`, `08`, `09`, `10`, `11`, `12`, `13`, `14`, `15`, `16`, `17`, `18`, `19`, `20`, `21`, `22`, `23`, `24`, `26`, `27`, `29`, `30`, `31`, `32`, `33`, `34`, `35`, `36`, `37`, `38`, `97`) |
+| `state_code` | string | yes | GST state code of your address (e.g. 27 Maharashtra, 29 Karnataka): the place of supply. (One of `01`, `02`, `03`, `04`, `05`, `06`, `07`, `08`, `09`, `10`, `11`, `12`, `13`, `14`, `15`, `16`, `17`, `18`, `19`, `20`, `21`, `22`, `23`, `24`, `26`, `27`, `29`, `30`, `31`, `32`, `33`, `34`, `35`, `36`, `37`, `38`, `97`) |
 | `updated_at` | string (date-time) | yes | Last change (UTC). |
 
 ### QuoteView
@@ -606,7 +606,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 | `proration.next_paid_minor` | integer (int64) | yes | Part of unused_minor for a next period that is paid already, minor units. (min 0) |
 | `proration.period_end` | string (date-time) | yes | End of the new period if you pay now (UTC). |
 | `proration.unused_minor` | integer (int64) | yes | Taken off it: the unused part of what you paid for the current period, minor units. taxable_minor is fee_minor less this. (min 0) |
-| `tax_minor` | integer (int64) | yes | GST, minor units. (min 0) |
+| `tax_minor` | integer (int64) | yes | Tax, minor units; 0 when none is charged. (min 0) |
 | `taxable_minor` | integer (int64) | yes | Fee before tax, minor units (whole rupees). (min 100) |
 | `total_minor` | integer (int64) | yes | Amount to pay, minor units. (min 100) |
 
@@ -624,7 +624,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 | `debit.failed_attempts` | integer (int32) | yes | Payment attempts that failed. (min 0) |
 | `debit.from_plan` | string or null | yes | Upgrades: the plan paid up from; null otherwise. (One of `growth`, `scale`, `<nil>`) |
 | `debit.id` | string | yes | Charge ID. |
-| `debit.invoice_id` | string or null | yes | The GST tax invoice for the payment (GET /v1/billing/documents/{id}); null until captured. |
+| `debit.invoice_id` | string or null | yes | The invoice for the payment (GET /v1/billing/documents/{id}); null until captured. |
 | `debit.kind` | string | yes | purchase: a plan bought from Free (it also turns on autopay when the plan renews by autopay). upgrade: a move to a dearer plan, which starts when paid for its full price less the unused part of the period before. renewal: the next period, debited by autopay on the renewal date or paid by you. Extensible: ignore unknown kinds. |
 | `debit.last_failure_code` | string or null | yes | The bank's or gateway's code for the last failure; null if none. |
 | `debit.mandate_id` | string or null | yes | The autopay mandate this payment turned on, or the one a renewal debited; null otherwise. |
@@ -634,7 +634,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 | `debit.plan` | string | yes | Plan paid for. (One of `growth`, `scale`) |
 | `debit.refunded_at` | string (date-time) or null | yes | When a payment that bought nothing was refunded (UTC); null otherwise. |
 | `debit.status` | string | yes | open: waiting for payment (payment page open, or the bank is processing the debit). captured: paid; the plan changed and an invoice was issued. unapplied: paid, but your plan had changed meanwhile, so nothing was bought; the refund is on its way. refunded: that payment was refunded in full. failed: the payment failed. expired: the payment page closed unpaid. Extensible: treat unknown states as not paid. |
-| `debit.tax_minor` | integer (int64) | yes | GST, minor units. (min 0) |
+| `debit.tax_minor` | integer (int64) | yes | Tax, minor units; 0 when none is charged. (min 0) |
 | `debit.taxable_minor` | integer (int64) | yes | Fee before tax, minor units (whole rupees). (min 100) |
 | `debit.total_minor` | integer (int64) | yes | Amount paid, minor units. (min 100) |
 | `mandate` | MandateView or null | yes | The autopay mandate monthly renewals debit; null if none. |
@@ -669,7 +669,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 | `open_payment.failed_attempts` | integer (int32) | yes | Payment attempts that failed. (min 0) |
 | `open_payment.from_plan` | string or null | yes | Upgrades: the plan paid up from; null otherwise. (One of `growth`, `scale`, `<nil>`) |
 | `open_payment.id` | string | yes | Charge ID. |
-| `open_payment.invoice_id` | string or null | yes | The GST tax invoice for the payment (GET /v1/billing/documents/{id}); null until captured. |
+| `open_payment.invoice_id` | string or null | yes | The invoice for the payment (GET /v1/billing/documents/{id}); null until captured. |
 | `open_payment.kind` | string | yes | purchase: a plan bought from Free (it also turns on autopay when the plan renews by autopay). upgrade: a move to a dearer plan, which starts when paid for its full price less the unused part of the period before. renewal: the next period, debited by autopay on the renewal date or paid by you. Extensible: ignore unknown kinds. |
 | `open_payment.last_failure_code` | string or null | yes | The bank's or gateway's code for the last failure; null if none. |
 | `open_payment.mandate_id` | string or null | yes | The autopay mandate this payment turned on, or the one a renewal debited; null otherwise. |
@@ -679,7 +679,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 | `open_payment.plan` | string | yes | Plan paid for. (One of `growth`, `scale`) |
 | `open_payment.refunded_at` | string (date-time) or null | yes | When a payment that bought nothing was refunded (UTC); null otherwise. |
 | `open_payment.status` | string | yes | open: waiting for payment (payment page open, or the bank is processing the debit). captured: paid; the plan changed and an invoice was issued. unapplied: paid, but your plan had changed meanwhile, so nothing was bought; the refund is on its way. refunded: that payment was refunded in full. failed: the payment failed. expired: the payment page closed unpaid. Extensible: treat unknown states as not paid. |
-| `open_payment.tax_minor` | integer (int64) | yes | GST, minor units. (min 0) |
+| `open_payment.tax_minor` | integer (int64) | yes | Tax, minor units; 0 when none is charged. (min 0) |
 | `open_payment.taxable_minor` | integer (int64) | yes | Fee before tax, minor units (whole rupees). (min 100) |
 | `open_payment.total_minor` | integer (int64) | yes | Amount paid, minor units. (min 100) |
 | `pay_from` | string (date-time) or null | yes | renews_by payment or autopay_off: when the renewal can be paid (UTC); null otherwise. |
@@ -690,9 +690,9 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 | `renews` | boolean | yes | true: the plan renews on renewal_date. false: cancelled, the period runs out and the plan ends (no refund): Free until its free_ends_at (GET /v1/billing/plan), and after that sending stops. |
 | `renews_at` | string (date-time) or null | yes | When the new period starts (UTC); null when nothing renews. |
 | `renews_by` | string or null | yes | How the renewal is paid. autopay: debited on renewal_date, nothing to do. payment: you pay it (a price above the autopay limit: autopay_periods in GET /v1/plans), from pay_from; reminders are emailed. autopay_off: a renewal autopay would pay, but autopay was paused, cancelled or rejected at your bank; turn it back on (POST /v1/billing/mandates) or pay the renewal now (POST /v1/billing/charges). Null when nothing renews. Extensible. |
-| `tax_minor` | integer (int64) or null | yes | GST of the next renewal, minor units. (min 0) |
+| `tax_minor` | integer (int64) or null | yes | Tax on the next renewal, minor units; 0 when none is charged. (min 0) |
 | `taxable_minor` | integer (int64) or null | yes | Fee of the next renewal before tax, minor units; null when nothing renews or billing details are missing. (min 0) |
-| `total_minor` | integer (int64) or null | yes | Amount of the next renewal incl. GST, minor units. (min 0) |
+| `total_minor` | integer (int64) or null | yes | Amount of the next renewal incl. any tax, minor units. (min 0) |
 
 ### UsageView
 

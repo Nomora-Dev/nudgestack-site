@@ -4,7 +4,7 @@ NudgeStack API reference, generated from the OpenAPI document (https://nudgestac
 
 ## List refunds
 
-`GET /v1/payment-refunds` · operation `listPaymentRefunds` · scope `full` · agent class R (read)
+`GET /v1/payment-refunds` · operation `listPaymentRefunds` · scope `payments:read` · agent class R (read) · MCP tool `payment_refund_list`
 
 Lists refunds, newest first, with optional filters and cursor pagination (stored state; get one refund to refresh it).
 
@@ -24,11 +24,11 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## Refund a payment
 
-`POST /v1/payment-refunds` · operation `createPaymentRefund` · scope `payments:refund` · agent class W (write)
+`POST /v1/payment-refunds` · operation `createPaymentRefund` · scope `payments:refund` · agent class A (write; may wait for a person's approval)
 
 Refunds all or part of a paid payment request through WhatsApp: your gateway returns the money to the customer. API keys need the payments:refund scope, which full does not include (grant it when creating the key). Several partial refunds are possible up to what the customer paid (the request's amount_refundable). Returns 201 with the refund in whatever status it reached: pending (accepted), succeeded, failed (see failure_reason; nothing refunded), or unconfirmed (WhatsApp's answer was lost: NudgeStack never sends it again and confirms it with WhatsApp's payment lookup). Then follow it by Events (payment_refund.*) or GET. Send an Idempotency-Key so a retried call never refunds twice. The customer gets no WhatsApp message from NudgeStack about the refund. Refund through NudgeStack to keep totals right: refunds made in your gateway's dashboard are not seen (WhatsApp does not report them), so amount_refundable does not include them; a refund that would exceed what your gateway still holds fails (failure_reason rejected or gateway_failed).
 
-Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `payment_refund_exceeds_paid`, `payment_request_not_found`, `payment_request_not_refundable`, `permission_denied`, `rate_limited`, `validation_failed`.
+Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `approved_amount_changed`, `authentication_required`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `payment_refund_exceeds_paid`, `payment_request_not_found`, `payment_request_not_refundable`, `permission_denied`, `rate_limited`, `validation_failed`.
 
 **Request body** (JSON)
 
@@ -48,9 +48,11 @@ Minimal example (required fields only):
 
 **Response 201**: [`RefundView`](#refundview).
 
+**Response 202**: [`ApprovalRequestView`](#approvalrequestview).
+
 ## Get a refund
 
-`GET /v1/payment-refunds/{payment_refund_id}` · operation `getPaymentRefund` · scope `full` · agent class R (read)
+`GET /v1/payment-refunds/{payment_refund_id}` · operation `getPaymentRefund` · scope `payments:read` · agent class R (read) · MCP tool `payment_refund_get`
 
 Returns a refund. While it can still change (unconfirmed, pending, unresolved) NudgeStack first reads WhatsApp's payment lookup (if WhatsApp does not answer: the stored state).
 
@@ -66,7 +68,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## List payment requests
 
-`GET /v1/payment-requests` · operation `listPaymentRequests` · scope `full` · agent class R (read)
+`GET /v1/payment-requests` · operation `listPaymentRequests` · scope `payments:read` · agent class R (read) · MCP tool `payment_request_list`
 
 Lists your payment requests, newest first, with optional filters and cursor pagination (stored state; get one request to refresh its payment).
 
@@ -88,11 +90,11 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## Ask a customer to pay
 
-`POST /v1/payment-requests` · operation `createPaymentRequest` · scope `full` · agent class W (write)
+`POST /v1/payment-requests` · operation `createPaymentRequest` · scope `payments:write` · agent class A (write; may wait for a person's approval) · MCP tool `payment_request_create`
 
 Sends a payment card into the customer's WhatsApp chat ("Review and Pay", or only "Pay Now" with pay_now). The customer pays your gateway account in WhatsApp (UPI apps, or cards / netbanking on your gateway's page); NudgeStack never holds money. Within 24 hours of the customer's newest message it is a chat card; otherwise, or for a customer who never wrote, NudgeStack sends its standard payment request template when outside_window is template (request or Sender setting), else refuses (conversation_window_closed); payment_template_not_ready while WhatsApp reviews that template. NudgeStack checks the totals, fills WhatsApp's required item details from the Sender's payment settings and applies the UPI rules. Returns 201 once WhatsApp accepted or refused it: check status (open, or failed with delivery_error). The same reference with the same request returns the existing request with 200 and sends nothing; a different request with a used reference is refused. Then follow status by Events (payment_request.*) or GET: paid is confirmed with WhatsApp's payment lookup, never the notification alone.
 
-Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `case_claimed_by_other`, `case_member_unavailable`, `conversation_blocked`, `conversation_window_closed`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `message_quota_exhausted`, `origin_not_allowed`, `payment_amount_over_upi_limit`, `payment_reference_conflict`, `payment_setup_not_found`, `payment_setup_not_ready`, `payment_template_not_ready`, `payments_sender_unavailable`, `permission_denied`, `plan_required`, `rate_limited`, `sender_not_found`, `validation_failed`.
+Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `approved_amount_changed`, `authentication_required`, `business_required`, `case_claimed_by_other`, `case_member_unavailable`, `conversation_blocked`, `conversation_window_closed`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `message_quota_exhausted`, `origin_not_allowed`, `payment_amount_over_upi_limit`, `payment_reference_conflict`, `payment_setup_not_found`, `payment_setup_not_ready`, `payment_template_not_ready`, `payments_sender_unavailable`, `permission_denied`, `plan_required`, `rate_limited`, `send_cap_reached`, `sender_not_found`, `validation_failed`.
 
 **Request body** (JSON)
 
@@ -157,9 +159,11 @@ Minimal example (required fields only):
 
 **Response 201**: [`PaymentRequestView`](#paymentrequestview).
 
+**Response 202**: [`ApprovalRequestView`](#approvalrequestview).
+
 ## Get a payment request
 
-`GET /v1/payment-requests/{payment_request_id}` · operation `getPaymentRequest` · scope `full` · agent class R (read)
+`GET /v1/payment-requests/{payment_request_id}` · operation `getPaymentRequest` · scope `payments:read` · agent class R (read) · MCP tool `payment_request_get`
 
 Returns a payment request. While it can still change (open, pending, expired) NudgeStack first reads WhatsApp's payment lookup (if WhatsApp does not answer: the stored state; see payment_checked_at).
 
@@ -175,7 +179,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## Cancel a payment request
 
-`POST /v1/payment-requests/{payment_request_id}/cancel` · operation `cancelPaymentRequest` · scope `full` · agent class W (write)
+`POST /v1/payment-requests/{payment_request_id}/cancel` · operation `cancelPaymentRequest` · scope `payments:write` · agent class W (write) · MCP tool `payment_request_cancel`
 
 Cancels an open request: WhatsApp switches the customer's pay button off and shows "cancelled" in the chat, with your reason if given (the customer always sees this). Refused when the customer is paying or has paid (payment_request_not_cancellable, with the current status). Within 24 hours of the customer's newest message the cancellation goes as a chat message, else as NudgeStack's order status template (WhatsApp charges it; cancel_sent_as says which). Refused with payment_request_cancel_window_closed when that template is not approved yet for the Sender (it is then requested) or WhatsApp refuses it: the request stays open until its expiry. If WhatsApp reports the cancellation undelivered after accepting it, the request is open again (cancel_error, Event payment_request.cancel_failed). Cancelling a cancelled request returns it unchanged. Cancels go even when your plan has stopped sending, so a customer cannot pay for a cancelled order.
 
@@ -197,11 +201,11 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## Update a paid order's status
 
-`POST /v1/payment-requests/{payment_request_id}/order-status` · operation `updatePaymentRequestOrderStatus` · scope `full` · agent class W (write)
+`POST /v1/payment-requests/{payment_request_id}/order-status` · operation `updatePaymentRequestOrderStatus` · scope `payments:write` · agent class W (write) · MCP tool `payment_request_order_status`
 
 Tells the customer the order's new fulfilment status on the payment card in WhatsApp (processing, partially_shipped, shipped, completed), with an optional note. NudgeStack sets processing automatically once the payment is confirmed; until a status arrives, WhatsApp shows the paid card as pending. Sent within seconds: a chat message when the customer wrote in the last 24 hours, else NudgeStack's order status template (WhatsApp charges it). Follow order_update or the Events payment_request.order_status_sent / payment_request.order_status_failed. Only for paid requests; completed is final (payment_request_order_status_not_allowed). Repeating the current status and note changes nothing. Refused with message_quota_exhausted while your plan has stopped sending.
 
-Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `message_quota_exhausted`, `origin_not_allowed`, `payment_request_not_found`, `payment_request_order_status_not_allowed`, `permission_denied`, `plan_required`, `rate_limited`, `validation_failed`.
+Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `message_quota_exhausted`, `origin_not_allowed`, `payment_request_not_found`, `payment_request_order_status_not_allowed`, `permission_denied`, `plan_required`, `rate_limited`, `send_cap_reached`, `validation_failed`.
 
 **Parameters**
 
@@ -340,7 +344,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## Get payment settings
 
-`GET /v1/senders/{sender_id}/payment-settings` · operation `getPaymentSettings` · scope `full` · agent class R (read)
+`GET /v1/senders/{sender_id}/payment-settings` · operation `getPaymentSettings` · scope `payments:read` · agent class R (read) · MCP tool `payment_settings_get`
 
 Returns a Sender's payment settings (defaults when never set).
 
@@ -405,7 +409,7 @@ Minimal example (required fields only):
 
 ## Check payments readiness
 
-`GET /v1/senders/{sender_id}/payments-readiness` · operation `getPaymentsReadiness` · scope `full` · agent class R (read)
+`GET /v1/senders/{sender_id}/payments-readiness` · operation `getPaymentsReadiness` · scope `payments:read` · agent class R (read) · MCP tool `payment_readiness_get`
 
 Checks what a Sender still needs before customers can pay in chat: connected number, verified business, messaging limit (at least 1,000 customers a day), support contact on the profile, an active payment setup, and WhatsApp's payment terms. Each check says what to do next. Reads WhatsApp live; what it cannot read is unknown.
 
@@ -491,6 +495,59 @@ Minimal example (required fields only):
 | `status` | string | yes | sending: being sent to WhatsApp. unconfirmed: WhatsApp's answer was lost; it may have happened, so NudgeStack never sends it again and confirms it with WhatsApp's payment lookup (failed with not_confirmed if it never shows). pending: accepted, the money is on its way. succeeded: the customer got the money back (final). failed: nothing was refunded (final; see failure_reason). unresolved: no result after the tracking period; check your gateway dashboard (a later result still updates it). Extensible: handle unknown values. (One of `sending`, `unconfirmed`, `pending`, `succeeded`, `failed`, `unresolved`) |
 | `succeeded_at` | string (date-time) or null | yes | When it succeeded (UTC). |
 | `unresolved_at` | string (date-time) or null | yes | When tracking stopped (UTC). |
+| `updated_at` | string (date-time) | yes | Last change (UTC). |
+
+### ApprovalRequestView
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `created_at` | string (date-time) | yes | When it was asked (UTC). |
+| `decided_at` | string (date-time) or null | yes | When a person approved or rejected it; null otherwise. |
+| `decided_by_membership_id` | string or null | yes | Member who decided; null otherwise. |
+| `error` | ApprovalErrorView or null | yes | Why it failed; null unless status is failed. |
+| `error.code` | string | yes | Stable error code, as the operation itself would return it (see the error catalogue), or approval_execution_gave_up. |
+| `error.detail` | string | yes | What went wrong. |
+| `expires_at` | string (date-time) | yes | A pending request expires at this time (UTC) unless decided. |
+| `finished_at` | string (date-time) or null | yes | When it reached a final status; null while pending or approved. |
+| `id` | string | yes | Approval request ID. |
+| `note` | string or null | yes | The decider's note, e.g. why it was rejected; null when none. |
+| `operation_id` | string | yes | The operation that waits. Extensible: handle unknown operations. |
+| `portal_url` | string (uri) | yes | Portal page where a person approves or rejects it. Hand it to a person; an API key can never approve. |
+| `preview` | object | yes | Details for the approver, counted when the request was made. Everything is checked again when it runs. |
+| `preview.amount` | string or null | yes | Money the action asks for or gives back, in currency. If it would differ when it runs, the request fails and must be made again. |
+| `preview.campaign_id` | string or null | yes | Campaign involved (cmp_ ID). |
+| `preview.campaign_name` | string or null | yes | Its label. |
+| `preview.campaign_updated_at` | string (date-time) or null | yes | Last change of the draft campaign when approval was asked; if it changes before the approval, the request fails and must be made again. |
+| `preview.catalog_id` | string or null | yes | Product catalog involved. |
+| `preview.contact_id` | string or null | yes | Contact involved (ctc_ ID). |
+| `preview.contact_phone_masked` | string or null | yes | The contact's number with the middle digits hidden. |
+| `preview.currency` | string or null | yes | Currency of amount. |
+| `preview.deleted_product_count` | integer (int64) or null | yes | Products the action deletes. (min 0) |
+| `preview.file_name` | string or null | yes | File the action reads (contact import). |
+| `preview.invalid_count` | integer (int64) or null | yes | Rows refused by the checks (bad numbers, duplicates): never stored. (min 0) |
+| `preview.language` | string or null | yes | Template language the action uses. |
+| `preview.order_id` | string or null | yes | Order involved (ord_ ID). |
+| `preview.payment_request_id` | string or null | yes | Payment request involved (prq_ ID). |
+| `preview.product_count` | integer (int64) or null | yes | Products the action changes, those deleted included. (min 0) |
+| `preview.recipient_count` | integer (int64) or null | yes | End customers who would be messaged (checks passed, offers not stopped), as counted when the request was made. (min 0) |
+| `preview.reference` | string or null | yes | Your reference of the payment. |
+| `preview.row_count` | integer (int64) or null | yes | Data rows in that file, those in invalid_count included. (min 0) |
+| `preview.scheduled_at` | string (date-time) or null | yes | Campaign start; null = as soon as approved. |
+| `preview.sender_id` | string or null | yes | Sender that would send (snd_ ID). |
+| `preview.skipped_count` | integer (int64) or null | yes | Customers who stopped offers: stored as skipped, not messaged. (min 0) |
+| `preview.template_id` | string or null | yes | Template involved (tpl_ ID). |
+| `preview.template_name` | string or null | yes | Its name. |
+| `requested_by` | object | yes | Who asked. |
+| `requested_by.api_key_id` | string or null | yes | API key that made the request; it runs as this key once approved. Null for an AI app connection. |
+| `requested_by.name` | string | yes | The key's label, or the connected app's name. |
+| `requested_by.oauth_grant_id` | string or null | yes | AI app connection that made the request; it runs as this connection once approved. Null for an API key. |
+| `requested_by.type` | string | yes | Credential type: api_key, or oauth_grant (an AI app a member connected over OAuth). (One of `api_key`, `oauth_grant`) |
+| `requested_by.via` | string | yes | How it asked: rest (the HTTP API or SDK) or mcp (an AI app through the MCP server). (One of `rest`, `mcp`) |
+| `result` | ApprovalResultView or null | yes | Outcome of the run; null until it ran. |
+| `result.http_status` | integer (int64) | yes | HTTP status the operation answered. (min 200; max 599) |
+| `result.resource_id` | string or null | yes | ID of the resource the operation created or changed (template, campaign, contact); null when it names none. Read it with its own GET operation. |
+| `status` | string | yes | pending: waits for a person. approved: approved, running or retried after a temporary failure. rejected / expired: never ran. executed: ran successfully (see result). failed: ran and was refused, or gave up (see error). Final: rejected, expired, executed, failed. (One of `pending`, `approved`, `rejected`, `expired`, `executed`, `failed`) |
+| `summary` | string | yes | One sentence saying what will happen and to how many customers. |
 | `updated_at` | string (date-time) | yes | Last change (UTC). |
 
 ### PaymentRequestView
@@ -690,7 +747,7 @@ Minimal example (required fields only):
 |---|---|---|---|
 | `checks` | array of ReadinessCheckView | yes | Each requirement, in the order to work through them. |
 | `checks[].action_url` | string (uri) | no | Where to do next_action in Meta's tools, when it is done there: the account-specific WhatsApp payment terms link when Meta gives one, else the WhatsApp Manager or Security Center screen. Sign in to Meta first. |
-| `checks[].check` | string | yes | What is checked. (One of `sender_connected`, `business_verified`, `messaging_limit`, `support_contact`, `payment_setup`, `payment_terms`) |
+| `checks[].check` | string | yes | What is checked. Also payment_templates: WhatsApp approved the templates for reminders and thank-you messages. (One of `sender_connected`, `business_verified`, `messaging_limit`, `support_contact`, `payment_setup`, `payment_terms`) |
 | `checks[].detail` | string or null | yes | Plain-language explanation; null when ok. |
 | `checks[].next_action` | string or null | yes | What to do; null when nothing. (One of `reconnect_sender`, `verify_business`, `raise_messaging_limit`, `add_support_contact`, `add_payment_setup`, `connect_gateway`, `test_in_whatsapp_manager`, `link_in_whatsapp_manager`, `accept_payment_terms`, `<nil>`) |
 | `checks[].portal_url` | string (uri) | no | Where to do next_action in the NudgeStack portal, when it is done there (reconnect_sender, add_support_contact, add_payment_setup, connect_gateway). |

@@ -248,6 +248,13 @@ components:
     ApprovalPreview:
       additionalProperties: false
       properties:
+        amount:
+          description: Money the action asks for or gives back, in currency. If it would differ when it runs, the request fails and must be made again.
+          examples:
+            - "1598.00"
+          type:
+            - string
+            - "null"
         campaign_id:
           description: Campaign involved (cmp_ ID).
           examples:
@@ -262,6 +269,21 @@ components:
           type:
             - string
             - "null"
+        campaign_updated_at:
+          description: Last change of the draft campaign when approval was asked; if it changes before the approval, the request fails and must be made again.
+          examples:
+            - "2026-12-11T09:58:00Z"
+          format: date-time
+          type:
+            - string
+            - "null"
+        catalog_id:
+          description: Product catalog involved.
+          examples:
+            - "1029384756"
+          type:
+            - string
+            - "null"
         contact_id:
           description: Contact involved (ctc_ ID).
           examples:
@@ -273,6 +295,29 @@ components:
           description: The contact's number with the middle digits hidden.
           examples:
             - +********3210
+          type:
+            - string
+            - "null"
+        currency:
+          description: Currency of amount.
+          examples:
+            - INR
+          type:
+            - string
+            - "null"
+        deleted_product_count:
+          description: Products the action deletes.
+          examples:
+            - 3
+          format: int64
+          minimum: 0
+          type:
+            - integer
+            - "null"
+        file_name:
+          description: File the action reads (contact import).
+          examples:
+            - diwali-customers.csv
           type:
             - string
             - "null"
@@ -292,8 +337,47 @@ components:
           type:
             - string
             - "null"
+        order_id:
+          description: Order involved (ord_ ID).
+          examples:
+            - ord_01jdz3k5f8e9t7q2w4r6y8u0p1
+          type:
+            - string
+            - "null"
+        payment_request_id:
+          description: Payment request involved (prq_ ID).
+          examples:
+            - prq_01jdz3k5f8e9t7q2w4r6y8u0p1
+          type:
+            - string
+            - "null"
+        product_count:
+          description: Products the action changes, those deleted included.
+          examples:
+            - 42
+          format: int64
+          minimum: 0
+          type:
+            - integer
+            - "null"
         recipient_count:
           description: End customers who would be messaged (checks passed, offers not stopped), as counted when the request was made.
+          examples:
+            - 1240
+          format: int64
+          minimum: 0
+          type:
+            - integer
+            - "null"
+        reference:
+          description: Your reference of the payment.
+          examples:
+            - INV-2026-0042
+          type:
+            - string
+            - "null"
+        row_count:
+          description: Data rows in that file, those in invalid_count included.
           examples:
             - 1240
           format: int64
@@ -350,8 +434,19 @@ components:
         - skipped_count
         - invalid_count
         - scheduled_at
+        - campaign_updated_at
         - contact_id
         - contact_phone_masked
+        - file_name
+        - order_id
+        - payment_request_id
+        - amount
+        - currency
+        - reference
+        - catalog_id
+        - product_count
+        - deleted_product_count
+        - row_count
       type: object
     ApprovalRequestView:
       additionalProperties: false
@@ -2126,7 +2221,7 @@ components:
             - string
             - "null"
         paused_reason:
-          description: "Why the campaign is paused; null otherwise. business: you paused it. template_unavailable: Meta paused, disabled or no longer has the template for this Sender. template_changed: the template's variables or header changed; cancel and create a new campaign. sender_unavailable: the Sender cannot send (see its status, e.g. payment method). marketing_not_enabled: the Sender's account must accept Meta's Marketing Messages terms. media_unavailable: WhatsApp could not download the shared media link. payment_setup_unavailable: a Buy-now campaign's Sender has no active payment setup (see its payment setups). catalog_unavailable: a product campaign's Sender has no catalog connected, or is a WhatsApp Business app number (see GET /v1/senders/{sender_id}/commerce). plan_limit_reached: your plan stopped sending (message quota used up; see GET /v1/billing/usage); resume after the period resets or a move to a larger plan. messaging_limit_exceeded: the audience grew past the Sender's Meta messaging limit by the start; recipients are stored, and resuming sends them all (Meta may refuse those past the limit). audience_too_large: the audience grew past the most recipients a campaign may have; nothing was stored: narrow its segments, then resume. Fix the cause, then resume. Extensible: new reasons may be added; treat an unknown one as a reason to check the campaign before resuming."
+          description: "Why the campaign is paused; null otherwise. business: you paused it. template_unavailable: Meta paused, disabled or no longer has the template for this Sender. template_changed: the template's variables or header changed; cancel and create a new campaign. sender_unavailable: the Sender cannot send (see its status, e.g. payment method). marketing_not_enabled: the Sender's account must accept Meta's Marketing Messages terms. media_unavailable: WhatsApp could not download the shared media link. payment_setup_unavailable: a Buy-now campaign's Sender has no active payment setup (see its payment setups). catalog_unavailable: a product campaign's Sender has no catalog connected, or is a WhatsApp Business app number (see GET /v1/senders/{sender_id}/commerce). plan_limit_reached: your plan stopped sending (message quota used up; see GET /v1/billing/usage); resume after the period resets or a move to a larger plan. messaging_limit_exceeded: the audience grew past the Sender's Meta messaging limit by the start; recipients are stored, and resuming sends them all (Meta may refuse those past the limit). audience_too_large: the audience grew past the most recipients a campaign may have; nothing was stored: narrow its segments, then resume. audience_grew: by the start the audience was more than 10% larger than the number a person approved; nothing was stored: resume to have a person approve the new number, or narrow it. Fix the cause, then resume. Extensible: new reasons may be added; treat an unknown one as a reason to check the campaign before resuming."
           examples:
             - business
           type:
@@ -2144,6 +2239,7 @@ components:
             - plan_limit_reached
             - messaging_limit_exceeded
             - audience_too_large
+            - audience_grew
         products:
           anyOf:
             - $ref: "#/components/schemas/MessageProducts"
@@ -3325,7 +3421,7 @@ components:
             - chg_01jdz3k5f8e9t7q2w4r6y8u0p1
           type: string
         invoice_id:
-          description: The GST tax invoice for the payment (GET /v1/billing/documents/{id}); null until captured.
+          description: The invoice for the payment (GET /v1/billing/documents/{id}); null until captured.
           examples:
             - ivc_01jdz3k5f8e9t7q2w4r6y8u0p1
           type:
@@ -3405,9 +3501,9 @@ components:
             - failed
             - expired
         tax_minor:
-          description: GST, minor units.
+          description: Tax, minor units; 0 when none is charged.
           examples:
-            - 35982
+            - 0
           format: int64
           minimum: 0
           type: integer
@@ -3642,9 +3738,9 @@ components:
       additionalProperties: false
       properties:
         amount_minor:
-          description: "Amount the page asks for, minor units: the fee incl. GST, or ₹1 (refunded) to turn autopay on without a payment."
+          description: "Amount the page asks for, minor units: the fee incl. any tax, or ₹1 (refunded) to turn autopay on without a payment."
           examples:
-            - 235882
+            - 199900
           format: int64
           minimum: 100
           type: integer
@@ -7711,7 +7807,7 @@ components:
       additionalProperties: false
       properties:
         approval_required:
-          description: "true: bulk or irreversible actions (deleteTemplate, createCampaign, addCampaignRecipients, resumeCampaign, eraseContact, removeContact, deleteContactField, deleteContactTag, scheduleCampaign, testCampaign) answer 202 with an approval request and run only after a person approves them. Always true for AI app connections."
+          description: "true: bulk or irreversible actions (deleteTemplate, createCampaign, addCampaignRecipients, resumeCampaign, eraseContact, removeContact, deleteContactField, deleteContactTag, scheduleCampaign, testCampaign, deprecateFlow, createContactImport, cancelOrder, connectSenderCatalog, createProductBatch when it deletes or is large, createPaymentRequest, createOrderPaymentRequest, createPaymentRefund, updateSenderCommerce when it turns automatic payment requests on, setSenderUsername, deleteSenderUsername, deleteChatLink) answer 202 with an approval request and run only after a person approves them. Always true for AI app connections."
           examples:
             - true
           type: boolean
@@ -8198,7 +8294,7 @@ components:
         igst_minor:
           description: Integrated GST, minor units (other-state supply; else 0).
           examples:
-            - 35982
+            - 0
           format: int64
           minimum: 0
           type: integer
@@ -8209,7 +8305,7 @@ components:
           format: date-time
           type: string
         kind:
-          description: "invoice: a GST tax invoice for a payment. credit_note: reduces an earlier invoice (original_id). Extensible: ignore unknown kinds."
+          description: "invoice: for a payment. credit_note: reduces an earlier invoice (original_id). Extensible: ignore unknown kinds."
           examples:
             - invoice
           type: string
@@ -8261,16 +8357,16 @@ components:
           minimum: 0
           type: integer
         taxable_minor:
-          description: Taxable value, minor units.
+          description: Value before tax, minor units.
           examples:
             - 199900
           format: int64
           minimum: 1
           type: integer
         total_minor:
-          description: Taxable value plus tax, minor units.
+          description: Value plus tax, minor units.
           examples:
-            - 235882
+            - 199900
           format: int64
           minimum: 1
           type: integer
@@ -14245,13 +14341,13 @@ components:
           minLength: 3
           type: string
         gstin:
-          description: "Your GSTIN, if registered: printed on invoices so you can claim input tax credit. Its first two digits must equal state_code. Omit if unregistered."
+          description: Your GSTIN, if registered. Its first two digits must equal state_code. Omit if unregistered.
           examples:
             - 27AAACA1234A1Z5
           pattern: ^[0-9]{2}[A-Za-z]{5}[0-9]{4}[A-Za-z][1-9A-Za-z][Zz][0-9A-Za-z]$
           type: string
         legal_name:
-          description: Legal name, as registered for GST if you have a GSTIN.
+          description: Legal name printed on your invoices.
           examples:
             - Acme Stores Private Limited
           maxLength: 200
@@ -14264,7 +14360,7 @@ components:
           pattern: ^[1-9][0-9]{5}$
           type: string
         state_code:
-          description: "GST state code of your address (e.g. 27 Maharashtra, 29 Karnataka): the place of supply, which decides CGST + SGST or IGST."
+          description: "GST state code of your address (e.g. 27 Maharashtra, 29 Karnataka): the place of supply."
           enum:
             - "01"
             - "02"
@@ -14353,13 +14449,13 @@ components:
           minLength: 3
           type: string
         gstin:
-          description: "Your GSTIN, if registered: printed on invoices so you can claim input tax credit. Its first two digits must equal state_code. Omit if unregistered."
+          description: Your GSTIN, if registered. Its first two digits must equal state_code. Omit if unregistered.
           examples:
             - 27AAACA1234A1Z5
           pattern: ^[0-9]{2}[A-Za-z]{5}[0-9]{4}[A-Za-z][1-9A-Za-z][Zz][0-9A-Za-z]$
           type: string
         legal_name:
-          description: Legal name, as registered for GST if you have a GSTIN.
+          description: Legal name printed on your invoices.
           examples:
             - Acme Stores Private Limited
           maxLength: 200
@@ -14372,7 +14468,7 @@ components:
           pattern: ^[1-9][0-9]{5}$
           type: string
         state_code:
-          description: "GST state code of your address (e.g. 27 Maharashtra, 29 Karnataka): the place of supply, which decides CGST + SGST or IGST."
+          description: "GST state code of your address (e.g. 27 Maharashtra, 29 Karnataka): the place of supply."
           enum:
             - "01"
             - "02"
@@ -14819,9 +14915,9 @@ components:
             - type: "null"
           description: "Upgrades: how the price is made up, in whole rupees, at least 1 rupee; null otherwise."
         tax_minor:
-          description: GST, minor units.
+          description: Tax, minor units; 0 when none is charged.
           examples:
-            - 27000
+            - 0
           format: int64
           minimum: 0
           type: integer
@@ -14868,7 +14964,7 @@ components:
           format: uri
           type: string
         check:
-          description: What is checked.
+          description: "What is checked. Also payment_templates: WhatsApp approved the templates for reminders and thank-you messages."
           enum:
             - sender_connected
             - business_verified
@@ -15535,9 +15631,9 @@ components:
             - payment
             - autopay_off
         tax_minor:
-          description: GST of the next renewal, minor units.
+          description: Tax on the next renewal, minor units; 0 when none is charged.
           examples:
-            - 35982
+            - 0
           format: int64
           minimum: 0
           type:
@@ -15553,9 +15649,9 @@ components:
             - integer
             - "null"
         total_minor:
-          description: Amount of the next renewal incl. GST, minor units.
+          description: Amount of the next renewal incl. any tax, minor units.
           examples:
-            - 235882
+            - 199900
           format: int64
           minimum: 0
           type:
@@ -18082,13 +18178,12 @@ components:
             - false
           type: boolean
         zero_tap_terms_accepted:
-          description: "true confirms, on behalf of your Business, Meta's zero-tap terms: your use of zero-tap is subject to the WhatsApp Business Terms of Service, and it is your responsibility to ensure your customers expect the code to be filled in automatically on their behalf. Recorded with time and caller. Turns one_tap into zero_tap when apps are set; false turns it back."
+          description: "Omitted: what your Business accepted before stays. true confirms, on behalf of your Business, Meta's zero-tap terms: your use of zero-tap is subject to the WhatsApp Business Terms of Service, and it is your responsibility to ensure your customers expect the code to be filled in automatically on their behalf. Recorded with time and caller. Turns one_tap into zero_tap when apps are set; false turns it back."
           examples:
             - false
           type: boolean
       required:
         - android_apps
-        - zero_tap_terms_accepted
       type: object
     UpdateChatLinkRequest:
       additionalProperties: false
@@ -20189,7 +20284,7 @@ paths:
       tags:
         - Arrivals
       x-nudgestack-agent-class: R
-      x-nudgestack-scope: full
+      x-nudgestack-scope: sources:read
   /v1/arrivals/{arrival_id}:
     get:
       description: |-
@@ -20269,7 +20364,7 @@ paths:
       tags:
         - Arrivals
       x-nudgestack-agent-class: R
-      x-nudgestack-scope: full
+      x-nudgestack-scope: sources:read
   /v1/auto-reply-rules:
     get:
       description: |-
@@ -20816,7 +20911,7 @@ paths:
       x-nudgestack-scope: billing:read
     post:
       description: |-
-        Starts a payment, in one checkout: buying Growth or Scale from Free, or after Free ended (a plan that renews by autopay turns it on in the same payment: send payment_method; the plan starts when paid, and the first payment ends Free for good; refused while you have more numbers or members than the plan allows), upgrading to a plan or billing period with a higher full price (it starts when paid, with a new period from that day; you pay its full price less the unused part of your current period, in whole rupees, and nothing is kept as a balance or paid back; a change booked for the renewal is dropped; a cancelled plan is resumed first; refused while you have more numbers or members than a plan with lower limits allows), or paying a renewal autopay does not cover (a price above the autopay limit, from pay_from in GET /v1/billing/renewal; or while autopay is off, which turns it back on). Open the returned checkout in a browser; the plan changes only when the payment is captured, and a GST tax invoice is emailed. Moves to a lower price apply at renewal: PUT /v1/billing/renewal. API keys need the full scope.
+        Starts a payment, in one checkout: buying Growth or Scale from Free, or after Free ended (a plan that renews by autopay turns it on in the same payment: send payment_method; the plan starts when paid, and the first payment ends Free for good; refused while you have more numbers or members than the plan allows), upgrading to a plan or billing period with a higher full price (it starts when paid, with a new period from that day; you pay its full price less the unused part of your current period, in whole rupees, and nothing is kept as a balance or paid back; a change booked for the renewal is dropped; a cancelled plan is resumed first; refused while you have more numbers or members than a plan with lower limits allows), or paying a renewal autopay does not cover (a price above the autopay limit, from pay_from in GET /v1/billing/renewal; or while autopay is off, which turns it back on). Open the returned checkout in a browser; the plan changes only when the payment is captured, and an invoice is emailed. Moves to a lower price apply at renewal: PUT /v1/billing/renewal. API keys need the full scope.
 
         Error codes: `ambiguous_credentials`, `authentication_required`, `billing_change_at_renewal`, `billing_custom_plan`, `billing_payment_in_progress`, `billing_plan_too_small`, `billing_profile_required`, `billing_renewal_cancelled`, `billing_renewal_not_due`, `billing_renews_automatically`, `billing_state_changed`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `payments_unavailable`, `permission_denied`, `rate_limited`, `upstream_unavailable`, `validation_failed`.
       operationId: createBillingCharge
@@ -21195,7 +21290,7 @@ paths:
   /v1/billing/documents:
     get:
       description: |-
-        GST tax invoices for your NudgeStack payments and credit notes against them, newest first. Kept 8 years (tax records), then deleted.
+        Invoices for your NudgeStack payments and credit notes against them, newest first. Kept 8 years (tax records), then deleted.
 
         Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `invalid_cursor`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
       operationId: listBillingDocuments
@@ -21890,7 +21985,7 @@ paths:
   /v1/billing/profile:
     get:
       description: |-
-        The legal name, address and GSTIN your NudgeStack invoices are made out to, and where they are emailed.
+        The legal name and address your NudgeStack invoices are made out to, and where they are emailed.
 
         Error codes: `ambiguous_credentials`, `authentication_required`, `billing_profile_not_found`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
       operationId: getBillingProfile
@@ -21958,7 +22053,7 @@ paths:
       x-nudgestack-scope: billing:read
     put:
       description: |-
-        Creates or replaces the details your NudgeStack GST tax invoices are made out to. Needed before your first payment. With a GSTIN the invoice lets you claim input tax credit; the GSTIN's format, check digit and state are verified (not its registration). Changes apply to later invoices only: issued ones never change. API keys need the full scope.
+        Creates or replaces the details your NudgeStack invoices are made out to. Needed before your first payment. A GSTIN is optional; its format, check digit and state are verified (not its registration). Changes apply to later invoices only: issued ones never change. API keys need the full scope.
 
         Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
       operationId: setBillingProfile
@@ -22027,7 +22122,7 @@ paths:
   /v1/billing/quote:
     get:
       description: |-
-        What POST /v1/billing/charges with the same plan and billing period would cost now, incl. GST, and for upgrades how the price is made up. Starts nothing. Refused for the same reasons the payment would be.
+        What POST /v1/billing/charges with the same plan and billing period would cost now, incl. any tax, and for upgrades how the price is made up. Starts nothing. Refused for the same reasons the payment would be.
 
         Error codes: `ambiguous_credentials`, `authentication_required`, `billing_change_at_renewal`, `billing_custom_plan`, `billing_payment_in_progress`, `billing_plan_too_small`, `billing_profile_required`, `billing_renewal_cancelled`, `billing_renewal_not_due`, `billing_renews_automatically`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
       operationId: getBillingQuote
@@ -22639,7 +22734,7 @@ paths:
       description: |-
         Sends one approved template to many End customers (1–10,000 per request; add more later). Before anything is stored or sent, NudgeStack checks the campaign once: the Sender can send, the template language is approved for it, marketing is enabled, a shared media link works, and the customer count fits Meta's daily messaging limit for the Sender. Each recipient row is checked too: invalid rows (bad numbers, duplicates, variables that do not fit) are listed in `checks.invalid` and not stored; if more than 20% of the rows are invalid the whole request is refused. Customers who stopped offers (marketing) are stored as `skipped`. Use `dry_run: true` to see the checks without creating anything. Messages then go out at a steady pace; follow progress with GET /v1/campaigns/{campaign_id} or the `campaign.*` and `message.status_updated` Events. Instead of listing recipients, give an `audience` of contact segments and tags, with `variables` filled from contact fields; it becomes recipients when the campaign starts. `draft: true` stores the campaign to edit, test (POST /v1/campaigns/{campaign_id}/test) and schedule later. Marketing campaigns apply the Business's consent rule, frequency limit and send window (GET /v1/campaign-settings) unless overridden. Send an `Idempotency-Key` so a retried request never creates two campaigns.
 
-        Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `audience_ref_not_found`, `authentication_required`, `business_required`, `campaign_too_large`, `catalog_not_connected`, `commerce_unavailable_on_phone_app`, `flow_not_sendable`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `marketing_not_enabled`, `media_unavailable`, `message_quota_exhausted`, `messaging_limit_exceeded`, `no_audience_contacts`, `no_valid_recipients`, `origin_not_allowed`, `payment_amount_over_upi_limit`, `payment_setup_not_found`, `payment_setup_not_ready`, `permission_denied`, `plan_required`, `rate_limited`, `sender_cannot_send`, `sender_not_found`, `template_not_found`, `template_not_ready`, `too_many_active_campaigns`, `too_many_invalid_recipients`, `validation_failed`.
+        Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `audience_grew`, `audience_ref_not_found`, `authentication_required`, `business_required`, `campaign_too_large`, `catalog_not_connected`, `commerce_unavailable_on_phone_app`, `flow_not_sendable`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `marketing_not_enabled`, `media_unavailable`, `message_quota_exhausted`, `messaging_limit_exceeded`, `no_audience_contacts`, `no_valid_recipients`, `origin_not_allowed`, `payment_amount_over_upi_limit`, `payment_setup_not_found`, `payment_setup_not_ready`, `permission_denied`, `plan_required`, `rate_limited`, `sender_cannot_send`, `sender_not_found`, `template_not_found`, `template_not_ready`, `too_many_active_campaigns`, `too_many_invalid_recipients`, `validation_failed`.
       operationId: createCampaign
       parameters:
         - description: "Optional client-chosen key (UUID recommended) making the request safe to retry: retries with the same key and body replay the first outcome for 24 hours."
@@ -23597,7 +23692,7 @@ paths:
       description: |-
         Continues a paused campaign after checking again that the Sender can send, the template is approved and any shared media link works. A campaign paused before its start returns to scheduled.
 
-        Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `authentication_required`, `business_required`, `campaign_not_found`, `campaign_not_modifiable`, `flow_not_sendable`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `marketing_not_enabled`, `media_unavailable`, `message_quota_exhausted`, `origin_not_allowed`, `permission_denied`, `plan_required`, `rate_limited`, `sender_cannot_send`, `template_not_ready`, `validation_failed`.
+        Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `audience_grew`, `authentication_required`, `business_required`, `campaign_not_found`, `campaign_not_modifiable`, `campaign_too_large`, `flow_not_sendable`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `marketing_not_enabled`, `media_unavailable`, `message_quota_exhausted`, `origin_not_allowed`, `permission_denied`, `plan_required`, `rate_limited`, `sender_cannot_send`, `template_not_ready`, `validation_failed`.
       operationId: resumeCampaign
       parameters:
         - description: "Optional client-chosen key (UUID recommended) making the request safe to retry: retries with the same key and body replay the first outcome for 24 hours."
@@ -23696,7 +23791,7 @@ paths:
       description: |-
         Runs every check of creating a campaign on a draft and schedules it: at `scheduled_at`, or now when omitted. An audience becomes recipients when the campaign starts, so contacts added until then are included. `dry_run: true` reports without changing anything.
 
-        Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `audience_ref_not_found`, `authentication_required`, `business_required`, `campaign_not_found`, `campaign_not_modifiable`, `campaign_too_large`, `catalog_not_connected`, `commerce_unavailable_on_phone_app`, `flow_not_sendable`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `marketing_not_enabled`, `media_unavailable`, `message_quota_exhausted`, `messaging_limit_exceeded`, `no_audience_contacts`, `no_valid_recipients`, `origin_not_allowed`, `payment_amount_over_upi_limit`, `payment_setup_not_found`, `payment_setup_not_ready`, `permission_denied`, `plan_required`, `rate_limited`, `sender_cannot_send`, `sender_not_found`, `template_not_found`, `template_not_ready`, `too_many_invalid_recipients`, `validation_failed`.
+        Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `audience_grew`, `audience_ref_not_found`, `authentication_required`, `business_required`, `campaign_changed`, `campaign_not_found`, `campaign_not_modifiable`, `campaign_too_large`, `catalog_not_connected`, `commerce_unavailable_on_phone_app`, `flow_not_sendable`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `marketing_not_enabled`, `media_unavailable`, `message_quota_exhausted`, `messaging_limit_exceeded`, `no_audience_contacts`, `no_valid_recipients`, `origin_not_allowed`, `payment_amount_over_upi_limit`, `payment_setup_not_found`, `payment_setup_not_ready`, `permission_denied`, `plan_required`, `rate_limited`, `sender_cannot_send`, `sender_not_found`, `template_not_found`, `template_not_ready`, `too_many_invalid_recipients`, `validation_failed`.
       operationId: scheduleCampaign
       parameters:
         - description: "Optional client-chosen key (UUID recommended) making the request safe to retry: retries with the same key and body replay the first outcome for 24 hours."
@@ -24497,7 +24592,7 @@ paths:
       tags:
         - Chat links
       x-nudgestack-agent-class: R
-      x-nudgestack-scope: full
+      x-nudgestack-scope: sources:read
     post:
       description: |-
         Creates a WhatsApp short link and its QR code on a Sender. Opening the link or scanning the code starts a chat with your number, with prefilled_message ready-typed: print it on posters, table cards or packaging, or share the link. Download the QR code in any format and size with getChatLinkQRImage. WhatsApp gives no scan counts, so a customer message equal to prefilled_message (case and spacing ignored) counts as a chat through this link: it becomes an arrival with source_type link. If WhatsApp does not answer in time the link is returned with status creating and settles within minutes (get it again).
@@ -24587,13 +24682,13 @@ paths:
       tags:
         - Chat links
       x-nudgestack-agent-class: W
-      x-nudgestack-scope: full
+      x-nudgestack-scope: sources:write
   /v1/chat-links/{chat_link_id}:
     delete:
       description: |-
         Deletes an active link on WhatsApp (final): customers who open it or scan the printed code are told it expired. Its chat count and arrivals stay. Deleting a deleted link returns it unchanged.
 
-        Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `chat_link_not_found`, `chat_link_state_conflict`, `chat_links_channel_access_denied`, `chat_links_channel_error`, `chat_links_channel_rejected`, `chat_links_sender_unavailable`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
+        Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `authentication_required`, `business_required`, `chat_link_not_found`, `chat_link_state_conflict`, `chat_links_channel_access_denied`, `chat_links_channel_error`, `chat_links_channel_rejected`, `chat_links_sender_unavailable`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
       operationId: deleteChatLink
       parameters:
         - description: "Optional client-chosen key (UUID recommended) making the request safe to retry: retries with the same key and body replay the first outcome for 24 hours."
@@ -24622,6 +24717,17 @@ paths:
               schema:
                 $ref: "#/components/schemas/ChatLinkView"
           description: OK
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApprovalRequestView"
+          description: "Waiting for approval: the API key's policy requires a person to approve this action. Nothing ran yet. The body is the approval request; follow it with GET /v1/approval-requests/{approval_request_id} or the approval_request.* Events. Once approved it runs as this key."
+          headers:
+            Location:
+              description: The approval request's URL.
+              schema:
+                type: string
         "400":
           content:
             application/problem+json:
@@ -24681,8 +24787,8 @@ paths:
       summary: Delete a QR code and short link
       tags:
         - Chat links
-      x-nudgestack-agent-class: W
-      x-nudgestack-scope: full
+      x-nudgestack-agent-class: A
+      x-nudgestack-scope: sources:write
     get:
       description: |-
         Returns a chat link with its chat count.
@@ -24761,7 +24867,7 @@ paths:
       tags:
         - Chat links
       x-nudgestack-agent-class: R
-      x-nudgestack-scope: full
+      x-nudgestack-scope: sources:read
     patch:
       description: |-
         Changes an active link's name and / or ready-typed message. A new message is changed on WhatsApp first: the link and the printed QR code stay the same, customers see the new text, and chats are counted by the new text from then on. If WhatsApp fails temporarily, send the same change again.
@@ -24861,7 +24967,7 @@ paths:
       tags:
         - Chat links
       x-nudgestack-agent-class: W
-      x-nudgestack-scope: full
+      x-nudgestack-scope: sources:write
   /v1/chat-links/{chat_link_id}/qr-image:
     get:
       description: |-
@@ -24966,7 +25072,7 @@ paths:
       tags:
         - Chat links
       x-nudgestack-agent-class: R
-      x-nudgestack-scope: full
+      x-nudgestack-scope: sources:read
   /v1/contact-fields:
     get:
       description: |-
@@ -25471,16 +25577,15 @@ paths:
       x-nudgestack-scope: contacts:read
     post:
       description: |-
-        Saves contacts from a CSV file (`multipart/form-data`, one part `file`, UTF-8, up to 100,000 rows). The first line names the columns: `phone_number` (E.164, required), and any of `name`, `tags` (separated by `;`), `consent_status` (`opted_in` or `opted_out`), `consent_source`, `consent_at` (YYYY-MM-DD or RFC 3339) and your custom field keys (listContactFields). An unknown column refuses the file. An empty cell changes nothing; a tag is added, never removed. Bad rows are skipped and listed in errors; more than 20% bad rows refuses the file. Rows are saved in the background: follow the import with getContactImport or the contact_import.completed Event. No Idempotency-Key: uploading the same file again saves the same details again (rows come back unchanged). Query `consent_confirmed=true` is required: it records that you confirm every contact in the file agreed to receive messages from your Business (WhatsApp requires opt-in before you message people). It does not mark anyone opted in: give `consent_status` per row for that.
+        Saves contacts from a CSV file (`multipart/form-data`, one part `file`, UTF-8, up to 100,000 rows). The first line names the columns: `phone_number` (E.164, required), and any of `name`, `tags` (separated by `;`), `consent_status` (`opted_in` or `opted_out`), `consent_source`, `consent_at` (YYYY-MM-DD or RFC 3339) and your custom field keys (listContactFields). An unknown column refuses the file. An empty cell changes nothing; a tag is added, never removed. Bad rows are skipped and listed in errors; more than 20% bad rows refuses the file. Rows are saved in the background: follow the import with getContactImport or the contact_import.completed Event. No Idempotency-Key: uploading the same file again saves the same details again (rows come back unchanged). Query `consent_confirmed=true` is required: it records that you confirm every contact in the file agreed to receive messages from your Business (WhatsApp requires opt-in before you message people). When an agent key's request waits for approval it may be left out: the person approving confirms it. It does not mark anyone opted in: give `consent_status` per row for that.
 
-        Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `contact_import_invalid`, `contact_import_limit_reached`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `request_too_large`, `unsupported_media_type`, `validation_failed`.
+        Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `authentication_required`, `business_required`, `contact_import_invalid`, `contact_import_limit_reached`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `request_too_large`, `unsupported_media_type`, `validation_failed`.
       operationId: createContactImport
       parameters:
-        - description: "Must be true: you confirm every contact in the file agreed to receive messages from your Business. Record kept with the import."
+        - description: "Required unless a person approves the request, and only true is accepted: you confirm every contact in the file agreed to receive messages from your Business. Record kept with the import."
           example: true
           in: query
           name: consent_confirmed
-          required: true
           schema:
             enum:
               - true
@@ -25510,7 +25615,14 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ContactImportView"
-          description: Accepted
+          description: "Accepted. Waiting for approval instead, when the API key's policy requires a person to approve: nothing ran yet and the body is an approval request (`id` starts with `apr_`) with its URL in Location: follow it with GET /v1/approval-requests/{approval_request_id}."
+          headers:
+            Location:
+              description: "Only when waiting for approval: the approval request's URL."
+              schema:
+                type: string
+          x-nudgestack-held-answer:
+            $ref: "#/components/schemas/ApprovalRequestView"
         "400":
           content:
             application/problem+json:
@@ -25570,7 +25682,7 @@ paths:
       summary: Import contacts from a CSV file
       tags:
         - Contacts
-      x-nudgestack-agent-class: W
+      x-nudgestack-agent-class: A
       x-nudgestack-scope: contacts:write
   /v1/contact-imports/{import_id}:
     get:
@@ -26770,7 +26882,7 @@ paths:
   /v1/contacts/{contact_id}/erase:
     post:
       description: |-
-        Deletes the End customer's contact with all their conversations, messages and files, and the conversation Events about them (for a deletion request under data-protection law). Cannot be undone. A new message from the customer starts a new contact. Template messages you sent them follow their own retention.
+        Deletes the End customer's contact with all their conversations, messages and files, the codes and template messages you sent them, and the Events about these (for a deletion request under data-protection law). Cannot be undone. A new message from the customer starts a new contact. A marketing opt-out stays, so they are not messaged again; payment requests and orders stay without the customer.
 
         Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `authentication_required`, `business_required`, `contact_not_found`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
       operationId: eraseContact
@@ -28388,7 +28500,7 @@ paths:
       tags:
         - Conversions
       x-nudgestack-agent-class: R
-      x-nudgestack-scope: full
+      x-nudgestack-scope: sources:read
   /v1/conversions:
     get:
       description: |-
@@ -28510,7 +28622,7 @@ paths:
       tags:
         - Conversions
       x-nudgestack-agent-class: R
-      x-nudgestack-scope: full
+      x-nudgestack-scope: sources:read
     post:
       description: |-
         Queue an event using a retained ad click in the conversation at or before the event. Report a verified NudgeStack purchase using only payment_request_id. To retry an explicit report, send the same event type, key, time and details. NudgeStack reuses its record.
@@ -28594,7 +28706,7 @@ paths:
       tags:
         - Conversions
       x-nudgestack-agent-class: W
-      x-nudgestack-scope: full
+      x-nudgestack-scope: sources:write
   /v1/conversions/{conversion_id}:
     get:
       description: |-
@@ -28674,7 +28786,7 @@ paths:
       tags:
         - Conversions
       x-nudgestack-agent-class: R
-      x-nudgestack-scope: full
+      x-nudgestack-scope: sources:read
   /v1/credential:
     get:
       description: |-
@@ -29146,7 +29258,7 @@ paths:
       tags:
         - Forms
       x-nudgestack-agent-class: R
-      x-nudgestack-scope: full
+      x-nudgestack-scope: forms:read
   /v1/flow-responses/{flow_response_id}:
     get:
       description: |-
@@ -29226,7 +29338,7 @@ paths:
       tags:
         - Forms
       x-nudgestack-agent-class: R
-      x-nudgestack-scope: full
+      x-nudgestack-scope: forms:read
   /v1/flows:
     get:
       description: |-
@@ -29339,7 +29451,7 @@ paths:
       tags:
         - Forms
       x-nudgestack-agent-class: R
-      x-nudgestack-scope: full
+      x-nudgestack-scope: forms:read
     post:
       callbacks:
         formDataRequest:
@@ -29474,7 +29586,7 @@ paths:
       tags:
         - Forms
       x-nudgestack-agent-class: W
-      x-nudgestack-scope: full
+      x-nudgestack-scope: forms:write
   /v1/flows/ready-made:
     post:
       callbacks:
@@ -29610,7 +29722,7 @@ paths:
       tags:
         - Forms
       x-nudgestack-agent-class: W
-      x-nudgestack-scope: full
+      x-nudgestack-scope: forms:write
   /v1/flows/{flow_id}:
     delete:
       description: |-
@@ -29705,7 +29817,7 @@ paths:
       tags:
         - Forms
       x-nudgestack-agent-class: W
-      x-nudgestack-scope: full
+      x-nudgestack-scope: forms:write
     get:
       description: |-
         Returns a form with its Flow JSON. A form WhatsApp holds is read from WhatsApp now: status and validation_errors are refreshed and health says whether it can be sent (and why not).
@@ -29784,7 +29896,7 @@ paths:
       tags:
         - Forms
       x-nudgestack-agent-class: R
-      x-nudgestack-scope: full
+      x-nudgestack-scope: forms:read
     patch:
       callbacks:
         formDataRequest:
@@ -29929,7 +30041,7 @@ paths:
       tags:
         - Forms
       x-nudgestack-agent-class: W
-      x-nudgestack-scope: full
+      x-nudgestack-scope: forms:write
   /v1/flows/{flow_id}/clone:
     post:
       description: |-
@@ -30030,7 +30142,7 @@ paths:
       tags:
         - Forms
       x-nudgestack-agent-class: W
-      x-nudgestack-scope: full
+      x-nudgestack-scope: forms:write
   /v1/flows/{flow_id}/data-calls:
     get:
       description: |-
@@ -30176,7 +30288,7 @@ paths:
       description: |-
         Retires (deprecates) a published form: it can no longer be sent, and customers who received it can no longer open it. Final. Drafts are deleted instead. Retiring a retired form returns it unchanged.
 
-        Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `flow_blocked_by_integrity`, `flow_missing_at_channel`, `flow_not_found`, `flow_state_conflict`, `flows_channel_access_denied`, `flows_channel_error`, `flows_channel_rejected`, `flows_sender_unavailable`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
+        Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `authentication_required`, `business_required`, `flow_blocked_by_integrity`, `flow_missing_at_channel`, `flow_not_found`, `flow_state_conflict`, `flows_channel_access_denied`, `flows_channel_error`, `flows_channel_rejected`, `flows_sender_unavailable`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
       operationId: deprecateFlow
       parameters:
         - description: "Optional client-chosen key (UUID recommended) making the request safe to retry: retries with the same key and body replay the first outcome for 24 hours."
@@ -30205,6 +30317,17 @@ paths:
               schema:
                 $ref: "#/components/schemas/FlowView"
           description: OK
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApprovalRequestView"
+          description: "Waiting for approval: the API key's policy requires a person to approve this action. Nothing ran yet. The body is the approval request; follow it with GET /v1/approval-requests/{approval_request_id} or the approval_request.* Events. Once approved it runs as this key."
+          headers:
+            Location:
+              description: The approval request's URL.
+              schema:
+                type: string
         "400":
           content:
             application/problem+json:
@@ -30264,8 +30387,8 @@ paths:
       summary: Retire a form
       tags:
         - Forms
-      x-nudgestack-agent-class: W
-      x-nudgestack-scope: full
+      x-nudgestack-agent-class: A
+      x-nudgestack-scope: forms:write
   /v1/flows/{flow_id}/live-data:
     delete:
       description: |-
@@ -30544,7 +30667,7 @@ paths:
       tags:
         - Forms
       x-nudgestack-agent-class: R
-      x-nudgestack-scope: full
+      x-nudgestack-scope: forms:read
   /v1/flows/{flow_id}/publish:
     post:
       description: |-
@@ -30639,7 +30762,7 @@ paths:
       tags:
         - Forms
       x-nudgestack-agent-class: W
-      x-nudgestack-scope: full
+      x-nudgestack-scope: forms:write
   /v1/languages:
     get:
       description: |-
@@ -31328,7 +31451,7 @@ paths:
       tags:
         - Opt-ins
       x-nudgestack-agent-class: R
-      x-nudgestack-scope: full
+      x-nudgestack-scope: sources:read
   /v1/opt-ins/{opt_in_id}:
     get:
       description: |-
@@ -31408,7 +31531,7 @@ paths:
       tags:
         - Opt-ins
       x-nudgestack-agent-class: R
-      x-nudgestack-scope: full
+      x-nudgestack-scope: sources:read
   /v1/orders:
     get:
       description: |-
@@ -31591,7 +31714,7 @@ paths:
       tags:
         - Orders
       x-nudgestack-agent-class: R
-      x-nudgestack-scope: full
+      x-nudgestack-scope: orders:read
   /v1/orders/{order_id}:
     get:
       description: |-
@@ -31671,13 +31794,13 @@ paths:
       tags:
         - Orders
       x-nudgestack-agent-class: R
-      x-nudgestack-scope: full
+      x-nudgestack-scope: orders:read
   /v1/orders/{order_id}/cancel:
     post:
       description: |-
         Cancels a new order, or one whose payment request is open: the request is cancelled first (the customer's card shows it cancelled, see cancelPaymentRequest) and the order with it. A paid, expired or already cancelled order, or one the customer is paying right now, cannot be cancelled. Repeating a done cancel returns the order.
 
-        Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `order_not_cancellable`, `order_not_found`, `origin_not_allowed`, `payment_request_cancel_window_closed`, `payment_request_not_cancellable`, `payments_sender_unavailable`, `permission_denied`, `rate_limited`, `validation_failed`.
+        Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `authentication_required`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `order_not_cancellable`, `order_not_found`, `origin_not_allowed`, `payment_request_cancel_window_closed`, `payment_request_not_cancellable`, `payments_sender_unavailable`, `permission_denied`, `rate_limited`, `validation_failed`.
       operationId: cancelOrder
       parameters:
         - description: "Optional client-chosen key (UUID recommended) making the request safe to retry: retries with the same key and body replay the first outcome for 24 hours."
@@ -31712,6 +31835,17 @@ paths:
               schema:
                 $ref: "#/components/schemas/OrderView"
           description: OK
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApprovalRequestView"
+          description: "Waiting for approval: the API key's policy requires a person to approve this action. Nothing ran yet. The body is the approval request; follow it with GET /v1/approval-requests/{approval_request_id} or the approval_request.* Events. Once approved it runs as this key."
+          headers:
+            Location:
+              description: The approval request's URL.
+              schema:
+                type: string
         "400":
           content:
             application/problem+json:
@@ -31765,14 +31899,14 @@ paths:
       summary: Cancel an order
       tags:
         - Orders
-      x-nudgestack-agent-class: W
-      x-nudgestack-scope: full
+      x-nudgestack-agent-class: A
+      x-nudgestack-scope: orders:write
   /v1/orders/{order_id}/payment-request:
     post:
       description: |-
         Sends the customer Review and pay for a new order: a payment request with the cart's products, quantities and prices (the customer's card links to your catalog). Product names come from your catalog; where NudgeStack cannot read them, give item_names. Tax and shipping come from the Sender's cart_payment unless you give them; the payment request follows createPaymentRequest's rules (payment setup, conversation window, item defaults for origin, importer and goods type). The order is awaiting_payment while the request can be paid. Returns the order.
 
-        Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `commerce_channel_error`, `conversation_blocked`, `conversation_window_closed`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `message_quota_exhausted`, `order_not_found`, `order_not_payable`, `order_payment_request_exists`, `order_price_not_supported`, `order_product_names_needed`, `origin_not_allowed`, `payment_amount_over_upi_limit`, `payment_reference_conflict`, `payment_setup_not_ready`, `payment_template_not_ready`, `payments_sender_unavailable`, `permission_denied`, `plan_required`, `rate_limited`, `validation_failed`.
+        Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `approved_amount_changed`, `authentication_required`, `business_required`, `commerce_channel_error`, `conversation_blocked`, `conversation_window_closed`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `message_quota_exhausted`, `order_not_found`, `order_not_payable`, `order_payment_request_exists`, `order_price_not_supported`, `order_product_names_needed`, `origin_not_allowed`, `payment_amount_over_upi_limit`, `payment_reference_conflict`, `payment_setup_not_ready`, `payment_template_not_ready`, `payments_sender_unavailable`, `permission_denied`, `plan_required`, `rate_limited`, `send_cap_reached`, `validation_failed`.
       operationId: createOrderPaymentRequest
       parameters:
         - description: "Optional client-chosen key (UUID recommended) making the request safe to retry: retries with the same key and body replay the first outcome for 24 hours."
@@ -31807,6 +31941,17 @@ paths:
               schema:
                 $ref: "#/components/schemas/OrderView"
           description: Created
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApprovalRequestView"
+          description: "Waiting for approval: the API key's policy requires a person to approve this action. Nothing ran yet. The body is the approval request; follow it with GET /v1/approval-requests/{approval_request_id} or the approval_request.* Events. Once approved it runs as this key."
+          headers:
+            Location:
+              description: The approval request's URL.
+              schema:
+                type: string
         "400":
           content:
             application/problem+json:
@@ -31866,14 +32011,14 @@ paths:
       summary: Ask the customer to pay for an order
       tags:
         - Orders
-      x-nudgestack-agent-class: W
-      x-nudgestack-scope: full
+      x-nudgestack-agent-class: A
+      x-nudgestack-scope: payments:write
   /v1/orders/{order_id}/status:
     post:
       description: |-
         Sets the fulfilment status the customer sees on the paid order (processing, partially_shipped, shipped, completed), through its paid payment request (same as updatePaymentRequestOrderStatus).
 
-        Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `order_not_found`, `order_not_paid`, `origin_not_allowed`, `payment_request_order_status_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
+        Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `message_quota_exhausted`, `order_not_found`, `order_not_paid`, `origin_not_allowed`, `payment_request_order_status_not_allowed`, `permission_denied`, `plan_required`, `rate_limited`, `send_cap_reached`, `validation_failed`.
       operationId: updateOrderStatus
       parameters:
         - description: "Optional client-chosen key (UUID recommended) making the request safe to retry: retries with the same key and body replay the first outcome for 24 hours."
@@ -31962,7 +32107,7 @@ paths:
       tags:
         - Orders
       x-nudgestack-agent-class: W
-      x-nudgestack-scope: full
+      x-nudgestack-scope: orders:write
   /v1/payment-refunds:
     get:
       description: |-
@@ -32091,12 +32236,12 @@ paths:
       tags:
         - Payments
       x-nudgestack-agent-class: R
-      x-nudgestack-scope: full
+      x-nudgestack-scope: payments:read
     post:
       description: |-
         Refunds all or part of a paid payment request through WhatsApp: your gateway returns the money to the customer. API keys need the payments:refund scope, which full does not include (grant it when creating the key). Several partial refunds are possible up to what the customer paid (the request's amount_refundable). Returns 201 with the refund in whatever status it reached: pending (accepted), succeeded, failed (see failure_reason; nothing refunded), or unconfirmed (WhatsApp's answer was lost: NudgeStack never sends it again and confirms it with WhatsApp's payment lookup). Then follow it by Events (payment_refund.*) or GET. Send an Idempotency-Key so a retried call never refunds twice. The customer gets no WhatsApp message from NudgeStack about the refund. Refund through NudgeStack to keep totals right: refunds made in your gateway's dashboard are not seen (WhatsApp does not report them), so amount_refundable does not include them; a refund that would exceed what your gateway still holds fails (failure_reason rejected or gateway_failed).
 
-        Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `payment_refund_exceeds_paid`, `payment_request_not_found`, `payment_request_not_refundable`, `permission_denied`, `rate_limited`, `validation_failed`.
+        Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `approved_amount_changed`, `authentication_required`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `payment_refund_exceeds_paid`, `payment_request_not_found`, `payment_request_not_refundable`, `permission_denied`, `rate_limited`, `validation_failed`.
       operationId: createPaymentRefund
       parameters:
         - description: "Optional client-chosen key (UUID recommended) making the request safe to retry: retries with the same key and body replay the first outcome for 24 hours."
@@ -32121,6 +32266,17 @@ paths:
               schema:
                 $ref: "#/components/schemas/RefundView"
           description: Created
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApprovalRequestView"
+          description: "Waiting for approval: the API key's policy requires a person to approve this action. Nothing ran yet. The body is the approval request; follow it with GET /v1/approval-requests/{approval_request_id} or the approval_request.* Events. Once approved it runs as this key."
+          headers:
+            Location:
+              description: The approval request's URL.
+              schema:
+                type: string
         "400":
           content:
             application/problem+json:
@@ -32174,7 +32330,7 @@ paths:
       summary: Refund a payment
       tags:
         - Payments
-      x-nudgestack-agent-class: W
+      x-nudgestack-agent-class: A
       x-nudgestack-scope: payments:refund
   /v1/payment-refunds/{payment_refund_id}:
     get:
@@ -32255,7 +32411,7 @@ paths:
       tags:
         - Payments
       x-nudgestack-agent-class: R
-      x-nudgestack-scope: full
+      x-nudgestack-scope: payments:read
   /v1/payment-requests:
     get:
       description: |-
@@ -32405,12 +32561,12 @@ paths:
       tags:
         - Payments
       x-nudgestack-agent-class: R
-      x-nudgestack-scope: full
+      x-nudgestack-scope: payments:read
     post:
       description: |-
         Sends a payment card into the customer's WhatsApp chat ("Review and Pay", or only "Pay Now" with pay_now). The customer pays your gateway account in WhatsApp (UPI apps, or cards / netbanking on your gateway's page); NudgeStack never holds money. Within 24 hours of the customer's newest message it is a chat card; otherwise, or for a customer who never wrote, NudgeStack sends its standard payment request template when outside_window is template (request or Sender setting), else refuses (conversation_window_closed); payment_template_not_ready while WhatsApp reviews that template. NudgeStack checks the totals, fills WhatsApp's required item details from the Sender's payment settings and applies the UPI rules. Returns 201 once WhatsApp accepted or refused it: check status (open, or failed with delivery_error). The same reference with the same request returns the existing request with 200 and sends nothing; a different request with a used reference is refused. Then follow status by Events (payment_request.*) or GET: paid is confirmed with WhatsApp's payment lookup, never the notification alone.
 
-        Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `case_claimed_by_other`, `case_member_unavailable`, `conversation_blocked`, `conversation_window_closed`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `message_quota_exhausted`, `origin_not_allowed`, `payment_amount_over_upi_limit`, `payment_reference_conflict`, `payment_setup_not_found`, `payment_setup_not_ready`, `payment_template_not_ready`, `payments_sender_unavailable`, `permission_denied`, `plan_required`, `rate_limited`, `sender_not_found`, `validation_failed`.
+        Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `approved_amount_changed`, `authentication_required`, `business_required`, `case_claimed_by_other`, `case_member_unavailable`, `conversation_blocked`, `conversation_window_closed`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `message_quota_exhausted`, `origin_not_allowed`, `payment_amount_over_upi_limit`, `payment_reference_conflict`, `payment_setup_not_found`, `payment_setup_not_ready`, `payment_template_not_ready`, `payments_sender_unavailable`, `permission_denied`, `plan_required`, `rate_limited`, `send_cap_reached`, `sender_not_found`, `validation_failed`.
       operationId: createPaymentRequest
       parameters:
         - description: "Optional client-chosen key (UUID recommended) making the request safe to retry: retries with the same key and body replay the first outcome for 24 hours."
@@ -32435,6 +32591,17 @@ paths:
               schema:
                 $ref: "#/components/schemas/PaymentRequestView"
           description: Created
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApprovalRequestView"
+          description: "Waiting for approval: the API key's policy requires a person to approve this action. Nothing ran yet. The body is the approval request; follow it with GET /v1/approval-requests/{approval_request_id} or the approval_request.* Events. Once approved it runs as this key."
+          headers:
+            Location:
+              description: The approval request's URL.
+              schema:
+                type: string
         "400":
           content:
             application/problem+json:
@@ -32488,8 +32655,8 @@ paths:
       summary: Ask a customer to pay
       tags:
         - Payments
-      x-nudgestack-agent-class: W
-      x-nudgestack-scope: full
+      x-nudgestack-agent-class: A
+      x-nudgestack-scope: payments:write
   /v1/payment-requests/{payment_request_id}:
     get:
       description: |-
@@ -32569,7 +32736,7 @@ paths:
       tags:
         - Payments
       x-nudgestack-agent-class: R
-      x-nudgestack-scope: full
+      x-nudgestack-scope: payments:read
   /v1/payment-requests/{payment_request_id}/cancel:
     post:
       description: |-
@@ -32670,13 +32837,13 @@ paths:
       tags:
         - Payments
       x-nudgestack-agent-class: W
-      x-nudgestack-scope: full
+      x-nudgestack-scope: payments:write
   /v1/payment-requests/{payment_request_id}/order-status:
     post:
       description: |-
         Tells the customer the order's new fulfilment status on the payment card in WhatsApp (processing, partially_shipped, shipped, completed), with an optional note. NudgeStack sets processing automatically once the payment is confirmed; until a status arrives, WhatsApp shows the paid card as pending. Sent within seconds: a chat message when the customer wrote in the last 24 hours, else NudgeStack's order status template (WhatsApp charges it). Follow order_update or the Events payment_request.order_status_sent / payment_request.order_status_failed. Only for paid requests; completed is final (payment_request_order_status_not_allowed). Repeating the current status and note changes nothing. Refused with message_quota_exhausted while your plan has stopped sending.
 
-        Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `message_quota_exhausted`, `origin_not_allowed`, `payment_request_not_found`, `payment_request_order_status_not_allowed`, `permission_denied`, `plan_required`, `rate_limited`, `validation_failed`.
+        Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `message_quota_exhausted`, `origin_not_allowed`, `payment_request_not_found`, `payment_request_order_status_not_allowed`, `permission_denied`, `plan_required`, `rate_limited`, `send_cap_reached`, `validation_failed`.
       operationId: updatePaymentRequestOrderStatus
       parameters:
         - description: "Optional client-chosen key (UUID recommended) making the request safe to retry: retries with the same key and body replay the first outcome for 24 hours."
@@ -32765,7 +32932,7 @@ paths:
       tags:
         - Payments
       x-nudgestack-agent-class: W
-      x-nudgestack-scope: full
+      x-nudgestack-scope: payments:write
   /v1/payment-setups:
     get:
       description: |-
@@ -33465,12 +33632,12 @@ paths:
       tags:
         - Catalog sync
       x-nudgestack-agent-class: R
-      x-nudgestack-scope: full
+      x-nudgestack-scope: products:read
     post:
       description: |-
         Accepts up to 1,000 product changes (create, update, delete) for the catalog connected to the Sender's WhatsApp account, and returns the batch (queued). NudgeStack checks every item first; any invalid item refuses the whole batch with each field named. Follow it with getProductBatch or the product_batch.finished / product_batch.failed Events. Your products live in the Meta catalog connected to the Sender's WhatsApp account; NudgeStack keeps no copy and reads them live (listProducts). Send changes with createProductBatch: up to 1,000 creates, updates (only the fields you give change) and deletes in one batch. NudgeStack sends each catalog's batches to Meta one at a time, oldest first, so two changes to one product land in the order you sent them; Meta saves each product or refuses it with a reason (the batch's result). NudgeStack sets no product details: every brand, price, currency, origin and importer is yours. To connect a catalog: WhatsApp Manager, Account tools, Catalog; to share a catalog you own in another business portfolio: Commerce Manager, Settings, Partners. Before Meta approves NudgeStack's access to catalogs, only catalogs in NudgeStack's own test business can be changed (catalog_sync_not_allowed).
 
-        Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `catalog_not_connected`, `catalog_sync_not_allowed`, `commerce_channel_access_denied`, `commerce_channel_error`, `commerce_sender_unavailable`, `commerce_unavailable_on_phone_app`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `permission_denied`, `product_batches_queued`, `rate_limited`, `sender_not_found`, `validation_failed`.
+        Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `authentication_required`, `business_required`, `catalog_not_connected`, `catalog_sync_not_allowed`, `commerce_channel_access_denied`, `commerce_channel_error`, `commerce_sender_unavailable`, `commerce_unavailable_on_phone_app`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `permission_denied`, `product_batches_queued`, `rate_limited`, `sender_not_found`, `validation_failed`.
       operationId: createProductBatch
       parameters:
         - description: "Optional client-chosen key (UUID recommended) making the request safe to retry: retries with the same key and body replay the first outcome for 24 hours."
@@ -33494,7 +33661,14 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ProductBatchView"
-          description: Accepted
+          description: "Accepted. Waiting for approval instead, when the API key's policy requires a person to approve: nothing ran yet and the body is an approval request (`id` starts with `apr_`) with its URL in Location: follow it with GET /v1/approval-requests/{approval_request_id}."
+          headers:
+            Location:
+              description: "Only when waiting for approval: the approval request's URL."
+              schema:
+                type: string
+          x-nudgestack-held-answer:
+            $ref: "#/components/schemas/ApprovalRequestView"
         "400":
           content:
             application/problem+json:
@@ -33554,8 +33728,8 @@ paths:
       summary: Change catalog products
       tags:
         - Catalog sync
-      x-nudgestack-agent-class: W
-      x-nudgestack-scope: full
+      x-nudgestack-agent-class: A
+      x-nudgestack-scope: products:write
   /v1/product-batches/{product_batch_id}:
     get:
       description: |-
@@ -33635,7 +33809,7 @@ paths:
       tags:
         - Catalog sync
       x-nudgestack-agent-class: R
-      x-nudgestack-scope: full
+      x-nudgestack-scope: products:read
   /v1/quick-replies:
     get:
       description: |-
@@ -34296,7 +34470,7 @@ paths:
       tags:
         - Reports
       x-nudgestack-agent-class: R
-      x-nudgestack-scope: full
+      x-nudgestack-scope: sources:read
   /v1/senders:
     get:
       description: |-
@@ -34835,13 +35009,13 @@ paths:
       tags:
         - Commerce
       x-nudgestack-agent-class: R
-      x-nudgestack-scope: full
+      x-nudgestack-scope: products:read
   /v1/senders/{sender_id}/catalogs/{catalog_id}/connect:
     post:
       description: |-
         Connects one of your portfolio's catalogs to the Sender's WhatsApp account, replacing the connected one for all numbers of the account, and returns the Sender's catalog and shopping settings read back from WhatsApp. Your catalogs belong to your business portfolio (Meta Business Suite); WhatsApp connects one of them to a WhatsApp account, shared by all its numbers. These operations need catalog access in your WhatsApp connection; without it they answer catalog_access_not_granted and you connect the catalog in WhatsApp Manager instead.
 
-        Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `catalog_access_not_granted`, `commerce_channel_access_denied`, `commerce_channel_error`, `commerce_channel_rejected`, `commerce_sender_unavailable`, `commerce_unavailable_on_phone_app`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `sender_not_found`, `validation_failed`.
+        Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `authentication_required`, `business_required`, `catalog_access_not_granted`, `commerce_channel_access_denied`, `commerce_channel_error`, `commerce_channel_rejected`, `commerce_sender_unavailable`, `commerce_unavailable_on_phone_app`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `sender_not_found`, `validation_failed`.
       operationId: connectSenderCatalog
       parameters:
         - description: "Optional client-chosen key (UUID recommended) making the request safe to retry: retries with the same key and body replay the first outcome for 24 hours."
@@ -34882,6 +35056,17 @@ paths:
           description: OK
           headers:
             Cache-Control:
+              schema:
+                type: string
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApprovalRequestView"
+          description: "Waiting for approval: the API key's policy requires a person to approve this action. Nothing ran yet. The body is the approval request; follow it with GET /v1/approval-requests/{approval_request_id} or the approval_request.* Events. Once approved it runs as this key."
+          headers:
+            Location:
+              description: The approval request's URL.
               schema:
                 type: string
         "400":
@@ -34943,8 +35128,8 @@ paths:
       summary: Connect a catalog to WhatsApp
       tags:
         - Commerce
-      x-nudgestack-agent-class: W
-      x-nudgestack-scope: full
+      x-nudgestack-agent-class: A
+      x-nudgestack-scope: products:write
   /v1/senders/{sender_id}/commerce:
     get:
       description: |-
@@ -35034,12 +35219,12 @@ paths:
       tags:
         - Commerce
       x-nudgestack-agent-class: R
-      x-nudgestack-scope: full
+      x-nudgestack-scope: products:read
     patch:
       description: |-
         Enters the catalog ID (while WhatsApp refuses the catalog read) and turns the cart and the storefront on or off for the Sender's number, and sets how customers' carts are priced into Review and pay (cart_payment). Only the fields given change. WhatsApp connects one product catalog (made in Meta Commerce Manager) to a WhatsApp account; all its numbers share it. NudgeStack reads the connected catalog from WhatsApp; until WhatsApp allows that read for your account, enter the catalog's ID once (catalog_id) and NudgeStack confirms it from the first accepted product message or customer cart. The catalog is then used by product messages (interactive kinds product, product_list, catalog, product_carousel).
 
-        Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `catalog_mismatch`, `catalog_not_connected`, `commerce_channel_access_denied`, `commerce_channel_error`, `commerce_channel_rejected`, `commerce_sender_unavailable`, `commerce_unavailable_on_phone_app`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `sender_not_found`, `validation_failed`.
+        Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `authentication_required`, `business_required`, `catalog_mismatch`, `catalog_not_connected`, `commerce_channel_access_denied`, `commerce_channel_error`, `commerce_channel_rejected`, `commerce_sender_unavailable`, `commerce_unavailable_on_phone_app`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `sender_not_found`, `validation_failed`.
       operationId: updateSenderCommerce
       parameters:
         - description: "Optional client-chosen key (UUID recommended) making the request safe to retry: retries with the same key and body replay the first outcome for 24 hours."
@@ -35076,6 +35261,17 @@ paths:
           description: OK
           headers:
             Cache-Control:
+              schema:
+                type: string
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApprovalRequestView"
+          description: "Waiting for approval: the API key's policy requires a person to approve this action. Nothing ran yet. The body is the approval request; follow it with GET /v1/approval-requests/{approval_request_id} or the approval_request.* Events. Once approved it runs as this key."
+          headers:
+            Location:
+              description: The approval request's URL.
               schema:
                 type: string
         "400":
@@ -35137,8 +35333,8 @@ paths:
       summary: Update the Sender's catalog and shopping settings
       tags:
         - Commerce
-      x-nudgestack-agent-class: W
-      x-nudgestack-scope: full
+      x-nudgestack-agent-class: A
+      x-nudgestack-scope: products:write
   /v1/senders/{sender_id}/conversions:
     get:
       description: |-
@@ -35218,7 +35414,7 @@ paths:
       tags:
         - Conversions
       x-nudgestack-agent-class: R
-      x-nudgestack-scope: full
+      x-nudgestack-scope: sources:read
     patch:
       description: |-
         Turn automatic reporting on or off for this Sender: verified purchases (auto_purchase), customers' carts as AddToCart (auto_add_to_cart) and customers starting to pay as InitiateCheckout (auto_initiate_checkout). Each reports only events for customers who came from an ad, from the moment it is turned on: nothing earlier is backfilled. Turning one on needs the connected dataset; turning one off is always allowed. Fields left out keep their switch.
@@ -35312,7 +35508,7 @@ paths:
       tags:
         - Conversions
       x-nudgestack-agent-class: W
-      x-nudgestack-scope: full
+      x-nudgestack-scope: sources:write
   /v1/senders/{sender_id}/conversions/connect:
     post:
       description: |-
@@ -35407,7 +35603,7 @@ paths:
       tags:
         - Conversions
       x-nudgestack-agent-class: W
-      x-nudgestack-scope: full
+      x-nudgestack-scope: sources:write
   /v1/senders/{sender_id}/flows-readiness:
     get:
       description: |-
@@ -35487,7 +35683,7 @@ paths:
       tags:
         - Forms
       x-nudgestack-agent-class: R
-      x-nudgestack-scope: full
+      x-nudgestack-scope: forms:read
   /v1/senders/{sender_id}/messaging-limit:
     get:
       description: |-
@@ -35647,7 +35843,7 @@ paths:
       tags:
         - Payments
       x-nudgestack-agent-class: R
-      x-nudgestack-scope: full
+      x-nudgestack-scope: payments:read
     put:
       description: |-
         Replaces a Sender's payment settings: default setup, UPI only, preferred UPI app, default expiry, the item details WhatsApp requires on every item (filled in for you), requests outside the 24-hour window, thank-you and reminder. Send the whole settings (read them first). Turning on outside_window template, thank_you or reminder starts WhatsApp's review of NudgeStack's standard templates for this Sender (payments-readiness shows it).
@@ -35819,7 +36015,7 @@ paths:
       tags:
         - Payments
       x-nudgestack-agent-class: R
-      x-nudgestack-scope: full
+      x-nudgestack-scope: payments:read
   /v1/senders/{sender_id}/phone-app-contacts:
     get:
       description: |-
@@ -36043,7 +36239,7 @@ paths:
       tags:
         - Catalog sync
       x-nudgestack-agent-class: R
-      x-nudgestack-scope: full
+      x-nudgestack-scope: products:read
   /v1/senders/{sender_id}/products/{product_id}:
     get:
       description: |-
@@ -36143,7 +36339,7 @@ paths:
       tags:
         - Catalog sync
       x-nudgestack-agent-class: R
-      x-nudgestack-scope: full
+      x-nudgestack-scope: products:read
   /v1/senders/{sender_id}/signup-terms:
     get:
       description: |-
@@ -36223,7 +36419,7 @@ paths:
       tags:
         - Signup links
       x-nudgestack-agent-class: R
-      x-nudgestack-scope: full
+      x-nudgestack-scope: sources:read
   /v1/senders/{sender_id}/support-contact:
     get:
       description: |-
@@ -36406,7 +36602,7 @@ paths:
       description: |-
         Removes the WhatsApp username from the Sender's number; customers can no longer find it by that name. Deleting does not reset WhatsApp's change limit. A number without a username is returned unchanged.
 
-        Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `sender_not_found`, `username_channel_access_denied`, `username_channel_error`, `username_channel_rejected`, `username_managed_in_business_app`, `username_sender_unavailable`, `validation_failed`.
+        Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `authentication_required`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `sender_not_found`, `username_channel_access_denied`, `username_channel_error`, `username_channel_rejected`, `username_managed_in_business_app`, `username_sender_unavailable`, `validation_failed`.
       operationId: deleteSenderUsername
       parameters:
         - description: "Optional client-chosen key (UUID recommended) making the request safe to retry: retries with the same key and body replay the first outcome for 24 hours."
@@ -36437,6 +36633,17 @@ paths:
           description: OK
           headers:
             Cache-Control:
+              schema:
+                type: string
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApprovalRequestView"
+          description: "Waiting for approval: the API key's policy requires a person to approve this action. Nothing ran yet. The body is the approval request; follow it with GET /v1/approval-requests/{approval_request_id} or the approval_request.* Events. Once approved it runs as this key."
+          headers:
+            Location:
+              description: The approval request's URL.
               schema:
                 type: string
         "400":
@@ -36498,8 +36705,8 @@ paths:
       summary: Delete the Sender's username
       tags:
         - Usernames
-      x-nudgestack-agent-class: W
-      x-nudgestack-scope: full
+      x-nudgestack-agent-class: A
+      x-nudgestack-scope: senders:write
     get:
       description: |-
         Reads the WhatsApp username of the Sender's number live from WhatsApp. A WhatsApp username lets customers find your business by searching its exact name in WhatsApp, without saving your number (your number stays visible on your profile). WhatsApp is turning usernames on country by country: until it reaches your customers' country, an accepted username is reserved (yours, not yet shown). Each number has one username; WhatsApp allows 2 changes in any 14 days (10 while reserved).
@@ -36588,12 +36795,12 @@ paths:
       tags:
         - Usernames
       x-nudgestack-agent-class: R
-      x-nudgestack-scope: full
+      x-nudgestack-scope: business:read
     put:
       description: |-
         Claims or changes the WhatsApp username of the Sender's number. Asking for the username it already has changes nothing. The answer's status is reserved until usernames launch in your customers' country, then approved (sender.username_changed). Usernames from getSenderUsernameSuggestions are the easiest to get. A WhatsApp username lets customers find your business by searching its exact name in WhatsApp, without saving your number (your number stays visible on your profile). WhatsApp is turning usernames on country by country: until it reaches your customers' country, an accepted username is reserved (yours, not yet shown). Each number has one username; WhatsApp allows 2 changes in any 14 days (10 while reserved).
 
-        Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `sender_not_found`, `username_change_limit_reached`, `username_channel_access_denied`, `username_channel_error`, `username_channel_rejected`, `username_link_required`, `username_managed_in_business_app`, `username_not_available`, `username_not_eligible`, `username_on_other_number`, `username_other_reserved`, `username_sender_unavailable`, `validation_failed`.
+        Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `authentication_required`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `sender_not_found`, `username_change_limit_reached`, `username_channel_access_denied`, `username_channel_error`, `username_channel_rejected`, `username_link_required`, `username_managed_in_business_app`, `username_not_available`, `username_not_eligible`, `username_on_other_number`, `username_other_reserved`, `username_sender_unavailable`, `validation_failed`.
       operationId: setSenderUsername
       parameters:
         - description: "Optional client-chosen key (UUID recommended) making the request safe to retry: retries with the same key and body replay the first outcome for 24 hours."
@@ -36630,6 +36837,17 @@ paths:
           description: OK
           headers:
             Cache-Control:
+              schema:
+                type: string
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApprovalRequestView"
+          description: "Waiting for approval: the API key's policy requires a person to approve this action. Nothing ran yet. The body is the approval request; follow it with GET /v1/approval-requests/{approval_request_id} or the approval_request.* Events. Once approved it runs as this key."
+          headers:
+            Location:
+              description: The approval request's URL.
               schema:
                 type: string
         "400":
@@ -36691,8 +36909,8 @@ paths:
       summary: Set the Sender's username
       tags:
         - Usernames
-      x-nudgestack-agent-class: W
-      x-nudgestack-scope: full
+      x-nudgestack-agent-class: A
+      x-nudgestack-scope: senders:write
   /v1/senders/{sender_id}/username-suggestions:
     get:
       description: |-
@@ -36782,7 +37000,7 @@ paths:
       tags:
         - Usernames
       x-nudgestack-agent-class: R
-      x-nudgestack-scope: full
+      x-nudgestack-scope: business:read
   /v1/signup-links:
     get:
       description: |-
@@ -36909,7 +37127,7 @@ paths:
       tags:
         - Signup links
       x-nudgestack-agent-class: R
-      x-nudgestack-scope: full
+      x-nudgestack-scope: sources:read
     post:
       description: |-
         Creates a signup link (WhatsApp In-App Signup): a link that lets customers join your marketing list with explicit consent. Share the link anywhere (Instagram bio, website, SMS, printed QR code). The customer opens it on their phone: WhatsApp shows your invite text with a consent button and your privacy policy link. A tap joins them to your marketing list, WhatsApp sends your confirmation text (with the promo code), NudgeStack records an opt-in (opt_in.created) and an arrival (source signup_link). Find who joined through a link with GET /v1/opt-ins?signup_link_id=… and send them a campaign; customers who later chose "Stop offers" are skipped by campaigns automatically. The first link of a WhatsApp account needs Meta's marketing messages terms: read them and set accept_marketing_terms (signup_terms_not_accepted otherwise). WhatsApp cannot delete links; pause one to stop new joins. If WhatsApp does not answer in time the link is returned with status creating and settles within minutes (get it again).
@@ -36999,7 +37217,7 @@ paths:
       tags:
         - Signup links
       x-nudgestack-agent-class: W
-      x-nudgestack-scope: full
+      x-nudgestack-scope: sources:write
   /v1/signup-links/{signup_link_id}:
     get:
       description: |-
@@ -37079,7 +37297,7 @@ paths:
       tags:
         - Signup links
       x-nudgestack-agent-class: R
-      x-nudgestack-scope: full
+      x-nudgestack-scope: sources:read
     patch:
       description: |-
         Changes an active or paused signup link on WhatsApp first; the link itself stays the same. The privacy policy link is fixed, and a promo code or website can be changed but not removed (WhatsApp). If WhatsApp fails temporarily, send the same change again.
@@ -37179,7 +37397,7 @@ paths:
       tags:
         - Signup links
       x-nudgestack-agent-class: W
-      x-nudgestack-scope: full
+      x-nudgestack-scope: sources:write
   /v1/signup-links/{signup_link_id}/pause:
     post:
       description: |-
@@ -37274,7 +37492,7 @@ paths:
       tags:
         - Signup links
       x-nudgestack-agent-class: W
-      x-nudgestack-scope: full
+      x-nudgestack-scope: sources:write
   /v1/signup-links/{signup_link_id}/resume:
     post:
       description: |-
@@ -37369,7 +37587,7 @@ paths:
       tags:
         - Signup links
       x-nudgestack-agent-class: W
-      x-nudgestack-scope: full
+      x-nudgestack-scope: sources:write
   /v1/stream:
     get:
       description: |-
@@ -39909,7 +40127,7 @@ paths:
       tags:
         - Welcome sequences
       x-nudgestack-agent-class: R
-      x-nudgestack-scope: full
+      x-nudgestack-scope: auto_replies:read
     post:
       description: |-
         Creates a welcome sequence: the greeting WhatsApp shows when a customer taps your Click-to-WhatsApp ad, with exactly one reply option: a ready-typed reply or up to four quick-reply buttons. WhatsApp shows it, not NudgeStack. To use it in an ad: in Ads Manager, create or edit a Click-to-WhatsApp ad; in the ad's Message template section choose Partner app, pick NudgeStack in the Partner app list, pick the sequence by name under Message sequence, preview and save. Advertisers using the Marketing API set the sequence_id as asset_feed_spec.additional_data.partner_app_welcome_message_flow_id on the ad creative. When a customer arrives from an ad, your welcome auto-reply rule stays silent (the ad greeted them already; auto_reply_reason ad_greeting); keyword rules still answer quick-reply taps. If WhatsApp does not answer in time the sequence is returned with status creating and settles within minutes (get it again).
@@ -39999,7 +40217,7 @@ paths:
       tags:
         - Welcome sequences
       x-nudgestack-agent-class: W
-      x-nudgestack-scope: full
+      x-nudgestack-scope: auto_replies:write
   /v1/welcome-sequences/{welcome_sequence_id}:
     delete:
       description: |-
@@ -40094,7 +40312,7 @@ paths:
       tags:
         - Welcome sequences
       x-nudgestack-agent-class: W
-      x-nudgestack-scope: full
+      x-nudgestack-scope: auto_replies:write
     get:
       description: |-
         Returns a welcome sequence with whether an ad uses it (read from WhatsApp now).
@@ -40173,7 +40391,7 @@ paths:
       tags:
         - Welcome sequences
       x-nudgestack-agent-class: R
-      x-nudgestack-scope: full
+      x-nudgestack-scope: auto_replies:read
     patch:
       description: |-
         Renames an active welcome sequence and / or replaces its greeting, on WhatsApp first. WhatsApp does not allow changes while an active ad uses the sequence (welcome_sequence_in_use_by_ad): pause the ad or pick another sequence for it in Ads Manager first, or create a new sequence for the next ad. If WhatsApp fails temporarily, send the same change again.
@@ -40273,7 +40491,7 @@ paths:
       tags:
         - Welcome sequences
       x-nudgestack-agent-class: W
-      x-nudgestack-scope: full
+      x-nudgestack-scope: auto_replies:write
   /v1/whatsapp/otp-autofill:
     get:
       description: |-
@@ -40339,7 +40557,7 @@ paths:
       x-nudgestack-scope: verifications:read
     put:
       description: |-
-        Registers your Android apps for one-tap autofill, and optionally accepts Meta's zero-tap terms. Your app must use Meta's OTP Android SDK (`com.whatsapp.otp:whatsapp-otp-android-sdk`) and call its handshake just before calling createVerification (at most 10 minutes before); otherwise the End customer sees Copy code. A change of mode or apps creates new WhatsApp templates in the background (Meta reviews them, usually in minutes); codes keep going out with the previous settings until `rollout_status` is `applied`.
+        Registers your Android apps for one-tap autofill. Your app must use Meta's OTP Android SDK (`com.whatsapp.otp:whatsapp-otp-android-sdk`) and call its handshake just before calling createVerification (at most 10 minutes before); otherwise the End customer sees Copy code. A change of mode or apps creates new WhatsApp templates in the background (Meta reviews them, usually in minutes); codes keep going out with the previous settings until `rollout_status` is `applied`.
 
         Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
       operationId: updateOtpAutofill

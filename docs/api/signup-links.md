@@ -4,7 +4,7 @@ NudgeStack API reference, generated from the OpenAPI document (https://nudgestac
 
 ## Check Meta's marketing terms for opt-in links
 
-`GET /v1/senders/{sender_id}/signup-terms` · operation `getSignupTerms` · scope `full` · agent class R (read)
+`GET /v1/senders/{sender_id}/signup-terms` · operation `getSignupTerms` · scope `sources:read` · agent class R (read) · MCP tool `signup_terms_get`
 
 Tells whether the Sender's WhatsApp account accepted Meta's marketing messages terms through NudgeStack, so a form knows whether to ask for accept_marketing_terms on the next signup link.
 
@@ -20,7 +20,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## List opt-in links
 
-`GET /v1/signup-links` · operation `listSignupLinks` · scope `full` · agent class R (read)
+`GET /v1/signup-links` · operation `listSignupLinks` · scope `sources:read` · agent class R (read) · MCP tool `signup_link_list`
 
 Lists a Sender's signup links, newest first, each with its link and how many customers joined, with cursor pagination.
 
@@ -40,7 +40,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## Create an opt-in link
 
-`POST /v1/signup-links` · operation `createSignupLink` · scope `full` · agent class W (write)
+`POST /v1/signup-links` · operation `createSignupLink` · scope `sources:write` · agent class W (write) · MCP tool `signup_link_create`
 
 Creates a signup link (WhatsApp In-App Signup): a link that lets customers join your marketing list with explicit consent. Share the link anywhere (Instagram bio, website, SMS, printed QR code). The customer opens it on their phone: WhatsApp shows your invite text with a consent button and your privacy policy link. A tap joins them to your marketing list, WhatsApp sends your confirmation text (with the promo code), NudgeStack records an opt-in (opt_in.created) and an arrival (source signup_link). Find who joined through a link with GET /v1/opt-ins?signup_link_id=… and send them a campaign; customers who later chose "Stop offers" are skipped by campaigns automatically. The first link of a WhatsApp account needs Meta's marketing messages terms: read them and set accept_marketing_terms (signup_terms_not_accepted otherwise). WhatsApp cannot delete links; pause one to stop new joins. If WhatsApp does not answer in time the link is returned with status creating and settles within minutes (get it again).
 
@@ -75,7 +75,7 @@ Minimal example (required fields only):
 
 ## Get an opt-in link
 
-`GET /v1/signup-links/{signup_link_id}` · operation `getSignupLink` · scope `full` · agent class R (read)
+`GET /v1/signup-links/{signup_link_id}` · operation `getSignupLink` · scope `sources:read` · agent class R (read) · MCP tool `signup_link_get`
 
 Returns a signup link with its link and how many customers joined.
 
@@ -91,7 +91,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## Change an opt-in link
 
-`PATCH /v1/signup-links/{signup_link_id}` · operation `updateSignupLink` · scope `full` · agent class W (write)
+`PATCH /v1/signup-links/{signup_link_id}` · operation `updateSignupLink` · scope `sources:write` · agent class W (write) · MCP tool `signup_link_update`
 
 Changes an active or paused signup link on WhatsApp first; the link itself stays the same. The privacy policy link is fixed, and a promo code or website can be changed but not removed (WhatsApp). If WhatsApp fails temporarily, send the same change again.
 
@@ -117,7 +117,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## Pause an opt-in link
 
-`POST /v1/signup-links/{signup_link_id}/pause` · operation `pauseSignupLink` · scope `full` · agent class W (write)
+`POST /v1/signup-links/{signup_link_id}/pause` · operation `pauseSignupLink` · scope `sources:write` · agent class W (write) · MCP tool `signup_link_pause`
 
 Stops new joins: the link still opens, but WhatsApp does not let customers join. Earlier opt-ins stay. Pausing a paused link returns it unchanged.
 
@@ -133,7 +133,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## Resume an opt-in link
 
-`POST /v1/signup-links/{signup_link_id}/resume` · operation `resumeSignupLink` · scope `full` · agent class W (write)
+`POST /v1/signup-links/{signup_link_id}/resume` · operation `resumeSignupLink` · scope `sources:write` · agent class W (write) · MCP tool `signup_link_resume`
 
 Lets customers join through a paused link again. Resuming an active link returns it unchanged.
 

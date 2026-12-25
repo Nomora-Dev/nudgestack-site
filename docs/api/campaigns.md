@@ -4,7 +4,7 @@ NudgeStack API reference, generated from the OpenAPI document (https://nudgestac
 
 ## Get campaign settings
 
-`GET /v1/campaign-settings` · operation `getCampaignSettings` · scope `campaigns:read` · agent class R (read)
+`GET /v1/campaign-settings` · operation `getCampaignSettings` · scope `campaigns:read` · agent class R (read) · MCP tool `campaign_settings_get`
 
 The Business's defaults for new campaigns: marketing consent rule, frequency limit and send window.
 
@@ -14,7 +14,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## Change campaign settings
 
-`PATCH /v1/campaign-settings` · operation `updateCampaignSettings` · scope `campaigns:write` · agent class W (write)
+`PATCH /v1/campaign-settings` · operation `updateCampaignSettings` · scope `campaigns:write` · agent class W (write) · MCP tool `campaign_settings_update`
 
 Changes the defaults for campaigns created from now on; existing campaigns keep theirs.
 
@@ -59,7 +59,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 Sends one approved template to many End customers (1–10,000 per request; add more later). Before anything is stored or sent, NudgeStack checks the campaign once: the Sender can send, the template language is approved for it, marketing is enabled, a shared media link works, and the customer count fits Meta's daily messaging limit for the Sender. Each recipient row is checked too: invalid rows (bad numbers, duplicates, variables that do not fit) are listed in `checks.invalid` and not stored; if more than 20% of the rows are invalid the whole request is refused. Customers who stopped offers (marketing) are stored as `skipped`. Use `dry_run: true` to see the checks without creating anything. Messages then go out at a steady pace; follow progress with GET /v1/campaigns/{campaign_id} or the `campaign.*` and `message.status_updated` Events. Instead of listing recipients, give an `audience` of contact segments and tags, with `variables` filled from contact fields; it becomes recipients when the campaign starts. `draft: true` stores the campaign to edit, test (POST /v1/campaigns/{campaign_id}/test) and schedule later. Marketing campaigns apply the Business's consent rule, frequency limit and send window (GET /v1/campaign-settings) unless overridden. Send an `Idempotency-Key` so a retried request never creates two campaigns.
 
-Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `audience_ref_not_found`, `authentication_required`, `business_required`, `campaign_too_large`, `catalog_not_connected`, `commerce_unavailable_on_phone_app`, `flow_not_sendable`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `marketing_not_enabled`, `media_unavailable`, `message_quota_exhausted`, `messaging_limit_exceeded`, `no_audience_contacts`, `no_valid_recipients`, `origin_not_allowed`, `payment_amount_over_upi_limit`, `payment_setup_not_found`, `payment_setup_not_ready`, `permission_denied`, `plan_required`, `rate_limited`, `sender_cannot_send`, `sender_not_found`, `template_not_found`, `template_not_ready`, `too_many_active_campaigns`, `too_many_invalid_recipients`, `validation_failed`.
+Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `audience_grew`, `audience_ref_not_found`, `authentication_required`, `business_required`, `campaign_too_large`, `catalog_not_connected`, `commerce_unavailable_on_phone_app`, `flow_not_sendable`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `marketing_not_enabled`, `media_unavailable`, `message_quota_exhausted`, `messaging_limit_exceeded`, `no_audience_contacts`, `no_valid_recipients`, `origin_not_allowed`, `payment_amount_over_upi_limit`, `payment_setup_not_found`, `payment_setup_not_ready`, `permission_denied`, `plan_required`, `rate_limited`, `sender_cannot_send`, `sender_not_found`, `template_not_found`, `template_not_ready`, `too_many_active_campaigns`, `too_many_invalid_recipients`, `validation_failed`.
 
 **Request body** (JSON)
 
@@ -185,7 +185,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## Edit a draft campaign
 
-`PATCH /v1/campaigns/{campaign_id}` · operation `updateCampaign` · scope `campaigns:write` · agent class W (write)
+`PATCH /v1/campaigns/{campaign_id}` · operation `updateCampaign` · scope `campaigns:write` · agent class W (write) · MCP tool `campaign_update`
 
 Changes a draft's name, planned start, audience, variable sources, consent rule, frequency limit or send window. The template, language, Sender and shared content are fixed: cancel the draft and create another to change them.
 
@@ -242,7 +242,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## Copy a campaign as a draft
 
-`POST /v1/campaigns/{campaign_id}/copy` · operation `copyCampaign` · scope `campaigns:write` · agent class W (write)
+`POST /v1/campaigns/{campaign_id}/copy` · operation `copyCampaign` · scope `campaigns:write` · agent class W (write) · MCP tool `campaign_copy`
 
 Creates a draft with the campaign's template, language, Sender, shared content, audience, variable sources, consent rule, frequency limit and send window, from a campaign in any status. Listed recipients are not copied: add them to the draft (POST /v1/campaigns/{campaign_id}/recipients) or give it an audience. To follow up on what recipients did, target a contact segment with a `campaign` condition (for example read is_not). Edit, test and schedule the draft as any other; nothing is sent until it is scheduled.
 
@@ -273,7 +273,7 @@ Minimal example (required fields only):
 
 ## List what each recipient did
 
-`GET /v1/campaigns/{campaign_id}/engagement` · operation `listCampaignEngagement` · scope `campaigns:read` · agent class R (read)
+`GET /v1/campaigns/{campaign_id}/engagement` · operation `listCampaignEngagement` · scope `campaigns:read` · agent class R (read) · MCP tool `campaign_engagement_list`
 
 Lists the campaign's recipients that WhatsApp accepted, newest first, with their replies, button taps, form submission, carts and payments counted for this campaign, by the same rules as getCampaignReport.
 
@@ -377,7 +377,7 @@ Minimal example (required fields only):
 
 ## Get a campaign's report
 
-`GET /v1/campaigns/{campaign_id}/report` · operation `getCampaignReport` · scope `campaigns:read` · agent class R (read)
+`GET /v1/campaigns/{campaign_id}/report` · operation `getCampaignReport` · scope `campaigns:read` · agent class R (read) · MCP tool `campaign_report`
 
 Reports how far recipients got (handed over, delivered, read, failed and skipped with reasons) and what they did: replies, quick-reply button taps, form submissions, WhatsApp carts and confirmed payments with their value, and opt-outs. Direct outcomes are linked to the campaign message itself; influenced ones happened within the attribution window after it was delivered, and belong to the newest campaign message the customer got from that Sender, so campaigns never share one outcome. Figures are read live and keep changing while customers act. Activity past its retention, or of an erased customer, is no longer counted.
 
@@ -397,7 +397,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 Continues a paused campaign after checking again that the Sender can send, the template is approved and any shared media link works. A campaign paused before its start returns to scheduled.
 
-Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `authentication_required`, `business_required`, `campaign_not_found`, `campaign_not_modifiable`, `flow_not_sendable`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `marketing_not_enabled`, `media_unavailable`, `message_quota_exhausted`, `origin_not_allowed`, `permission_denied`, `plan_required`, `rate_limited`, `sender_cannot_send`, `template_not_ready`, `validation_failed`.
+Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `audience_grew`, `authentication_required`, `business_required`, `campaign_not_found`, `campaign_not_modifiable`, `campaign_too_large`, `flow_not_sendable`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `marketing_not_enabled`, `media_unavailable`, `message_quota_exhausted`, `origin_not_allowed`, `permission_denied`, `plan_required`, `rate_limited`, `sender_cannot_send`, `template_not_ready`, `validation_failed`.
 
 **Parameters**
 
@@ -411,11 +411,11 @@ Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `authent
 
 ## Schedule a draft campaign
 
-`POST /v1/campaigns/{campaign_id}/schedule` · operation `scheduleCampaign` · scope `campaigns:write` · agent class A (write; may wait for a person's approval)
+`POST /v1/campaigns/{campaign_id}/schedule` · operation `scheduleCampaign` · scope `campaigns:write` · agent class A (write; may wait for a person's approval) · MCP tool `campaign_schedule`
 
 Runs every check of creating a campaign on a draft and schedules it: at `scheduled_at`, or now when omitted. An audience becomes recipients when the campaign starts, so contacts added until then are included. `dry_run: true` reports without changing anything.
 
-Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `audience_ref_not_found`, `authentication_required`, `business_required`, `campaign_not_found`, `campaign_not_modifiable`, `campaign_too_large`, `catalog_not_connected`, `commerce_unavailable_on_phone_app`, `flow_not_sendable`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `marketing_not_enabled`, `media_unavailable`, `message_quota_exhausted`, `messaging_limit_exceeded`, `no_audience_contacts`, `no_valid_recipients`, `origin_not_allowed`, `payment_amount_over_upi_limit`, `payment_setup_not_found`, `payment_setup_not_ready`, `permission_denied`, `plan_required`, `rate_limited`, `sender_cannot_send`, `sender_not_found`, `template_not_found`, `template_not_ready`, `too_many_invalid_recipients`, `validation_failed`.
+Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `audience_grew`, `audience_ref_not_found`, `authentication_required`, `business_required`, `campaign_changed`, `campaign_not_found`, `campaign_not_modifiable`, `campaign_too_large`, `catalog_not_connected`, `commerce_unavailable_on_phone_app`, `flow_not_sendable`, `idempotency_key_invalid`, `idempotency_key_reused`, `idempotency_request_in_progress`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `malformed_request`, `marketing_not_enabled`, `media_unavailable`, `message_quota_exhausted`, `messaging_limit_exceeded`, `no_audience_contacts`, `no_valid_recipients`, `origin_not_allowed`, `payment_amount_over_upi_limit`, `payment_setup_not_found`, `payment_setup_not_ready`, `permission_denied`, `plan_required`, `rate_limited`, `sender_cannot_send`, `sender_not_found`, `template_not_found`, `template_not_ready`, `too_many_invalid_recipients`, `validation_failed`.
 
 **Parameters**
 
@@ -436,7 +436,7 @@ Error codes: `ambiguous_credentials`, `approval_request_limit_reached`, `audienc
 
 ## Send a test of a campaign
 
-`POST /v1/campaigns/{campaign_id}/test` · operation `testCampaign` · scope `campaigns:write` · agent class A (write; may wait for a person's approval)
+`POST /v1/campaigns/{campaign_id}/test` · operation `testCampaign` · scope `campaigns:write` · agent class A (write; may wait for a person's approval) · MCP tool `campaign_test`
 
 Sends the campaign's message to 1–5 numbers as single messages (not part of the campaign, never counted in it), so you see it as customers will. An audience campaign fills variables from each number's contact, or the fallbacks; give `variables` to set them yourself. Works in any status. Each test is a real WhatsApp message and is charged by Meta.
 
@@ -471,7 +471,7 @@ Minimal example (required fields only):
 
 ## Get a Sender's daily messaging limit
 
-`GET /v1/senders/{sender_id}/messaging-limit` · operation `getSenderMessagingLimit` · scope `campaigns:read` · agent class R (read)
+`GET /v1/senders/{sender_id}/messaging-limit` · operation `getSenderMessagingLimit` · scope `campaigns:read` · agent class R (read) · MCP tool `sender_messaging_limit_get`
 
 Reads the Sender's daily limit of new customers live from the channel and counts the customers the Business reached in the last 24 hours, so you can size a campaign before creating it. Campaigns larger than the limit are refused when they are created or scheduled.
 
@@ -586,7 +586,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 | `order.tax` | string | no | Tax; omit for 0. Decimal amount in rupees. (max length 16) |
 | `order.total` | string | no | Optional check: refused unless it equals items + tax + shipping - discount. (max length 16) |
 | `paused_at` | string (date-time) or null | yes | When it was paused (UTC); null unless paused. A campaign paused for 30 days is cancelled. |
-| `paused_reason` | string or null | yes | Why the campaign is paused; null otherwise. business: you paused it. template_unavailable: Meta paused, disabled or no longer has the template for this Sender. template_changed: the template's variables or header changed; cancel and create a new campaign. sender_unavailable: the Sender cannot send (see its status, e.g. payment method). marketing_not_enabled: the Sender's account must accept Meta's Marketing Messages terms. media_unavailable: WhatsApp could not download the shared media link. payment_setup_unavailable: a Buy-now campaign's Sender has no active payment setup (see its payment setups). catalog_unavailable: a product campaign's Sender has no catalog connected, or is a WhatsApp Business app number (see GET /v1/senders/{sender_id}/commerce). plan_limit_reached: your plan stopped sending (message quota used up; see GET /v1/billing/usage); resume after the period resets or a move to a larger plan. messaging_limit_exceeded: the audience grew past the Sender's Meta messaging limit by the start; recipients are stored, and resuming sends them all (Meta may refuse those past the limit). audience_too_large: the audience grew past the most recipients a campaign may have; nothing was stored: narrow its segments, then resume. Fix the cause, then resume. Extensible: new reasons may be added; treat an unknown one as a reason to check the campaign before resuming. |
+| `paused_reason` | string or null | yes | Why the campaign is paused; null otherwise. business: you paused it. template_unavailable: Meta paused, disabled or no longer has the template for this Sender. template_changed: the template's variables or header changed; cancel and create a new campaign. sender_unavailable: the Sender cannot send (see its status, e.g. payment method). marketing_not_enabled: the Sender's account must accept Meta's Marketing Messages terms. media_unavailable: WhatsApp could not download the shared media link. payment_setup_unavailable: a Buy-now campaign's Sender has no active payment setup (see its payment setups). catalog_unavailable: a product campaign's Sender has no catalog connected, or is a WhatsApp Business app number (see GET /v1/senders/{sender_id}/commerce). plan_limit_reached: your plan stopped sending (message quota used up; see GET /v1/billing/usage); resume after the period resets or a move to a larger plan. messaging_limit_exceeded: the audience grew past the Sender's Meta messaging limit by the start; recipients are stored, and resuming sends them all (Meta may refuse those past the limit). audience_too_large: the audience grew past the most recipients a campaign may have; nothing was stored: narrow its segments, then resume. audience_grew: by the start the audience was more than 10% larger than the number a person approved; nothing was stored: resume to have a person approve the new number, or narrow it. Fix the cause, then resume. Extensible: new reasons may be added; treat an unknown one as a reason to check the campaign before resuming. |
 | `products` | MessageProducts or null | yes | Products every recipient gets (catalog, single- and multi-product templates); null if none or once cleared. |
 | `products.product_id` | string | no | Single-product templates: the product's ID in the Sender's catalog (its content ID / retailer ID). (min length 1; max length 100) |
 | `products.sections` | array of MessageProductSection or null | no | Multi-product templates: 1–10 sections, at most 30 products in all, no product twice. (max items 10) |
@@ -669,7 +669,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 | `campaign.order.tax` | string | no | Tax; omit for 0. Decimal amount in rupees. (max length 16) |
 | `campaign.order.total` | string | no | Optional check: refused unless it equals items + tax + shipping - discount. (max length 16) |
 | `campaign.paused_at` | string (date-time) or null | yes | When it was paused (UTC); null unless paused. A campaign paused for 30 days is cancelled. |
-| `campaign.paused_reason` | string or null | yes | Why the campaign is paused; null otherwise. business: you paused it. template_unavailable: Meta paused, disabled or no longer has the template for this Sender. template_changed: the template's variables or header changed; cancel and create a new campaign. sender_unavailable: the Sender cannot send (see its status, e.g. payment method). marketing_not_enabled: the Sender's account must accept Meta's Marketing Messages terms. media_unavailable: WhatsApp could not download the shared media link. payment_setup_unavailable: a Buy-now campaign's Sender has no active payment setup (see its payment setups). catalog_unavailable: a product campaign's Sender has no catalog connected, or is a WhatsApp Business app number (see GET /v1/senders/{sender_id}/commerce). plan_limit_reached: your plan stopped sending (message quota used up; see GET /v1/billing/usage); resume after the period resets or a move to a larger plan. messaging_limit_exceeded: the audience grew past the Sender's Meta messaging limit by the start; recipients are stored, and resuming sends them all (Meta may refuse those past the limit). audience_too_large: the audience grew past the most recipients a campaign may have; nothing was stored: narrow its segments, then resume. Fix the cause, then resume. Extensible: new reasons may be added; treat an unknown one as a reason to check the campaign before resuming. |
+| `campaign.paused_reason` | string or null | yes | Why the campaign is paused; null otherwise. business: you paused it. template_unavailable: Meta paused, disabled or no longer has the template for this Sender. template_changed: the template's variables or header changed; cancel and create a new campaign. sender_unavailable: the Sender cannot send (see its status, e.g. payment method). marketing_not_enabled: the Sender's account must accept Meta's Marketing Messages terms. media_unavailable: WhatsApp could not download the shared media link. payment_setup_unavailable: a Buy-now campaign's Sender has no active payment setup (see its payment setups). catalog_unavailable: a product campaign's Sender has no catalog connected, or is a WhatsApp Business app number (see GET /v1/senders/{sender_id}/commerce). plan_limit_reached: your plan stopped sending (message quota used up; see GET /v1/billing/usage); resume after the period resets or a move to a larger plan. messaging_limit_exceeded: the audience grew past the Sender's Meta messaging limit by the start; recipients are stored, and resuming sends them all (Meta may refuse those past the limit). audience_too_large: the audience grew past the most recipients a campaign may have; nothing was stored: narrow its segments, then resume. audience_grew: by the start the audience was more than 10% larger than the number a person approved; nothing was stored: resume to have a person approve the new number, or narrow it. Fix the cause, then resume. Extensible: new reasons may be added; treat an unknown one as a reason to check the campaign before resuming. |
 | `campaign.products` | MessageProducts or null | yes | Products every recipient gets (catalog, single- and multi-product templates); null if none or once cleared. |
 | `campaign.products.product_id` | string | no | Single-product templates: the product's ID in the Sender's catalog (its content ID / retailer ID). (min length 1; max length 100) |
 | `campaign.products.sections` | array of MessageProductSection or null | no | Multi-product templates: 1–10 sections, at most 30 products in all, no product twice. (max items 10) |
@@ -723,13 +723,24 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 | `operation_id` | string | yes | The operation that waits. Extensible: handle unknown operations. |
 | `portal_url` | string (uri) | yes | Portal page where a person approves or rejects it. Hand it to a person; an API key can never approve. |
 | `preview` | object | yes | Details for the approver, counted when the request was made. Everything is checked again when it runs. |
+| `preview.amount` | string or null | yes | Money the action asks for or gives back, in currency. If it would differ when it runs, the request fails and must be made again. |
 | `preview.campaign_id` | string or null | yes | Campaign involved (cmp_ ID). |
 | `preview.campaign_name` | string or null | yes | Its label. |
+| `preview.campaign_updated_at` | string (date-time) or null | yes | Last change of the draft campaign when approval was asked; if it changes before the approval, the request fails and must be made again. |
+| `preview.catalog_id` | string or null | yes | Product catalog involved. |
 | `preview.contact_id` | string or null | yes | Contact involved (ctc_ ID). |
 | `preview.contact_phone_masked` | string or null | yes | The contact's number with the middle digits hidden. |
+| `preview.currency` | string or null | yes | Currency of amount. |
+| `preview.deleted_product_count` | integer (int64) or null | yes | Products the action deletes. (min 0) |
+| `preview.file_name` | string or null | yes | File the action reads (contact import). |
 | `preview.invalid_count` | integer (int64) or null | yes | Rows refused by the checks (bad numbers, duplicates): never stored. (min 0) |
 | `preview.language` | string or null | yes | Template language the action uses. |
+| `preview.order_id` | string or null | yes | Order involved (ord_ ID). |
+| `preview.payment_request_id` | string or null | yes | Payment request involved (prq_ ID). |
+| `preview.product_count` | integer (int64) or null | yes | Products the action changes, those deleted included. (min 0) |
 | `preview.recipient_count` | integer (int64) or null | yes | End customers who would be messaged (checks passed, offers not stopped), as counted when the request was made. (min 0) |
+| `preview.reference` | string or null | yes | Your reference of the payment. |
+| `preview.row_count` | integer (int64) or null | yes | Data rows in that file, those in invalid_count included. (min 0) |
 | `preview.scheduled_at` | string (date-time) or null | yes | Campaign start; null = as soon as approved. |
 | `preview.sender_id` | string or null | yes | Sender that would send (snd_ ID). |
 | `preview.skipped_count` | integer (int64) or null | yes | Customers who stopped offers: stored as skipped, not messaged. (min 0) |

@@ -4,7 +4,7 @@ NudgeStack API reference, generated from the OpenAPI document (https://nudgestac
 
 ## List ad greetings
 
-`GET /v1/welcome-sequences` · operation `listWelcomeSequences` · scope `full` · agent class R (read)
+`GET /v1/welcome-sequences` · operation `listWelcomeSequences` · scope `auto_replies:read` · agent class R (read) · MCP tool `welcome_sequence_list`
 
 Lists a Sender's welcome sequences, newest first, with whether an ad uses each (read from WhatsApp now), and cursor pagination.
 
@@ -23,7 +23,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## Create an ad greeting
 
-`POST /v1/welcome-sequences` · operation `createWelcomeSequence` · scope `full` · agent class W (write)
+`POST /v1/welcome-sequences` · operation `createWelcomeSequence` · scope `auto_replies:write` · agent class W (write) · MCP tool `welcome_sequence_create`
 
 Creates a welcome sequence: the greeting WhatsApp shows when a customer taps your Click-to-WhatsApp ad, with exactly one reply option: a ready-typed reply or up to four quick-reply buttons. WhatsApp shows it, not NudgeStack. To use it in an ad: in Ads Manager, create or edit a Click-to-WhatsApp ad; in the ad's Message template section choose Partner app, pick NudgeStack in the Partner app list, pick the sequence by name under Message sequence, preview and save. Advertisers using the Marketing API set the sequence_id as asset_feed_spec.additional_data.partner_app_welcome_message_flow_id on the ad creative. When a customer arrives from an ad, your welcome auto-reply rule stays silent (the ad greeted them already; auto_reply_reason ad_greeting); keyword rules still answer quick-reply taps. If WhatsApp does not answer in time the sequence is returned with status creating and settles within minutes (get it again).
 
@@ -57,7 +57,7 @@ Minimal example (required fields only):
 
 ## Get an ad greeting
 
-`GET /v1/welcome-sequences/{welcome_sequence_id}` · operation `getWelcomeSequence` · scope `full` · agent class R (read)
+`GET /v1/welcome-sequences/{welcome_sequence_id}` · operation `getWelcomeSequence` · scope `auto_replies:read` · agent class R (read) · MCP tool `welcome_sequence_get`
 
 Returns a welcome sequence with whether an ad uses it (read from WhatsApp now).
 
@@ -73,7 +73,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## Change an ad greeting
 
-`PATCH /v1/welcome-sequences/{welcome_sequence_id}` · operation `updateWelcomeSequence` · scope `full` · agent class W (write)
+`PATCH /v1/welcome-sequences/{welcome_sequence_id}` · operation `updateWelcomeSequence` · scope `auto_replies:write` · agent class W (write) · MCP tool `welcome_sequence_update`
 
 Renames an active welcome sequence and / or replaces its greeting, on WhatsApp first. WhatsApp does not allow changes while an active ad uses the sequence (welcome_sequence_in_use_by_ad): pause the ad or pick another sequence for it in Ads Manager first, or create a new sequence for the next ad. If WhatsApp fails temporarily, send the same change again.
 
@@ -100,7 +100,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 ## Delete an ad greeting
 
-`DELETE /v1/welcome-sequences/{welcome_sequence_id}` · operation `deleteWelcomeSequence` · scope `full` · agent class W (write)
+`DELETE /v1/welcome-sequences/{welcome_sequence_id}` · operation `deleteWelcomeSequence` · scope `auto_replies:write` · agent class W (write) · MCP tool `welcome_sequence_delete`
 
 Deletes an active welcome sequence on WhatsApp (final). WhatsApp does not allow it while an active ad uses the sequence (welcome_sequence_in_use_by_ad). Deleting a deleted sequence returns it unchanged.
 

@@ -4,7 +4,7 @@ NudgeStack API reference, generated from the OpenAPI document (https://nudgestac
 
 ## Get a source report
 
-`GET /v1/reports/sources` · operation `getSourceReport` · scope `full` · agent class R (read)
+`GET /v1/reports/sources` · operation `getSourceReport` · scope `sources:read` · agent class R (read) · MCP tool `source_report`
 
 Reports chats, new customers, leads, purchases, gross revenue, and carts with their value by tracked source. The range applies to each activity's own time. A purchase or lead in the range can be attributed to an earlier retained arrival. Confirmed NudgeStack payments use the latest retained source in the Sender conversation at payment time, and count once even if also reported to Meta. Use payment_request_id when reporting a NudgeStack payment to keep that identity. Meta detections have separate counts and do not contribute revenue. Carts are the customer's WhatsApp carts (orders), attributed to the source stored on the order, and count whether or not AddToCart reporting to Meta is on. Only retained, attributable activity is included.
 

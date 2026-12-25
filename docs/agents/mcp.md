@@ -70,12 +70,22 @@ Class: R read · W write · A write that may wait for a person's approval. Each 
 | `campaign_list` | List campaigns | `campaigns:read` | R | [Campaigns](https://nudgestack.co.in/docs/api/campaigns.md) |
 | `campaign_get` | Get a campaign | `campaigns:read` | R | [Campaigns](https://nudgestack.co.in/docs/api/campaigns.md) |
 | `campaign_recipient_list` | List a campaign's recipients | `campaigns:read` | R | [Campaigns](https://nudgestack.co.in/docs/api/campaigns.md) |
+| `campaign_update` | Edit a draft campaign | `campaigns:write` | W | [Campaigns](https://nudgestack.co.in/docs/api/campaigns.md) |
+| `campaign_schedule` | Schedule a draft campaign | `campaigns:write` | A | [Campaigns](https://nudgestack.co.in/docs/api/campaigns.md) |
+| `campaign_test` | Send a test of a campaign | `campaigns:write` | A | [Campaigns](https://nudgestack.co.in/docs/api/campaigns.md) |
+| `campaign_copy` | Copy a campaign as a draft | `campaigns:write` | W | [Campaigns](https://nudgestack.co.in/docs/api/campaigns.md) |
+| `campaign_report` | Get a campaign's report | `campaigns:read` | R | [Campaigns](https://nudgestack.co.in/docs/api/campaigns.md) |
+| `campaign_engagement_list` | List what each recipient did | `campaigns:read` | R | [Campaigns](https://nudgestack.co.in/docs/api/campaigns.md) |
+| `campaign_settings_get` | Get campaign settings | `campaigns:read` | R | [Campaigns](https://nudgestack.co.in/docs/api/campaigns.md) |
+| `campaign_settings_update` | Change campaign settings | `campaigns:write` | W | [Campaigns](https://nudgestack.co.in/docs/api/campaigns.md) |
+| `sender_messaging_limit_get` | Get a Sender's daily messaging limit | `campaigns:read` | R | [Campaigns](https://nudgestack.co.in/docs/api/campaigns.md) |
 | `marketing_preference_list` | List marketing preferences | `messages:read` | R | [Marketing preferences](https://nudgestack.co.in/docs/api/marketing-preferences.md) |
 | `conversation_list` | List conversations | `conversations:read` | R | [Conversations](https://nudgestack.co.in/docs/api/conversations.md) |
 | `conversation_get` | Get a conversation | `conversations:read` | R | [Conversations](https://nudgestack.co.in/docs/api/conversations.md) |
 | `conversation_message_list` | List conversation messages | `conversations:read` | R | [Conversations](https://nudgestack.co.in/docs/api/conversations.md) |
 | `conversation_message_get` | Get a conversation message | `conversations:read` | R | [Conversations](https://nudgestack.co.in/docs/api/conversations.md) |
 | `conversation_reply` | Reply in a conversation | `conversations:write` | W | [Conversations](https://nudgestack.co.in/docs/api/conversations.md) |
+| `upload_create` | Upload a file to send | `conversations:write` | W | [Uploads](https://nudgestack.co.in/docs/api/uploads.md) |
 | `conversation_mark_read` | Mark a conversation read | `conversations:write` | W | [Conversations](https://nudgestack.co.in/docs/api/conversations.md) |
 | `conversation_archive` | Archive a conversation | `conversations:write` | W | [Conversations](https://nudgestack.co.in/docs/api/conversations.md) |
 | `conversation_unarchive` | Unarchive a conversation | `conversations:write` | W | [Conversations](https://nudgestack.co.in/docs/api/conversations.md) |
@@ -85,8 +95,111 @@ Class: R read · W write · A write that may wait for a person's approval. Each 
 | `conversation_settings_update` | Update conversation settings | `conversations:write` | W | [Conversation settings](https://nudgestack.co.in/docs/api/conversation-settings.md) |
 | `contact_list` | List contacts | `contacts:read` | R | [Contacts](https://nudgestack.co.in/docs/api/contacts.md) |
 | `contact_get` | Get a contact | `contacts:read` | R | [Contacts](https://nudgestack.co.in/docs/api/contacts.md) |
+| `contact_save` | Save contacts | `contacts:write` | W | [Contacts](https://nudgestack.co.in/docs/api/contacts.md) |
+| `contact_update` | Update a contact | `contacts:write` | W | [Contacts](https://nudgestack.co.in/docs/api/contacts.md) |
+| `contact_remove` | Remove a saved contact | `contacts:write` | A | [Contacts](https://nudgestack.co.in/docs/api/contacts.md) |
+| `contact_field_list` | List contact fields | `contacts:read` | R | [Contacts](https://nudgestack.co.in/docs/api/contacts.md) |
+| `contact_field_get` | Get a contact field | `contacts:read` | R | [Contacts](https://nudgestack.co.in/docs/api/contacts.md) |
+| `contact_field_create` | Create a contact field | `contacts:write` | W | [Contacts](https://nudgestack.co.in/docs/api/contacts.md) |
+| `contact_field_update` | Update a contact field | `contacts:write` | W | [Contacts](https://nudgestack.co.in/docs/api/contacts.md) |
+| `contact_field_delete` | Delete a contact field | `contacts:write` | A | [Contacts](https://nudgestack.co.in/docs/api/contacts.md) |
+| `contact_tag_list` | List contact tags | `contacts:read` | R | [Contacts](https://nudgestack.co.in/docs/api/contacts.md) |
+| `contact_tag_delete` | Delete a contact tag | `contacts:write` | A | [Contacts](https://nudgestack.co.in/docs/api/contacts.md) |
+| `contact_import_create` | Import contacts from a CSV file | `contacts:write` | A | [Contacts](https://nudgestack.co.in/docs/api/contacts.md) |
+| `contact_segment_list` | List contact segments | `contacts:read` | R | [Contacts](https://nudgestack.co.in/docs/api/contacts.md) |
+| `contact_segment_get` | Get a contact segment | `contacts:read` | R | [Contacts](https://nudgestack.co.in/docs/api/contacts.md) |
+| `contact_segment_count` | Count contacts for a definition | `contacts:read` | W | [Contacts](https://nudgestack.co.in/docs/api/contacts.md) |
+| `contact_segment_create` | Create a contact segment | `contacts:write` | W | [Contacts](https://nudgestack.co.in/docs/api/contacts.md) |
+| `contact_segment_update` | Update a contact segment | `contacts:write` | W | [Contacts](https://nudgestack.co.in/docs/api/contacts.md) |
+| `contact_segment_delete` | Delete a contact segment | `contacts:write` | W | [Contacts](https://nudgestack.co.in/docs/api/contacts.md) |
+| `contact_import_list` | List contact imports | `contacts:read` | R | [Contacts](https://nudgestack.co.in/docs/api/contacts.md) |
+| `contact_import_get` | Get a contact import | `contacts:read` | R | [Contacts](https://nudgestack.co.in/docs/api/contacts.md) |
 | `contact_erase` | Erase a contact | `contacts:erase` | A | [Contacts](https://nudgestack.co.in/docs/api/contacts.md) |
 | `phone_app_contact_list` | List WhatsApp Business app contacts | `contacts:read` | R | [Contacts](https://nudgestack.co.in/docs/api/contacts.md) |
+| `form_list` | List forms | `forms:read` | R | [Forms](https://nudgestack.co.in/docs/api/forms.md) |
+| `form_get` | Get a form | `forms:read` | R | [Forms](https://nudgestack.co.in/docs/api/forms.md) |
+| `form_create_ready_made` | Create a ready-made form | `forms:write` | W | [Forms](https://nudgestack.co.in/docs/api/forms.md) |
+| `form_create` | Create a form | `forms:write` | W | [Forms](https://nudgestack.co.in/docs/api/forms.md) |
+| `form_update` | Change a form | `forms:write` | W | [Forms](https://nudgestack.co.in/docs/api/forms.md) |
+| `form_copy` | Copy a form | `forms:write` | W | [Forms](https://nudgestack.co.in/docs/api/forms.md) |
+| `form_publish` | Publish a form | `forms:write` | W | [Forms](https://nudgestack.co.in/docs/api/forms.md) |
+| `form_preview_get` | Get a form's preview link | `forms:read` | R | [Forms](https://nudgestack.co.in/docs/api/forms.md) |
+| `form_retire` | Retire a form | `forms:write` | A | [Forms](https://nudgestack.co.in/docs/api/forms.md) |
+| `form_delete` | Delete a draft form | `forms:write` | W | [Forms](https://nudgestack.co.in/docs/api/forms.md) |
+| `form_readiness_get` | Check a Sender for forms | `forms:read` | R | [Forms](https://nudgestack.co.in/docs/api/forms.md) |
+| `form_answer_list` | List form answers | `forms:read` | R | [Forms](https://nudgestack.co.in/docs/api/forms.md) |
+| `form_answer_get` | Get form answers | `forms:read` | R | [Forms](https://nudgestack.co.in/docs/api/forms.md) |
+| `order_list` | List orders | `orders:read` | R | [Orders](https://nudgestack.co.in/docs/api/orders.md) |
+| `order_get` | Get an order | `orders:read` | R | [Orders](https://nudgestack.co.in/docs/api/orders.md) |
+| `order_status_update` | Tell the customer a paid order's status | `orders:write` | W | [Orders](https://nudgestack.co.in/docs/api/orders.md) |
+| `order_cancel` | Cancel an order | `orders:write` | A | [Orders](https://nudgestack.co.in/docs/api/orders.md) |
+| `order_request_payment` | Ask the customer to pay for an order | `payments:write` | A | [Orders](https://nudgestack.co.in/docs/api/orders.md) |
+| `catalog_product_list` | List catalog products | `products:read` | R | [Catalog sync](https://nudgestack.co.in/docs/api/catalog-sync.md) |
+| `catalog_product_get` | Get a catalog product | `products:read` | R | [Catalog sync](https://nudgestack.co.in/docs/api/catalog-sync.md) |
+| `product_change` | Change catalog products | `products:write` | A | [Catalog sync](https://nudgestack.co.in/docs/api/catalog-sync.md) |
+| `product_change_get` | Get a product batch | `products:read` | R | [Catalog sync](https://nudgestack.co.in/docs/api/catalog-sync.md) |
+| `product_change_list` | List product batches | `products:read` | R | [Catalog sync](https://nudgestack.co.in/docs/api/catalog-sync.md) |
+| `shop_settings_get` | Get the Sender's catalog and shopping settings | `products:read` | R | [Commerce](https://nudgestack.co.in/docs/api/commerce.md) |
+| `shop_settings_update` | Update the Sender's catalog and shopping settings | `products:write` | A | [Commerce](https://nudgestack.co.in/docs/api/commerce.md) |
+| `catalog_list` | List your business's catalogs | `products:read` | R | [Commerce](https://nudgestack.co.in/docs/api/commerce.md) |
+| `catalog_connect` | Connect a catalog to WhatsApp | `products:write` | A | [Commerce](https://nudgestack.co.in/docs/api/commerce.md) |
+| `payment_readiness_get` | Check payments readiness | `payments:read` | R | [Payments](https://nudgestack.co.in/docs/api/payments.md) |
+| `payment_settings_get` | Get payment settings | `payments:read` | R | [Payments](https://nudgestack.co.in/docs/api/payments.md) |
+| `payment_request_create` | Ask a customer to pay | `payments:write` | A | [Payments](https://nudgestack.co.in/docs/api/payments.md) |
+| `payment_request_list` | List payment requests | `payments:read` | R | [Payments](https://nudgestack.co.in/docs/api/payments.md) |
+| `payment_request_get` | Get a payment request | `payments:read` | R | [Payments](https://nudgestack.co.in/docs/api/payments.md) |
+| `payment_request_cancel` | Cancel a payment request | `payments:write` | W | [Payments](https://nudgestack.co.in/docs/api/payments.md) |
+| `payment_request_order_status` | Update a paid order's status | `payments:write` | W | [Payments](https://nudgestack.co.in/docs/api/payments.md) |
+| `payment_refund_list` | List refunds | `payments:read` | R | [Payments](https://nudgestack.co.in/docs/api/payments.md) |
+| `payment_refund_get` | Get a refund | `payments:read` | R | [Payments](https://nudgestack.co.in/docs/api/payments.md) |
+| `case_list` | List support cases | `conversations:read` | R | [Support cases](https://nudgestack.co.in/docs/api/support-cases.md) |
+| `case_get` | Get a support case | `conversations:read` | R | [Support cases](https://nudgestack.co.in/docs/api/support-cases.md) |
+| `case_counts_get` | Count support cases | `conversations:read` | R | [Support cases](https://nudgestack.co.in/docs/api/support-cases.md) |
+| `case_activity_list` | List a support case's activity | `conversations:read` | R | [Support cases](https://nudgestack.co.in/docs/api/support-cases.md) |
+| `conversation_note_list` | List a conversation's internal notes | `conversations:read` | R | [Support cases](https://nudgestack.co.in/docs/api/support-cases.md) |
+| `conversation_note_get` | Get an internal note | `conversations:read` | R | [Support cases](https://nudgestack.co.in/docs/api/support-cases.md) |
+| `quick_reply_list` | List quick replies | `conversations:read` | R | [Quick replies](https://nudgestack.co.in/docs/api/quick-replies.md) |
+| `quick_reply_get` | Get a quick reply | `conversations:read` | R | [Quick replies](https://nudgestack.co.in/docs/api/quick-replies.md) |
+| `quick_reply_create` | Add a quick reply | `conversations:write` | W | [Quick replies](https://nudgestack.co.in/docs/api/quick-replies.md) |
+| `quick_reply_update` | Change a quick reply | `conversations:write` | W | [Quick replies](https://nudgestack.co.in/docs/api/quick-replies.md) |
+| `quick_reply_delete` | Delete a quick reply | `conversations:write` | W | [Quick replies](https://nudgestack.co.in/docs/api/quick-replies.md) |
+| `quick_reply_render` | Fill a quick reply for a conversation | `conversations:read` | R | [Quick replies](https://nudgestack.co.in/docs/api/quick-replies.md) |
+| `arrival_list` | List arrivals | `sources:read` | R | [Arrivals](https://nudgestack.co.in/docs/api/arrivals.md) |
+| `arrival_get` | Get an arrival | `sources:read` | R | [Arrivals](https://nudgestack.co.in/docs/api/arrivals.md) |
+| `source_report` | Get a source report | `sources:read` | R | [Reports](https://nudgestack.co.in/docs/api/reports.md) |
+| `chat_link_list` | List QR codes and short links | `sources:read` | R | [Chat links](https://nudgestack.co.in/docs/api/chat-links.md) |
+| `chat_link_get` | Get a QR code and short link | `sources:read` | R | [Chat links](https://nudgestack.co.in/docs/api/chat-links.md) |
+| `chat_link_create` | Create a QR code and short link | `sources:write` | W | [Chat links](https://nudgestack.co.in/docs/api/chat-links.md) |
+| `chat_link_update` | Rename a link or change its message | `sources:write` | W | [Chat links](https://nudgestack.co.in/docs/api/chat-links.md) |
+| `chat_link_delete` | Delete a QR code and short link | `sources:write` | A | [Chat links](https://nudgestack.co.in/docs/api/chat-links.md) |
+| `chat_link_qr` | Download a link's QR code | `sources:read` | R | [Chat links](https://nudgestack.co.in/docs/api/chat-links.md) |
+| `signup_link_list` | List opt-in links | `sources:read` | R | [Signup links](https://nudgestack.co.in/docs/api/signup-links.md) |
+| `signup_link_get` | Get an opt-in link | `sources:read` | R | [Signup links](https://nudgestack.co.in/docs/api/signup-links.md) |
+| `signup_link_create` | Create an opt-in link | `sources:write` | W | [Signup links](https://nudgestack.co.in/docs/api/signup-links.md) |
+| `signup_link_update` | Change an opt-in link | `sources:write` | W | [Signup links](https://nudgestack.co.in/docs/api/signup-links.md) |
+| `signup_link_pause` | Pause an opt-in link | `sources:write` | W | [Signup links](https://nudgestack.co.in/docs/api/signup-links.md) |
+| `signup_link_resume` | Resume an opt-in link | `sources:write` | W | [Signup links](https://nudgestack.co.in/docs/api/signup-links.md) |
+| `signup_terms_get` | Check Meta's marketing terms for opt-in links | `sources:read` | R | [Signup links](https://nudgestack.co.in/docs/api/signup-links.md) |
+| `opt_in_list` | List opt-ins | `sources:read` | R | [Opt-ins](https://nudgestack.co.in/docs/api/opt-ins.md) |
+| `opt_in_get` | Get an opt-in | `sources:read` | R | [Opt-ins](https://nudgestack.co.in/docs/api/opt-ins.md) |
+| `conversion_settings_get` | Read Sender conversion settings | `sources:read` | R | [Conversions](https://nudgestack.co.in/docs/api/conversions.md) |
+| `conversion_connect` | Connect Conversions API | `sources:write` | W | [Conversions](https://nudgestack.co.in/docs/api/conversions.md) |
+| `conversion_settings_update` | Update Sender conversion settings | `sources:write` | W | [Conversions](https://nudgestack.co.in/docs/api/conversions.md) |
+| `conversion_report` | Report an ad-attributed conversion | `sources:write` | W | [Conversions](https://nudgestack.co.in/docs/api/conversions.md) |
+| `conversion_list` | List conversion reports | `sources:read` | R | [Conversions](https://nudgestack.co.in/docs/api/conversions.md) |
+| `conversion_get` | Read a conversion | `sources:read` | R | [Conversions](https://nudgestack.co.in/docs/api/conversions.md) |
+| `conversion_detection_list` | List reporting-only detections | `sources:read` | R | [Conversions](https://nudgestack.co.in/docs/api/conversions.md) |
+| `sender_username_get` | Get the Sender's username | `business:read` | R | [Usernames](https://nudgestack.co.in/docs/api/usernames.md) |
+| `sender_username_suggestion_list` | List usernames reserved for you | `business:read` | R | [Usernames](https://nudgestack.co.in/docs/api/usernames.md) |
+| `sender_username_set` | Set the Sender's username | `senders:write` | A | [Usernames](https://nudgestack.co.in/docs/api/usernames.md) |
+| `sender_username_delete` | Delete the Sender's username | `senders:write` | A | [Usernames](https://nudgestack.co.in/docs/api/usernames.md) |
+| `welcome_sequence_list` | List ad greetings | `auto_replies:read` | R | [Welcome sequences](https://nudgestack.co.in/docs/api/welcome-sequences.md) |
+| `welcome_sequence_get` | Get an ad greeting | `auto_replies:read` | R | [Welcome sequences](https://nudgestack.co.in/docs/api/welcome-sequences.md) |
+| `welcome_sequence_create` | Create an ad greeting | `auto_replies:write` | W | [Welcome sequences](https://nudgestack.co.in/docs/api/welcome-sequences.md) |
+| `welcome_sequence_update` | Change an ad greeting | `auto_replies:write` | W | [Welcome sequences](https://nudgestack.co.in/docs/api/welcome-sequences.md) |
+| `welcome_sequence_delete` | Delete an ad greeting | `auto_replies:write` | W | [Welcome sequences](https://nudgestack.co.in/docs/api/welcome-sequences.md) |
+| `billing_plan_get` | Get your plan | `billing:read` | R | [Billing](https://nudgestack.co.in/docs/api/billing.md) |
+| `billing_usage_get` | Get your usage | `billing:read` | R | [Billing](https://nudgestack.co.in/docs/api/billing.md) |
 | `auto_reply_rule_list` | List auto-reply rules | `auto_replies:read` | R | [Auto-replies](https://nudgestack.co.in/docs/api/auto-replies.md) |
 | `auto_reply_rule_get` | Get an auto-reply rule | `auto_replies:read` | R | [Auto-replies](https://nudgestack.co.in/docs/api/auto-replies.md) |
 | `auto_reply_rule_create` | Create an auto-reply rule | `auto_replies:write` | W | [Auto-replies](https://nudgestack.co.in/docs/api/auto-replies.md) |

@@ -55,13 +55,24 @@ Error codes: `ambiguous_credentials`, `approval_request_not_found`, `authenticat
 | `operation_id` | string | yes | The operation that waits. Extensible: handle unknown operations. |
 | `portal_url` | string (uri) | yes | Portal page where a person approves or rejects it. Hand it to a person; an API key can never approve. |
 | `preview` | object | yes | Details for the approver, counted when the request was made. Everything is checked again when it runs. |
+| `preview.amount` | string or null | yes | Money the action asks for or gives back, in currency. If it would differ when it runs, the request fails and must be made again. |
 | `preview.campaign_id` | string or null | yes | Campaign involved (cmp_ ID). |
 | `preview.campaign_name` | string or null | yes | Its label. |
+| `preview.campaign_updated_at` | string (date-time) or null | yes | Last change of the draft campaign when approval was asked; if it changes before the approval, the request fails and must be made again. |
+| `preview.catalog_id` | string or null | yes | Product catalog involved. |
 | `preview.contact_id` | string or null | yes | Contact involved (ctc_ ID). |
 | `preview.contact_phone_masked` | string or null | yes | The contact's number with the middle digits hidden. |
+| `preview.currency` | string or null | yes | Currency of amount. |
+| `preview.deleted_product_count` | integer (int64) or null | yes | Products the action deletes. (min 0) |
+| `preview.file_name` | string or null | yes | File the action reads (contact import). |
 | `preview.invalid_count` | integer (int64) or null | yes | Rows refused by the checks (bad numbers, duplicates): never stored. (min 0) |
 | `preview.language` | string or null | yes | Template language the action uses. |
+| `preview.order_id` | string or null | yes | Order involved (ord_ ID). |
+| `preview.payment_request_id` | string or null | yes | Payment request involved (prq_ ID). |
+| `preview.product_count` | integer (int64) or null | yes | Products the action changes, those deleted included. (min 0) |
 | `preview.recipient_count` | integer (int64) or null | yes | End customers who would be messaged (checks passed, offers not stopped), as counted when the request was made. (min 0) |
+| `preview.reference` | string or null | yes | Your reference of the payment. |
+| `preview.row_count` | integer (int64) or null | yes | Data rows in that file, those in invalid_count included. (min 0) |
 | `preview.scheduled_at` | string (date-time) or null | yes | Campaign start; null = as soon as approved. |
 | `preview.sender_id` | string or null | yes | Sender that would send (snd_ ID). |
 | `preview.skipped_count` | integer (int64) or null | yes | Customers who stopped offers: stored as skipped, not messaged. (min 0) |

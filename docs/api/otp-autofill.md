@@ -16,7 +16,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 
 `PUT /v1/whatsapp/otp-autofill` · operation `updateOtpAutofill` · scope `verifications:write` · agent class W (write) · MCP tool `otp_autofill_update`
 
-Registers your Android apps for one-tap autofill, and optionally accepts Meta's zero-tap terms. Your app must use Meta's OTP Android SDK (`com.whatsapp.otp:whatsapp-otp-android-sdk`) and call its handshake just before calling createVerification (at most 10 minutes before); otherwise the End customer sees Copy code. A change of mode or apps creates new WhatsApp templates in the background (Meta reviews them, usually in minutes); codes keep going out with the previous settings until `rollout_status` is `applied`.
+Registers your Android apps for one-tap autofill. Your app must use Meta's OTP Android SDK (`com.whatsapp.otp:whatsapp-otp-android-sdk`) and call its handshake just before calling createVerification (at most 10 minutes before); otherwise the End customer sees Copy code. A change of mode or apps creates new WhatsApp templates in the background (Meta reviews them, usually in minutes); codes keep going out with the previous settings until `rollout_status` is `applied`.
 
 Error codes: `ambiguous_credentials`, `authentication_required`, `business_required`, `insufficient_scope`, `internal_error`, `invalid_api_key`, `invalid_authorization_header`, `origin_not_allowed`, `permission_denied`, `rate_limited`, `validation_failed`.
 
@@ -28,7 +28,7 @@ Error codes: `ambiguous_credentials`, `authentication_required`, `business_requi
 | `android_apps[].package_name` | string | yes | The app's application ID (package name), e.g. com.example.shop. (max length 224) |
 | `android_apps[].signature_hash` | string | yes | The 11-character app signature hash of the key the app is signed with (Android SMS Retriever hash; generate it with Meta's guide). Register each signing key (e.g. debug and release) as its own entry. |
 | `delete_old_templates` | boolean | no | true deletes older WhatsApp templates at Meta 10 minutes after newer settings are live (keeps your WhatsApp account tidy; Meta limits templates per account). Omitted or false: they stay for your records. NudgeStack keeps its own record of every template either way. |
-| `zero_tap_terms_accepted` | boolean | yes | true confirms, on behalf of your Business, Meta's zero-tap terms: your use of zero-tap is subject to the WhatsApp Business Terms of Service, and it is your responsibility to ensure your customers expect the code to be filled in automatically on their behalf. Recorded with time and caller. Turns one_tap into zero_tap when apps are set; false turns it back. |
+| `zero_tap_terms_accepted` | boolean | no | Omitted: what your Business accepted before stays. true confirms, on behalf of your Business, Meta's zero-tap terms: your use of zero-tap is subject to the WhatsApp Business Terms of Service, and it is your responsibility to ensure your customers expect the code to be filled in automatically on their behalf. Recorded with time and caller. Turns one_tap into zero_tap when apps are set; false turns it back. |
 
 Minimal example (required fields only):
 
@@ -39,8 +39,7 @@ Minimal example (required fields only):
       "package_name": "com.example.shop",
       "signature_hash": "K8a/AINcGX7"
     }
-  ],
-  "zero_tap_terms_accepted": false
+  ]
 }
 ```
 
