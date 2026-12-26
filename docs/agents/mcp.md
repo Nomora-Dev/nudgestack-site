@@ -22,7 +22,7 @@ For AI app developers: OAuth 2.1 with PKCE (`S256`). Discovery: protected resour
 ## Using the tools
 
 - Start with `credential_get`: which Business you act for, your scopes, sends left today, and whether bulk or permanent actions wait for approval.
-- The tool list shows large arguments (template languages, campaign recipients, interactive messages) as an outline. `tool_details` returns one tool's full input format with examples, and its result format with `include_result: true`.
+- The tool list shows nested arguments (template languages, campaign recipients, interactive messages) as an outline. `tool_details` returns one tool's full input format with limits and examples, and its result format with `include_result: true`.
 - IDs carry a prefix (`snd_` Sender, `tpl_` template, `cnv_` conversation, `ctc_` contact, `msg_` message, `cmp_` campaign, `apr_` approval request). Phone numbers are E.164 (`+919876543210`); times are UTC.
 - Results are concise by default; pass `response_format: "detailed"` for every field. Long lists are cut with a hint to narrow them.
 - Writes take an optional `idempotency_key`. Reuse the same key when retrying the same intended action; use a new key for a new action. Without a key, repeating a call can send again.
